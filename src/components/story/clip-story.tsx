@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { storyClips, storyTiles } from "@/lib/story";
+import { TikTokChrome } from "@/components/story/tiktok-chrome";
 import { streamers } from "@/lib/streamers";
 
 /*
@@ -292,6 +293,7 @@ export function ClipStory() {
     let short = false;
     let headerH = 64;
     let lastBox = "";
+    let lastLive = "";
     let visibleN = 8;
     let lastOverlay = "x";
     let textRatio = 0; // statement width per px of font size, on one line
@@ -371,6 +373,7 @@ export function ClipStory() {
       measureSlot();
       lastP = -1;
       lastBox = "";
+      lastLive = "";
     };
 
     const render = (p: number) => {
@@ -406,6 +409,14 @@ export function ClipStory() {
         box.style.borderRadius = `${br}px`;
       }
       box.style.opacity = slotRect.w > 1 ? "1" : "0";
+      // The live badge: a red dot on the small player, growing into "LIVE" as it opens,
+      // then gone as the cut starts.
+      const liveKey = `${g.toFixed(3)}|${seg(p, T.cut).toFixed(3)}`;
+      if (liveKey !== lastLive) {
+        lastLive = liveKey;
+        box.style.setProperty("--g", g.toFixed(3));
+        box.style.setProperty("--cut", easeOut(seg(p, [T.grow[1], T.cut[0] + 0.02])).toFixed(3));
+      }
       // The slot's dark fill is only a stand-in until the player is drawn over it.
       if (slotRect.w > 1) {
         slot.style.backgroundColor = "transparent";
@@ -731,6 +742,10 @@ export function ClipStory() {
                 <source src="/media/hero-n3on2.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
                 <source src="/media/hero-n3on2.h264.mp4" type="video/mp4" />
               </video>
+              <p aria-hidden="true" className="hero-live">
+                <span className="hero-live-dot" />
+                <span className="hero-live-text">Live</span>
+              </p>
             </div>
 
             <svg
@@ -790,10 +805,15 @@ export function ClipStory() {
                   <svg viewBox="0 0 24 24" className="send-plane" fill="currentColor">
                     <path d="M21.7 2.3 2.9 9.6c-.8.3-.8 1.4 0 1.7l6.6 2.3 2.3 6.6c.3.8 1.4.8 1.7 0L21.7 2.3Zm-10.4 11L19 5.6l-6.3 8.9-1.4-1.2Z" />
                   </svg>
+                  <svg viewBox="0 0 48 48" className="send-ring" fill="none">
+                    <circle cx="24" cy="24" r="22" pathLength={100} />
+                  </svg>
                   <svg viewBox="0 0 24 24" className="send-tick" fill="none">
                     <path d="m6 12.5 4 4 8-9" pathLength={1} />
                   </svg>
+                  <span className="send-label">Posted</span>
                 </div>
+                <TikTokChrome clip={clip.id} />
               </div>
             ))}
           </div>

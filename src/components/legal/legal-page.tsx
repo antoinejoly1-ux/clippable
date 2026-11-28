@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { site } from "@/lib/site";
 
@@ -22,18 +21,20 @@ export function LegalPage({
 }) {
   return (
     <>
-      <header className="border-b border-border bg-bg">
+      <header className="legal-header border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between px-5 sm:h-20 sm:px-8">
-          <Link href="/" aria-label="Clippable home" className="text-xl text-fg">
+          {/* Plain links (not <Link>): a full navigation plays the page transition. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" aria-label="Clippable home" className="text-xl text-fg">
             <Logo />
-          </Link>
+          </a>
           <nav aria-label="Legal" className="flex items-center gap-1 text-[15px]">
-            <Link href="/terms" className="rounded-[8px] px-3 py-2 text-fg-muted hover:text-fg">
+            <a href="/terms" className="rounded-[8px] px-3 py-2 text-fg-muted hover:text-fg">
               Terms
-            </Link>
-            <Link href="/privacy" className="rounded-[8px] px-3 py-2 text-fg-muted hover:text-fg">
+            </a>
+            <a href="/privacy" className="rounded-[8px] px-3 py-2 text-fg-muted hover:text-fg">
               Privacy
-            </Link>
+            </a>
           </nav>
         </div>
       </header>
@@ -90,18 +91,18 @@ export function LegalPage({
         </div>
       </main>
 
-      <footer className="border-t border-border bg-bg">
+      <footer className="legal-footer border-t border-border bg-bg">
         <div className="mx-auto flex max-w-[1160px] flex-col gap-3 px-5 py-8 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>
             © {site.legal.updated.slice(-4)} {site.legal.entity}
           </p>
           <p className="flex gap-5">
-            <Link href="/terms" className="hover:text-fg">
+            <a href="/terms" className="hover:text-fg">
               Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-fg">
+            </a>
+            <a href="/privacy" className="hover:text-fg">
               Privacy
-            </Link>
+            </a>
             <a href={`mailto:${site.email}`} className="hover:text-fg">
               Contact
             </a>

@@ -16,7 +16,7 @@ import { useEffect } from "react";
 const MAX = 160; // the most the page can lift, in px
 const RUBBER = 0.55; // Apple's rubber-band constant
 const K = 380; // spring stiffness on release: a quick, firm return
-const ZETA = 0.8; // damping ratio: <1 gives one small, quick settle
+const ZETA = 1; // critically damped: returns as fast as possible without dipping past rest
 const FOLLOW = 0.45; // per-frame smoothing while pulling, so mouse wheel steps glide
 
 const rubber = (x: number) => (1 - 1 / ((x * RUBBER) / MAX + 1)) * MAX;
@@ -59,8 +59,15 @@ export function BottomSpring() {
     let lockout = 0; // ignore trackpad momentum after a release
     let lockDelta = 0; // the last delta seen while locked out
 
+    // The page is promoted to its own GPU layer only while it moves, then released.
+    let layered = false;
     const paint = () => {
-      const t = pull > 0.05 ? `translate3d(0, ${(-pull).toFixed(2)}px, 0)` : "";
+      const moving = pull > 0.05;
+      if (moving !== layered) {
+        layered = moving;
+        for (const el of targets) el.style.willChange = moving ? "transform" : "";
+      }
+      const t = moving ? `translate3d(0, ${(-pull).toFixed(2)}px, 0)` : "";
       for (const el of targets) el.style.transform = t;
     };
 
@@ -80,6 +87,7 @@ export function BottomSpring() {
         const c = 2 * ZETA * Math.sqrt(K);
         vel += (-K * pull - c * vel) * dt;
         pull += vel * dt;
+        if (pull < 0) pull = vel = 0; // never past rest
         if (Math.abs(pull) < 0.15 && Math.abs(vel) < 4) {
           pull = vel = raw = 0;
           mode = "idle";
@@ -170,7 +178,10 @@ export function BottomSpring() {
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
       cancelAnimationFrame(raf);
-      for (const el of targets) el.style.transform = "";
+      for (const el of targets) {
+        el.style.transform = "";
+        el.style.willChange = "";
+      }
       html.style.overscrollBehaviorY = "";
     };
   }, []);

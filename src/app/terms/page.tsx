@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { site } from "@/lib/site";
 
@@ -40,9 +39,9 @@ const sections: LegalSection[] = [
           tracking window and the licence scope for approved clips; they cannot change our
           disclaimers, limitation of liability, indemnity, dispute resolution or governing law
           terms, or create obligations for Clippable. Otherwise these Terms control. Our{" "}
-          <Link href="/privacy">Privacy Policy</Link> explains how we handle personal data. If you
-          use the Service for a company, you confirm you can bind that company, and
-          &ldquo;you&rdquo; means both of you.
+          <a href="/privacy">Privacy Policy</a> explains how we handle personal data. If you use the
+          Service for a company, you confirm you can bind that company, and &ldquo;you&rdquo; means
+          both of you.
         </p>
       </>
     ),
@@ -353,7 +352,7 @@ const sections: LegalSection[] = [
         <p>
           We do not use your streams, clips or uploads to train general-purpose AI models. Some
           features use third-party AI providers, which process data on our behalf as described in
-          our <Link href="/privacy">Privacy Policy</Link>.
+          our <a href="/privacy">Privacy Policy</a>.
         </p>
       </>
     ),

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { site } from "@/lib/site";
 
@@ -34,7 +33,7 @@ const sections: LegalSection[] = [
           (the &ldquo;Service&rdquo;).
           {L.address ? ` Our address is ${L.address}.` : ""} This policy explains what we collect,
           why, who we share it with and the choices you have. It should be read with our{" "}
-          <Link href="/terms">Terms of Service</Link>.
+          <a href="/terms">Terms of Service</a>.
         </p>
       </>
     ),

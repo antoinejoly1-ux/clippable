@@ -161,6 +161,184 @@
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 360ms cubic-bezier(0.65, 0, 0.35, 1) 260ms;
 }
+/* While posting, a blue ring loads around the disc; it completes as the disc turns green. */
+.send-check .send-ring {
+  position: absolute;
+  inset: -12%;
+  stroke: var(--color-electric);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 28 100;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transition: opacity 200ms ease;
+}
+.send-check[data-state="sending"] .send-ring {
+  opacity: 1;
+  animation: send-spin 800ms linear infinite;
+}
+@keyframes send-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* "Posted", under the green check. */
+.send-check .send-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgb(1 8 43 / 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  backdrop-filter: blur(8px);
+  transition:
+    opacity 260ms ease,
+    translate 360ms var(--ease-out-expo);
+}
+.send-check[data-state="done"] .send-label {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 380ms;
+}
+
+/* Live badge on the hero player: a red dot that grows into "LIVE" as the player opens. */
+.hero-live {
+  position: absolute;
+  z-index: 2;
+  top: calc(7px + var(--g, 0) * 11px);
+  right: calc(7px + var(--g, 0) * 11px);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--g, 0) * 7px);
+  padding: calc(4px + var(--g, 0) * 3px) calc(4px + var(--g, 0) * 9px);
+  border-radius: 9999px;
+  background: rgb(1 8 43 / calc(0.35 + var(--g, 0) * 0.3));
+  color: #fff;
+  font: 600 calc(11px + var(--g, 0) * 5px) / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--cut, 0));
+  backdrop-filter: blur(8px);
+}
+.hero-live-dot {
+  width: calc(8px + var(--g, 0) * 3px);
+  height: calc(8px + var(--g, 0) * 3px);
+  border-radius: 9999px;
+  background: var(--color-live);
+  box-shadow: 0 0 0 0 rgb(229 72 77 / 0.6);
+  animation: live-ring 1.6s ease-out infinite;
+}
+@keyframes live-ring {
+  70% {
+    box-shadow: 0 0 0 6px rgb(229 72 77 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(229 72 77 / 0);
+  }
+}
+.hero-live-text {
+  max-width: calc(var(--g, 0) * 3.2em);
+  overflow: hidden;
+  opacity: var(--g, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-live-dot {
+    animation: none;
+  }
+}
+
+/* Short-video chrome over each hero clip, shown once it's posted. */
+.tt-ui {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.25) 22%, transparent 34%);
+  transition: opacity 500ms ease 200ms;
+}
+.send-check[data-state="done"] ~ .tt-ui {
+  opacity: 1;
+}
+.tt-rail {
+  position: absolute;
+  right: 3.5cqw;
+  bottom: 22cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.5cqh;
+}
+.tt-avatar {
+  position: relative;
+  width: 15cqw;
+  height: 15cqw;
+  margin-bottom: 2cqh;
+  border: 0.8cqw solid #fff;
+  border-radius: 9999px;
+}
+.tt-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+.tt-follow {
+  position: absolute;
+  left: 50%;
+  bottom: -3.5cqw;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 9999px;
+  background: #fe2c55;
+  font-size: 6cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.tt-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+  font-size: 4.8cqw;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.tt-action svg {
+  width: 11cqw;
+  height: 11cqw;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+}
+.tt-meta {
+  position: absolute;
+  left: 5cqw;
+  right: 22cqw;
+  bottom: 5cqh;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+.tt-handle {
+  font-size: 6.2cqw;
+  font-weight: 700;
+}
+.tt-caption {
+  margin-top: 1.2cqh;
+  font-size: 5.2cqw;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 @keyframes scroll-cue {
   0% {
     transform: translateY(-100%);
@@ -241,14 +419,14 @@
 }
 
 /*
- * Expanding cards (Flora-style): three cards at a third each; the hovered or focused
- * card grows to half and the others share the rest. Width animates on flex-basis with
- * a soft spring.
+ * Expanding cards (Flora-style): three cards at a third each; the open card (tracked by
+ * XcardsIntent, so crossing the gaps never flickers) takes 40% and the others 30% each.
  */
 .xcards {
   --gap: 12px;
-  /* Ease in, ease out: the cards glide rather than spring. */
+  /* Ease in, ease out, and quick: the cards glide and settle without lag. */
   --spring: cubic-bezier(0.65, 0, 0.35, 1);
+  --xdur: 340ms;
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -257,43 +435,33 @@
   .xcards {
     flex-direction: row;
   }
+  /* Widths are flex-grow ratios: 1:1:1 at rest, 4:3:3 (40/30/30) with one card open. */
   .xcard {
-    flex: 0 1 calc((100% - 2 * var(--gap)) / 3);
+    flex: 1 1 0;
     min-width: 0;
-    transition: flex-basis 460ms var(--spring);
+    transition: flex-grow var(--xdur) var(--spring);
   }
-  /* Hover, or keyboard focus, opens a card. A mouse click no longer pins one open. */
-  .xcards:has(.xcard:is(:hover, :focus-visible)) .xcard {
-    flex-basis: calc((100% - 2 * var(--gap)) * 0.25);
+  .xcards[data-open] .xcard {
+    flex-grow: 3;
   }
-  .xcards:has(.xcard:is(:hover, :focus-visible)) .xcard:is(:hover, :focus-visible) {
-    flex-basis: calc((100% - 2 * var(--gap)) * 0.5);
+  .xcards[data-open] .xcard[data-open] {
+    flex-grow: 4;
   }
-  /* When the pointer is on another card, it wins over leftover keyboard focus. */
-  .xcards:has(.xcard:hover) .xcard:focus-visible:not(:hover) {
-    flex-basis: calc((100% - 2 * var(--gap)) * 0.25);
-  }
-  /* Titles: the open card's title grows, the others shrink (Flora's 02 / 03 do this). */
+  /* Titles: the open card's title grows a touch, the others ease back. */
   .xcard-title {
     transform-origin: 0 0;
     transition:
-      transform 460ms var(--spring),
-      opacity 460ms var(--spring);
+      transform var(--xdur) var(--spring),
+      opacity var(--xdur) var(--spring);
   }
-  /* The cards on the side step back: their title and content fade a little. */
-  .xcards:has(.xcard:is(:hover, :focus-visible))
-    .xcard:not(:is(:hover, :focus-visible))
-    :is(.xcard-title, .xcard-fade.ui-light) {
-    opacity: 0.45;
+  .xcards[data-open] .xcard:not([data-open]) :is(.xcard-title, .xcard-fade.ui-light) {
+    opacity: 0.6;
   }
-  .xcards:has(.xcard:is(:hover, :focus-visible)) .xcard .xcard-title {
-    transform: scale(0.74);
+  .xcards[data-open] .xcard .xcard-title {
+    transform: scale(0.9);
   }
-  .xcards:has(.xcard:is(:hover, :focus-visible)) .xcard:is(:hover, :focus-visible) .xcard-title {
-    transform: scale(1.12);
-  }
-  .xcards:has(.xcard:hover) .xcard:focus-visible:not(:hover) .xcard-title {
-    transform: scale(0.74);
+  .xcards[data-open] .xcard[data-open] .xcard-title {
+    transform: scale(1.06);
   }
 }
 
@@ -1074,10 +1242,7 @@ html[data-audience="streamer"] .node-chip {
 }
 
 @media (min-width: 1024px) {
-  html[data-audience="streamer"]
-    .xcards:has(.xcard:is(:hover, :focus-visible))
-    .xcard:not(:is(:hover, :focus-visible))
-    .xcard-fade.ui-light {
+  html[data-audience="streamer"] .xcards[data-open] .xcard:not([data-open]) .xcard-fade.ui-light {
     opacity: 1;
     filter: brightness(0.45) saturate(0.8);
   }
@@ -1219,4 +1384,16 @@ html:active-view-transition-type(page)::view-transition-new(root) {
 .legal-prose th {
   color: var(--fg);
   font-weight: 600;
+}
+
+/* Legal pages: header and footer hold still while the document between them changes. */
+.legal-header {
+  view-transition-name: legal-header;
+}
+.legal-footer {
+  view-transition-name: legal-footer;
+}
+html:active-view-transition-type(page)::view-transition-group(legal-header),
+html:active-view-transition-type(page)::view-transition-group(legal-footer) {
+  animation-duration: 0s;
 }
