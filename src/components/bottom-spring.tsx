@@ -3,31 +3,50 @@
 import { useEffect } from "react";
 
 /*
- * Elastic end of page, kept deliberately light.
+ * Stretchy end of page (ported from the client's stretchy-footer prototype).
  *
- * - Only the footer moves (a small layer with no video). It slides up over the white padding
- *   under the last banner, revealing a little more of the logo behind it.
- * - While you pull (wheel, trackpad or finger), it follows the input 1:1 through a rubber-band
- *   curve, capped at MAX. When the input stops, a critically damped spring returns it: quick,
- *   smooth, no overshoot.
- * - Trackpad momentum after the fingers lift is ignored, so it can't re-grab the footer.
- * - One rAF loop runs only while the footer is out of place; nothing runs at rest.
+ * Physics, as in the prototype:
+ * - Pushing past the bottom gets heavier near the max; pulling back up is 1:1, never glued.
+ * - While held, a stiff critically damped spring tracks the pull; on release the target drops
+ *   to 0 and a softer, under-damped spring brings it back with one small bounce.
+ * - Trackpad momentum is told apart from a real swipe (fast events that stop growing and fall
+ *   well below the swipe's peak) and swallowed, so the fingers lifting never re-grab it.
+ * - A slow leak while "held" by wheel input means it can never get stuck.
+ *
+ * Rendering, for this page: the white footer lifts by the stretch, and the logo mark behind
+ * it stretches up from the bottom to fill the gap. Transforms only, on two small layers.
  */
-const MAX = 150; // the most the footer lifts, in px
-const RUBBER = 0.85; // higher = follows the fingers more directly
-const K = 260; // spring stiffness
-const RELEASE_MS = 90; // no input for this long = the gesture has ended
-
-const rubber = (x: number) => (1 - 1 / ((x * RUBBER) / MAX + 1)) * MAX;
-const unrubber = (y: number) => (MAX / RUBBER) * (1 / (1 - Math.min(y, MAX - 0.01) / MAX) - 1);
+const MAX = 160; // px; the white space above the footer is at least this tall
+const RESIST = 0.6;
+const RELEASE_K = 220; // spring stiffness after release
+const RELEASE_C = 18; // damping after release (under-damped: one soft bounce)
 
 export function BottomSpring() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const footer = document.querySelector<HTMLElement>(".page-lift");
+    const mark = document.querySelector<HTMLElement>(".footer-mark");
     if (!footer) return;
-    const html = document.documentElement;
-    html.style.overscrollBehaviorY = "none"; // one rubber band only (no native bounce on top)
+    const root = document.documentElement;
+    root.style.overscrollBehaviorY = "none";
+    document.body.style.overscrollBehaviorY = "none";
+    if (mark) mark.style.transformOrigin = "50% 100%";
+
+    let pull = 0; // target, from input
+    let s = 0; // on screen
+    let v = 0;
+    let running = false;
+    let prev = 0;
+    let lastIn = -1e9;
+    let lastT = 0;
+    let lastAbs = 0;
+    let falling = 0;
+    let peak = 0;
+    let tail = false;
+    let touchY: number | null = null;
+    let markH = mark?.offsetHeight || 1;
+    const ro = new ResizeObserver(() => (markH = mark?.offsetHeight || 1));
+    if (mark) ro.observe(mark);
 
     const lenis = () =>
       (window as unknown as { __lenis?: { scroll: number; limit: number } }).__lenis;
@@ -35,103 +54,140 @@ export function BottomSpring() {
       const l = lenis();
       return l
         ? l.scroll >= l.limit - 2
-        : window.scrollY >= html.scrollHeight - window.innerHeight - 2;
+        : Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2;
     };
 
-    let raw = 0; // accumulated pull input, px
-    let pull = 0; // on screen, px
-    let vel = 0;
-    let pulling = false;
-    let lastInput = 0;
-    let quietUntil = 0; // momentum lockout after a release
-    let raf = 0;
-    let last = 0;
-
-    const paint = () => {
-      footer.style.transform = pull > 0.1 ? `translate3d(0, ${(-pull).toFixed(2)}px, 0)` : "";
-      footer.style.willChange = pull > 0.1 ? "transform" : "";
+    const add = (d: number) => {
+      if (d > 0) {
+        const room = 1 - pull / MAX;
+        pull += d * RESIST * room * room;
+      } else pull += d;
+      pull = Math.min(MAX, Math.max(0, pull));
+      lastIn = performance.now();
+      wake();
     };
-    const frame = (now: number) => {
-      const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
-      last = now;
-      if (pulling && now - lastInput > RELEASE_MS) {
-        pulling = false;
-        raw = 0;
-        quietUntil = now + 160;
+    // Input we use is kept from the smooth-scroll too (capture phase, registered first).
+    const consume = (e: Event) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch-zoom
+      const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      const now = performance.now();
+      const gap = now - lastT;
+      const a = Math.abs(d);
+      lastT = now;
+      // A gap or a jump in size = a new swipe.
+      if (gap > 120 || a > lastAbs * 1.4 + 2) {
+        tail = false;
+        peak = 0;
+        falling = 0;
       }
-      if (pulling) {
-        pull = rubber(raw);
-        vel = 0;
-      } else {
-        // Critically damped: returns as fast as possible without overshooting.
-        vel += (-K * pull - 2 * Math.sqrt(K) * vel) * dt;
-        pull = Math.max(0, pull + vel * dt);
-      }
-      paint();
-      if (!pulling && pull < 0.1) {
-        pull = vel = 0;
-        paint();
-        raf = 0;
+      peak = Math.max(peak, a);
+      falling = gap < 50 && a <= lastAbs ? falling + 1 : 0; // trackpads repeat values
+      lastAbs = a;
+
+      if (d < 0) {
+        tail = false;
+        if (pull > 0.5 || s > 0.5) {
+          consume(e);
+          add(d);
+        }
         return;
       }
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => {
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
+      if (pull <= 0.5 && !atBottom()) return; // normal page scroll
+      consume(e);
+      if (tail || (falling >= 3 && a < peak * 0.8)) {
+        tail = true; // momentum after the fingers lifted: swallow it
+        return;
       }
+      add(d);
     };
-    const input = (d: number) => {
-      const now = performance.now();
-      if (!pulling) {
-        // Momentum still flowing after a release: keep ignoring it until it pauses.
-        if (now < quietUntil) {
-          quietUntil = now + 160;
-          return;
-        }
-        if (d <= 0 || !atBottom()) return;
-        pulling = true;
-        raw = unrubber(pull); // grab it where it is, even mid-return
-      }
-      raw = Math.max(0, raw + d);
-      lastInput = now;
-      start();
-    };
-
-    const onWheel = (e: WheelEvent) => input(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY);
-    let touchY: number | null = null;
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0].clientY;
-      quietUntil = 0;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (touchY === null) return;
+      if (touchY == null) return;
       const y = e.touches[0].clientY;
-      input(touchY - y);
+      const d = touchY - y;
       touchY = y;
-      lastInput = performance.now() + 1e6; // a finger on the glass never times out
+      if (pull > 0.5 || (d > 0 && atBottom())) {
+        consume(e);
+        add(d);
+      }
     };
     const onTouchEnd = () => {
       touchY = null;
-      lastInput = 0; // released on the next frame
+      lastIn = -1e9;
+      wake();
+    };
+    const reset = () => {
+      touchY = null;
+      tail = false;
+      lastIn = -1e9;
+      wake();
     };
 
-    window.addEventListener("wheel", onWheel, { passive: true });
+    const render = () => {
+      const lift = Math.max(0, s);
+      footer.style.transform = Math.abs(s) > 0.05 ? `translate3d(0, ${(-s).toFixed(2)}px, 0)` : "";
+      if (mark)
+        mark.style.transform = lift > 0.05 ? `scaleY(${(1 + lift / markH).toFixed(4)})` : "";
+    };
+    const frame = (t: number) => {
+      const dt = Math.min(0.032, (t - prev) / 1000 || 0.016);
+      prev = t;
+      const holding = touchY != null || t - lastIn < 90;
+      if (!holding)
+        pull = 0; // let go: spring back with a bounce
+      else if (touchY == null) pull *= Math.exp(-dt * 2.5); // safety net, can't get stuck
+      const k = holding ? 900 : RELEASE_K;
+      const c = holding ? 2 * Math.sqrt(k) : RELEASE_C;
+      for (let i = 0; i < 4; i++) {
+        const st = dt / 4;
+        v += (-k * (s - pull) - c * v) * st;
+        s += v * st;
+      }
+      if (!holding && Math.abs(s) < 0.05 && Math.abs(v) < 0.05) {
+        s = v = 0;
+        running = false;
+        render();
+        footer.style.willChange = "";
+        return;
+      }
+      render();
+      requestAnimationFrame(frame);
+    };
+    const wake = () => {
+      if (running) return;
+      running = true;
+      footer.style.willChange = "transform";
+      prev = performance.now();
+      requestAnimationFrame(frame);
+    };
+
+    const opts = { passive: false, capture: true } as const;
+    window.addEventListener("wheel", onWheel, opts);
     window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, opts);
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("touchcancel", onTouchEnd);
+    window.addEventListener("blur", reset);
+    document.addEventListener("visibilitychange", reset);
     return () => {
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("wheel", onWheel, opts);
       window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchmove", onTouchMove, opts);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
-      cancelAnimationFrame(raf);
-      footer.style.transform = "";
-      footer.style.willChange = "";
-      html.style.overscrollBehaviorY = "";
+      window.removeEventListener("blur", reset);
+      document.removeEventListener("visibilitychange", reset);
+      ro.disconnect();
+      footer.style.transform = footer.style.willChange = "";
+      if (mark) mark.style.transform = "";
+      root.style.overscrollBehaviorY = document.body.style.overscrollBehaviorY = "";
     };
   }, []);
   return null;
