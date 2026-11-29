@@ -6,8 +6,8 @@ import Image from "next/image";
  * most hyped events"). TODO(client): confirm rights to the GTA VI art used in its poster.
  */
 const EVENTS = [
-  { id: "gta6", name: "GTA VI", image: "/media/events/poster-gta6.webp" },
   { id: "brandrisk", name: "Brand Risk Promotions", image: "/media/events/poster-brandrisk.webp" },
+  { id: "gta6", name: "GTA VI", image: "/media/events/poster-gta6-v2.webp" },
   {
     id: "streameruniversity",
     name: "Streamer University",
@@ -25,24 +25,24 @@ export function EventsSection() {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <h2
           id="events-title"
-          className="mx-auto text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
+          className="mx-auto text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
         >
-          <span className="block text-fg-muted">Don&rsquo;t miss a moment.</span>
-          The most hyped events, clipped.
+          <span className="block text-fg-muted">Big events.</span>
+          Clipped live.
         </h2>
 
-        {/* Posters: a row on desktop, a swipeable rail on phones */}
-        <ul className="posters -mx-4 mt-12 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto px-4 pt-3 pb-6 sm:mt-16 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        {/* Posters: one row of three on every screen, the headline event in the middle */}
+        <ul className="posters mt-10 grid grid-cols-3 gap-2 pt-2 pb-4 sm:mt-16 sm:gap-3 md:gap-5">
           {EVENTS.map((e) => (
             <li
               key={e.id}
-              className="poster relative aspect-[1558/2481] w-[72vw] max-w-[22rem] shrink-0 snap-center overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_30px_60px_-34px_rgb(1_8_43/0.65)] md:w-auto md:max-w-none"
+              className="poster relative aspect-[1558/2481] overflow-hidden rounded-[10px] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)] sm:rounded-[var(--radius-card)]"
             >
               <Image
                 src={e.image}
                 alt={`${e.name} poster`}
                 fill
-                sizes="(min-width: 1200px) 370px, (min-width: 768px) 31vw, 72vw"
+                sizes="(min-width: 1200px) 370px, 33vw"
                 className="object-cover"
               />
             </li>

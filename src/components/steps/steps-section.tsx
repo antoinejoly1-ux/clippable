@@ -12,10 +12,10 @@ export function StepsSection() {
       <div className="mx-auto max-w-[1200px] px-3 sm:px-6">
         <h2
           id="steps-title"
-          className="text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
+          className="text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
         >
           Set it up once. <br />
-          <span className="text-fg-muted">Clippable does the rest.</span>
+          <span className="text-fg-muted">We do the rest.</span>
         </h2>
         <div className="mt-12 sm:mt-16">
           <ExpandingCards

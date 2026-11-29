@@ -16,7 +16,7 @@ const byId = (id: string) => streamers.find((s) => s.id === id)!;
 const FEED = ["rakai", "cuffem", "bendadonnn", "n3on"].map(byId);
 
 const heading =
-  "text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg";
+  "text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg";
 
 export function StreamerSections() {
   const n3on = byId("n3on");

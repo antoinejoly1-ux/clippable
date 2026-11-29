@@ -44,10 +44,10 @@ export function AudienceSection() {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <h2
           id="campaigns-title"
-          className="text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
+          className="text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
         >
-          <span className="block text-fg-muted">Get paid.</span>
-          Join clipping campaigns.
+          <span className="block text-fg-muted">Clipping campaigns.</span>
+          Pick one, get paid.
         </h2>
 
         <div className="campaign-card relative isolate mt-12 overflow-hidden rounded-[20px] text-white sm:mt-16 sm:rounded-[28px]">
