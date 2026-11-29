@@ -990,7 +990,7 @@ export function ClipStory() {
             ref={promptRef}
             aria-hidden="true"
             data-show="false"
-            className="story-prompt pointer-events-none absolute bottom-[12%] left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-3 text-[clamp(1.05rem,1.6vw,1.35rem)] font-semibold tracking-[-0.01em] text-white [text-shadow:0_2px_12px_rgb(0_0_0/0.55)]"
+            className="story-prompt pointer-events-none absolute inset-x-0 bottom-[12%] z-40 mx-auto flex w-fit flex-col items-center gap-3 text-[clamp(1.05rem,1.6vw,1.35rem)] font-semibold tracking-[-0.01em] text-white [text-shadow:0_2px_12px_rgb(0_0_0/0.55)]"
           >
             <span className="story-prompt-arrow flex size-14 items-center justify-center rounded-[18px] border-2 border-white/90 bg-white/15 shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md">
               <svg viewBox="0 0 16 16" className="size-6" fill="none" aria-hidden="true">
