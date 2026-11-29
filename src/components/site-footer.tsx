@@ -41,7 +41,7 @@ const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 export function SiteFooter() {
   return (
     <>
-      <footer className="page-lift relative z-[1] mb-[min(38vw,500px)] rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px]">
+      <footer className="page-lift relative z-[1] mb-[min(8vw,96px)] rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px]">
         <div className={`${container} pt-16 pb-8 md:pt-24`}>
           <div className="flex flex-col gap-14 md:flex-row md:justify-between">
             <div>
