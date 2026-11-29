@@ -109,8 +109,8 @@
 }
 
 /*
- * Posting a clip: a white disc with a paper plane pops in, the plane flies off up and
- * to the right, and the disc turns green as a tick strokes in. Driven by [data-state].
+ * Posting a clip (team direction): a glowing "Post Video" button appears and presses, then
+ * folds into a white disc as a blue tick strokes in. Driven by [data-state] from the story.
  */
 .send-check {
   opacity: 0;
@@ -123,34 +123,75 @@
   opacity: 1;
   transform: scale(1);
 }
+.send-check .post-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.62em 1.05em;
+  border-radius: 0.8em;
+  font-size: clamp(9px, 7.4cqw, 15px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, #4a8bff 0%, #1f55e0 60%, var(--color-royal) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(120 170 255 / 0.55),
+    0 8px 22px -6px rgb(0 97 255 / 0.85);
+  transition:
+    opacity 220ms ease,
+    scale 360ms var(--ease-spring);
+}
+.send-check .post-btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Pressed at the end of "sending", then gone as the disc takes over. */
+.send-check[data-state="sending"] .post-btn {
+  animation: post-press 900ms var(--ease-out-expo) 520ms both;
+}
+@keyframes post-press {
+  40% {
+    scale: 0.92;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.send-check[data-state="done"] .post-btn {
+  opacity: 0;
+  scale: 0.5;
+}
 .send-check .send-disc {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
   background: var(--color-white);
   box-shadow: 0 10px 24px -10px rgb(1 8 43 / 0.55);
-  transition: background-color 260ms ease 120ms;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 200ms ease 80ms,
+    scale 460ms var(--ease-spring) 80ms;
 }
 .send-check[data-state="done"] .send-disc {
-  background: var(--color-success);
-}
-.send-check .send-plane {
-  position: absolute;
-  inset: 26%;
-  color: var(--color-electric);
-  transition:
-    transform 560ms cubic-bezier(0.55, 0, 0.75, 0),
-    opacity 380ms ease 160ms;
-}
-.send-check[data-state="done"] .send-plane {
-  transform: translate(140%, -180%) rotate(-12deg) scale(0.8);
-  opacity: 0;
+  opacity: 1;
+  scale: 1;
 }
 .send-check .send-tick {
   position: absolute;
   inset: 22%;
-  stroke: var(--color-white);
-  stroke-width: 3;
+  stroke: var(--color-electric);
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -159,52 +200,7 @@
 }
 .send-check[data-state="done"] .send-tick {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 360ms cubic-bezier(0.65, 0, 0.35, 1) 260ms;
-}
-/* While posting, a blue ring loads around the disc; it completes as the disc turns green. */
-.send-check .send-ring {
-  position: absolute;
-  inset: -12%;
-  stroke: var(--color-electric);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 28 100;
-  opacity: 0;
-  transform-origin: 50% 50%;
-  transition: opacity 200ms ease;
-}
-.send-check[data-state="sending"] .send-ring {
-  opacity: 1;
-  animation: send-spin 800ms linear infinite;
-}
-@keyframes send-spin {
-  to {
-    rotate: 1turn;
-  }
-}
-/* "Posted", under the green check. */
-.send-check .send-label {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  translate: -50% 4px;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: rgb(1 8 43 / 0.72);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  backdrop-filter: blur(8px);
-  transition:
-    opacity 260ms ease,
-    translate 360ms var(--ease-out-expo);
-}
-.send-check[data-state="done"] .send-label {
-  opacity: 1;
-  translate: -50% 0;
-  transition-delay: 380ms;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.65, 0, 0.35, 1) 300ms;
 }
 
 /* Live badge on the hero player: a red dot that grows into "LIVE" as the player opens. */

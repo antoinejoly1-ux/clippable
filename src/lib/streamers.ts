@@ -25,7 +25,7 @@ export type Streamer = {
 const m = (id: string) => `/media/streamers/${id}`;
 
 // Avatars are each streamer's own channel picture (Kick, Twitch, or YouTube for IShowSpeed), fetched Nov 2026.
-// TODO(client): confirm Rakai's main platform and channel (no verified Kick/Twitch/YouTube match), and rates for the new names.
+// TODO(client): confirm Rakai's Twitch handle, and rates for the new names.
 export const streamers: Streamer[] = [
   {
     id: "n3on",
@@ -110,6 +110,7 @@ export const streamers: Streamer[] = [
   {
     id: "rakai",
     name: "Rakai",
+    platform: "twitch",
     avatar: m("rakai.webp"),
     photo: m("rakai-photo.webp"),
     photo2: m("rakai-photo-2.webp"),

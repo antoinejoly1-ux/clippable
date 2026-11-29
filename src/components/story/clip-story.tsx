@@ -300,6 +300,7 @@ export function ClipStory() {
     let headerH = 64;
     let lastBox = "";
     let lastLive = "";
+    const postTimers: number[] = [];
     let visibleN = 8;
     let lastOverlay = "x";
     let textRatio = 0; // statement width per px of font size, on one line
@@ -496,12 +497,23 @@ export function ClipStory() {
         const tv = tileVideoRefs.current[i];
         if (tv) tv.style.opacity = String(o);
 
-        /* ── 4 · Posting: a paper plane flies off, then a green check ──── */
+        /* ── 4 · Posting: "Post Video" shows for a moment, then the blue tick ──── */
+        // Reaching a clip starts its post; the button then holds for a beat on a timer, so it
+        // reads at any scroll speed (the story autoplays in a few seconds).
         const startAt = (i / n) * 0.7;
-        const state = k > startAt + 0.14 ? "done" : k > startAt ? "sending" : "idle";
         const check = checkRefs.current[i];
         if (check) {
-          if (check.dataset.state !== state) check.dataset.state = state;
+          const want = k > startAt ? "on" : "idle";
+          if (want === "idle" && check.dataset.state !== "idle") {
+            window.clearTimeout(postTimers[i]);
+            check.dataset.state = "idle";
+          } else if (want === "on" && check.dataset.state === "idle") {
+            check.dataset.state = "sending";
+            window.clearTimeout(postTimers[i]);
+            postTimers[i] = window.setTimeout(() => {
+              if (check.dataset.state === "sending") check.dataset.state = "done";
+            }, 1100);
+          }
           // Never wider than ~half the tile, so it fits on small or short screens.
           const size = Math.min(mobile ? 48 : 56, w * 0.5);
           check.style.width = check.style.height = `${size}px`;
@@ -750,6 +762,7 @@ export function ClipStory() {
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
       if (introRaf) cancelAnimationFrame(introRaf);
+      postTimers.forEach((t) => window.clearTimeout(t));
     };
   }, []);
 
@@ -829,7 +842,7 @@ export function ClipStory() {
                   tileRefs.current[i] = el;
                 }}
                 aria-hidden="true"
-                className="invisible absolute top-0 left-0 overflow-hidden bg-midnight opacity-0 will-change-transform"
+                className="[container-type:inline-size] invisible absolute top-0 left-0 overflow-hidden bg-midnight opacity-0 will-change-transform"
               >
                 <video
                   ref={(el) => {
@@ -866,17 +879,17 @@ export function ClipStory() {
                   data-state="idle"
                   className="send-check absolute top-1/2 left-1/2 z-10 size-12"
                 >
+                  {/* Post Video → pressed → a white disc with a blue tick */}
+                  <span className="post-btn">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14" />
+                    </svg>
+                    Post Video
+                  </span>
                   <span className="send-disc" />
-                  <svg viewBox="0 0 24 24" className="send-plane" fill="currentColor">
-                    <path d="M21.7 2.3 2.9 9.6c-.8.3-.8 1.4 0 1.7l6.6 2.3 2.3 6.6c.3.8 1.4.8 1.7 0L21.7 2.3Zm-10.4 11L19 5.6l-6.3 8.9-1.4-1.2Z" />
-                  </svg>
-                  <svg viewBox="0 0 48 48" className="send-ring" fill="none">
-                    <circle cx="24" cy="24" r="22" pathLength={100} />
-                  </svg>
                   <svg viewBox="0 0 24 24" className="send-tick" fill="none">
                     <path d="m6 12.5 4 4 8-9" pathLength={1} />
                   </svg>
-                  <span className="send-label">Posted</span>
                 </div>
                 <TikTokChrome clip={clip.id} />
               </div>
