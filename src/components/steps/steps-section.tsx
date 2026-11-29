@@ -26,22 +26,22 @@ export function StepsSection() {
                 index: "01",
                 title: "Set up",
                 visual: <SetupVisual />,
-                heading: "Pick your streamers, set your style",
-                body: "Follow the streamers you want to clip and set your brand template once: captions, colors and clip length.",
+                heading: "Pick your streamers, start receiving clips",
+                body: "Follow your favorite streamers and begin receiving ready-to-post clips, live notifications and new clip alerts.",
               },
               {
                 index: "02",
-                title: "Clip it",
+                title: "Get clips",
                 visual: <ClipVisual />,
                 heading: "Clipped the second it happens",
-                body: "Clippable watches every stream live, then cuts, captions and scores the best moments for you.",
+                body: "Clippable watches every stream live, then cuts, captions and scores the best moments for you, ready to download or take to our editor to create the perfect clip.",
               },
               {
                 index: "03",
-                title: "Post",
+                title: "Post and earn",
                 visual: <PostVisual />,
                 heading: "Post everywhere, get paid",
-                body: "Download vertical clips for TikTok, Shorts, Reels and X, and earn per 1,000 views on streamer campaigns.",
+                body: "Download clips for TikTok, Reels, X and Shorts, and earn per 1,000 views on streamer campaigns.",
               },
             ]}
           />

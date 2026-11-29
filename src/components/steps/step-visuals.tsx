@@ -112,14 +112,20 @@ function DemoCursor({
 }
 
 /** A checkbox: empty rounded square, filling blue with a tick when picked. */
-const Check = ({ on }: { on: boolean }) => (
-  <span
-    className={`flex size-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-200 ${
-      on ? "border-electric bg-electric text-white" : "border-border bg-bg text-transparent"
-    }`}
+/** Live and new-clip alerts: lights up once you follow. */
+const Bell = ({ on }: { on: boolean }) => (
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    className={`size-3.5 shrink-0 transition-colors duration-200 ${on ? "text-electric" : "text-fg-subtle"}`}
+    fill={on ? "currentColor" : "none"}
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    {on && <Tick className="size-3 animate-[clip-pop_320ms_var(--ease-spring)_both]" />}
-  </span>
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </svg>
 );
 
 /* ─────────────────────────────────────────────────────────────────── */
@@ -127,9 +133,10 @@ const Check = ({ on }: { on: boolean }) => (
 /* ─────────────────────────────────────────────────────────────────── */
 
 const pick = (id: string) => streamers.find((s) => s.id === id)!;
-const MENU = ["n3on", "lacy", "clavicular", "plaqueboymax"].map(pick);
-const STYLE_ROW = MENU.length; // index of the "My branding" row
-const PICKS = [0, 2, 1, STYLE_ROW]; // the cursor's route
+const MENU = ["n3on", "lacy", "clavicular", "plaqueboymax", "kaicenat"].map(pick);
+/** Who's live in the demo list (the rest show offline). */
+const LIVE = new Set(["n3on", "kaicenat"]);
+const PICKS = [0, 2, 4, 1]; // the cursor's route
 
 export function SetupVisual() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -220,7 +227,15 @@ export function SetupVisual() {
             </span>
           </span>
         </span>
-        <Check on={on} />
+        <Bell on={on} />
+        <span
+          className={`flex h-6 shrink-0 items-center gap-1 rounded-[7px] px-2 text-[11px] font-semibold transition-colors duration-200 ${
+            on ? "bg-electric/10 text-royal" : "bg-electric text-white"
+          }`}
+        >
+          {on && <Tick className="size-2.5 animate-[clip-pop_320ms_var(--ease-spring)_both]" />}
+          {on ? "Following" : "Follow"}
+        </span>
       </li>
     );
   };
@@ -228,18 +243,26 @@ export function SetupVisual() {
   return (
     <div ref={rootRef} className="relative w-[min(18rem,100%)]" aria-hidden="true">
       <div className="ui-window overflow-hidden rounded-[12px] border border-border bg-bg shadow-[0_24px_48px_-28px_rgb(1_8_43/0.45)]">
-        <p className="px-3.5 pt-3 pb-1 text-[11px] text-fg-muted">Add streamers</p>
-        <ul className="px-1.5">
+        <div className="flex items-center justify-between px-3.5 pt-3 pb-1.5 text-[11px]">
+          <span className="font-medium text-fg">Following</span>
+          <span className="text-fg-muted tabular-nums">{picked.length} streamers</span>
+        </div>
+        <ul className="px-1.5 pb-1.5">
           {MENU.map((s, i) =>
             row(
               i,
-              <Image
-                src={s.avatar}
-                alt=""
-                width={28}
-                height={28}
-                className="size-7 shrink-0 rounded-[8px] object-cover"
-              />,
+              <span className="relative shrink-0">
+                <Image
+                  src={s.avatar}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="size-7 rounded-[8px] object-cover"
+                />
+                {LIVE.has(s.id) && (
+                  <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-live" />
+                )}
+              </span>,
               <>
                 {s.name}
                 <span
@@ -252,36 +275,16 @@ export function SetupVisual() {
                   />
                 </span>
               </>,
-              `${platforms[s.platform!].title} · ${s.rate}`,
+              LIVE.has(s.id) ? (
+                <>
+                  <span className="text-live">● Live</span> · new clips every few minutes
+                </>
+              ) : (
+                `${platforms[s.platform!].title} · Offline · alerts on`
+              ),
             ),
           )}
         </ul>
-        <p className="px-3.5 pt-2.5 pb-1 text-[11px] text-fg-muted">Style</p>
-        <ul className="px-1.5 pb-1.5">
-          {row(
-            STYLE_ROW,
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-electric text-[12px] font-extrabold tracking-[-0.02em] text-white">
-              Aa
-            </span>,
-            "My branding",
-            <>
-              <span className="flex gap-0.5">
-                <span className="size-2.5 rounded-[2px] bg-electric" />
-                <span className="size-2.5 rounded-[2px] border border-border bg-white" />
-                <span className="size-2.5 rounded-[2px] bg-ink" />
-              </span>
-              Geist Bold captions
-            </>,
-          )}
-        </ul>
-        <div className="flex items-center gap-4 border-t border-border px-3.5 py-2 text-[10.5px] text-fg-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="font-mono">↑↓</span> Navigate
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="font-mono">↵</span> Follow
-          </span>
-        </div>
       </div>
       <DemoCursor cursorRef={cursorRef} press={press} />
     </div>
@@ -391,210 +394,136 @@ export function ClipVisual() {
 }
 
 /* ─────────────────────────────────────────────────────────────────── */
-/* 03 · Post: zoom out, select every clip, download, green check        */
+/* 03 · Post: the portal's download dialog — pick a format, download    */
 /* ─────────────────────────────────────────────────────────────────── */
 
-const POST_CLIPS = [2, 5, 8, 11, 13, 15]; // Lacy clips cut from the stream in step 02
-
-/** Burned-in captions, as Clippable adds them: bold, centred, one word picked out in blue. */
-const CAPTIONS: [string, string, string][] = [
-  ["HE ACTUALLY", "DID", "IT"],
-  ["CHAT WENT", "CRAZY", ""],
-  ["WAIT FOR", "IT", ""],
-  ["NO WAY HE", "SAID", "THAT"],
-  ["THIS IS", "INSANE", ""],
-  ["BEST", "MOMENT", "EVER"],
-];
-type PostPhase = "zoom" | "select" | "ask" | "yes" | "posted"; // "posted" = downloaded
+type DlPhase = "pick" | "vertical" | "downloading" | "done";
 
 export function PostVisual() {
   const rootRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLUListElement>(null);
-  const yesRef = useRef<HTMLSpanElement>(null);
-  const [phase, setPhase] = useState<PostPhase>("zoom");
-  const [marquee, setMarquee] = useState(0); // 0 → 1, how far the selection box has been dragged
+  const verticalRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLSpanElement>(null);
+  const [phase, setPhase] = useState<DlPhase>("pick");
   const [press, setPress] = useState(0);
 
   useWhileVisible(rootRef, () => {
     if (reducedMotion()) {
-      const t = window.setTimeout(() => {
-        setMarquee(1);
-        setPhase("posted");
-      }, 0);
+      const t = window.setTimeout(() => setPhase("done"), 0);
       return () => window.clearTimeout(t);
     }
     const root = rootRef.current!;
     const cursor = cursorRef.current!;
-    const grid = gridRef.current!;
     const tl = makeTimeline();
-    let raf = 0;
-
-    const drag = (ms: number) => {
-      const start = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / ms);
-        const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-        setMarquee(e);
-        const r = root.getBoundingClientRect();
-        const g = grid.getBoundingClientRect();
-        const k = r.width / root.offsetWidth || 1;
-        const x = (g.left - r.left - 6 + (g.width + 12) * e) / k;
-        const y = (g.top - r.top - 6 + (g.height + 12) * e) / k;
-        cursor.style.transition = "none";
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        if (t < 1) raf = requestAnimationFrame(step);
-        else cursor.style.transition = "";
-      };
-      raf = requestAnimationFrame(step);
-    };
-
     const loop = () => {
-      setPhase("zoom");
-      setMarquee(0);
+      setPhase("pick");
       cursor.style.transition = "none";
       cursor.style.opacity = "0";
-      cursor.style.transform = `translate3d(${root.offsetWidth * 0.2}px, ${root.offsetHeight + 10}px, 0)`;
-      tl.at(900, () => {
-        // The camera has pulled back; the cursor heads for the grid's top-left corner.
-        setPhase("select");
+      cursor.style.transform = `translate3d(${root.offsetWidth * 0.8}px, ${root.offsetHeight + 10}px, 0)`;
+      tl.at(300, () => {
         cursor.style.transition = "";
         cursor.style.opacity = "1";
-        cursorTo(root, cursor, grid, 0, 0);
+        cursorTo(root, cursor, verticalRef.current, 0.55, 0.6);
       });
-      tl.at(1650, () => setPress((n) => n + 1));
-      tl.at(1700, () => drag(900));
-      tl.at(2750, () => setPhase("ask"));
-      tl.at(3250, () => cursorTo(root, cursor, yesRef.current, 0.5, 0.55));
-      tl.at(4000, () => {
+      tl.at(1150, () => {
         setPress((n) => n + 1);
-        setPhase("yes");
+        setPhase("vertical");
       });
-      tl.at(4250, () => setPhase("posted"));
-      tl.at(4700, () => {
+      tl.at(1700, () => cursorTo(root, cursor, buttonRef.current, 0.6, 0.6));
+      tl.at(2500, () => {
+        setPress((n) => n + 1);
+        setPhase("downloading");
+      });
+      tl.at(3900, () => setPhase("done"));
+      tl.at(4300, () => {
         cursor.style.transform = `translate3d(${root.offsetWidth + 16}px, ${root.offsetHeight * 0.85}px, 0)`;
         cursor.style.opacity = "0";
       });
-      tl.at(6600, loop);
+      tl.at(6800, loop);
     };
     loop();
-    return () => {
-      tl.clear();
-      cancelAnimationFrame(raf);
-    };
+    return tl.clear;
   });
 
-  const selectedCount = Math.round(marquee * POST_CLIPS.length);
-  const asking = phase === "ask" || phase === "yes" || phase === "posted";
+  const vertical = phase !== "pick";
+  const opt = (on: boolean) =>
+    `flex flex-col rounded-[8px] border px-2.5 py-1.5 text-left transition-colors duration-200 ${
+      on ? "border-electric bg-electric/[0.07]" : "border-border bg-bg"
+    }`;
 
   return (
-    <div
-      ref={rootRef}
-      className="relative w-[min(18.5rem,100%)] overflow-hidden rounded-[12px]"
-      aria-hidden="true"
-    >
-      {/* The "camera": starts zoomed in on the first clip, then pulls back. */}
-      <div className="relative p-3">
-        <ul
-          ref={gridRef}
-          className="grid origin-top-left grid-cols-3 gap-2 transition-transform duration-[900ms] ease-out-expo"
-          style={{ transform: phase === "zoom" ? "scale(1.45)" : "scale(1)" }}
-        >
-          {POST_CLIPS.map((c, i) => {
-            const on = i < selectedCount;
-            return (
-              <li
-                key={c}
-                className={`relative aspect-[9/16] overflow-hidden rounded-[8px] transition-shadow duration-200 ${
-                  on
-                    ? "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--color-electric)]"
-                    : "shadow-[0_12px_24px_-14px_rgb(1_8_43/0.5)]"
-                }`}
-              >
-                <Image
-                  src={`/media/steps/lacy-clip-${c}.webp`}
-                  alt=""
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-                <p className="absolute inset-x-1 top-[58%] text-center text-[7.5px] leading-[1.25] font-extrabold tracking-[-0.01em] text-white uppercase [text-shadow:0_0_2px_rgb(0_0_0/0.9),0_1px_2px_rgb(0_0_0/0.8)]">
-                  {CAPTIONS[i][0]}{" "}
-                  <span className="rounded-[2px] bg-electric [box-decoration-break:clone] px-[2px] [text-shadow:none]">
-                    {CAPTIONS[i][1]}
-                  </span>
-                  {CAPTIONS[i][2] && ` ${CAPTIONS[i][2]}`}
-                </p>
-                <span
-                  className={`absolute top-1 left-1 flex size-4 items-center justify-center rounded-[4px] border transition-colors duration-150 ${
-                    on
-                      ? "border-electric bg-electric text-white"
-                      : "border-white/70 bg-black/20 text-transparent"
-                  }`}
-                >
-                  <Tick className="size-2.5" />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+    <div ref={rootRef} className="relative w-[min(18.5rem,100%)]" aria-hidden="true">
+      <div className="ui-window overflow-hidden rounded-[12px] border border-border bg-bg p-3 shadow-[0_24px_48px_-28px_rgb(1_8_43/0.45)]">
+        <div className="flex items-center justify-between">
+          <span className="text-[13px] font-semibold text-fg">Download clip</span>
+          <span className="flex size-5 items-center justify-center rounded-[5px] border border-border text-[11px] text-fg-muted">
+            ✕
+          </span>
+        </div>
 
-        {/* Selection box being dragged */}
-        <span
-          className="pointer-events-none absolute top-1.5 left-1.5 rounded-[10px] border border-electric bg-electric/10 transition-opacity duration-200"
-          style={{
-            width: `calc((100% - 0.75rem) * ${marquee})`,
-            height: `calc((100% - 0.75rem) * ${marquee})`,
-            opacity: phase === "select" && marquee > 0 && marquee < 1 ? 1 : 0,
-          }}
-        />
+        <p className="mt-2.5 text-[10px] font-medium text-fg-muted">Layout</p>
+        <div className="mt-1 grid grid-cols-2 gap-1.5">
+          <span className={opt(true)}>
+            <span className="text-[11px] font-semibold text-fg">Full frame</span>
+            <span className="text-[9.5px] text-fg-muted">Keep the whole frame</span>
+          </span>
+          <span className={opt(false)}>
+            <span className="text-[11px] font-semibold text-fg">Stacked</span>
+            <span className="text-[9.5px] text-fg-muted">Face above gameplay</span>
+          </span>
+        </div>
 
-        {/* The prompt: ready to post? → green check */}
-        <div
-          className={`absolute inset-0 grid place-items-center bg-bg/40 backdrop-blur-[2px] transition-opacity duration-300 ${
-            asking ? "opacity-100" : "opacity-0"
-          }`}
-        >
+        <p className="mt-2 text-[10px] font-medium text-fg-muted">Format</p>
+        <div className="mt-1 grid grid-cols-2 gap-1.5 text-[10.5px] font-semibold">
+          <span className={`${opt(!vertical)} items-center`}>Landscape 16:9</span>
+          <span ref={verticalRef} className={`${opt(vertical)} items-center`}>
+            Vertical 9:16
+          </span>
+        </div>
+
+        {/* Preview: the frame reshapes to the chosen format */}
+        <div className="mt-2.5 flex h-[8.5rem] items-center justify-center rounded-[8px] bg-bg-subtle">
           <div
-            className={`w-[86%] rounded-[12px] border border-border bg-bg p-3.5 text-center shadow-[0_24px_48px_-20px_rgb(1_8_43/0.5)] transition-[transform,opacity] duration-500 ease-out-expo ${
-              asking ? "translate-y-0 scale-100 opacity-100" : "translate-y-2 scale-95 opacity-0"
-            }`}
+            className="relative overflow-hidden rounded-[6px] bg-midnight shadow-[0_10px_20px_-12px_rgb(1_8_43/0.6)] transition-[width,height] duration-500 ease-out-expo"
+            style={vertical ? { width: 70, height: 124 } : { width: 220, height: 124 }}
           >
-            {phase === "posted" ? (
-              <div className="flex flex-col items-center py-1">
-                <span className="ok-check block size-11">
-                  <svg viewBox="0 0 64 64" className="size-full overflow-visible">
-                    <circle className="halo" cx="32" cy="32" r="30" />
-                    <circle className="fill" cx="32" cy="32" r="30" />
-                    <circle className="ring" cx="32" cy="32" r="30" pathLength={1} />
-                    <path className="tick" d="M20 33.5 28 41.5 45 24" pathLength={1} />
-                  </svg>
-                </span>
-                <p className="mt-2 text-[13px] font-semibold text-fg">Downloaded</p>
-                <p className="text-[11px] text-fg-muted">6 clips · 1080×1920</p>
-              </div>
-            ) : (
-              <>
-                <p className="text-[13px] font-semibold text-fg">Ready to download 6 clips?</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <span className="flex h-8 items-center justify-center rounded-[8px] border border-border text-[12px] font-medium text-fg">
-                    No
-                  </span>
-                  <span
-                    ref={yesRef}
-                    className={`flex h-8 items-center justify-center rounded-[8px] text-[12px] font-semibold text-white transition-colors duration-150 ${
-                      phase === "yes" ? "bg-royal" : "bg-electric"
-                    }`}
-                  >
-                    Download
-                  </span>
-                </div>
-              </>
-            )}
+            <Image
+              src="/media/steps/lacy-stream.webp"
+              alt=""
+              fill
+              sizes="220px"
+              className="object-cover"
+            />
           </div>
         </div>
-      </div>
+        <p className="mt-1.5 truncate text-[10px] text-fg-muted">
+          Lacy reacts to the new drop · {vertical ? "Vertical 9:16" : "Full frame 16:9"}
+        </p>
 
+        <span
+          ref={buttonRef}
+          className="relative mt-2 flex h-8 items-center justify-center overflow-hidden rounded-[8px] bg-electric text-[12px] font-semibold text-white"
+        >
+          {/* Progress fills the button while the clip downloads */}
+          <span
+            className="absolute inset-y-0 left-0 bg-royal transition-[width] ease-linear"
+            style={{
+              width: phase === "downloading" || phase === "done" ? "100%" : "0%",
+              transitionDuration: phase === "downloading" ? "1300ms" : "0ms",
+            }}
+          />
+          <span className="relative flex items-center gap-1.5">
+            {phase === "done" && (
+              <Tick className="size-3.5 animate-[clip-pop_320ms_var(--ease-spring)_both]" />
+            )}
+            {phase === "done"
+              ? "Downloaded"
+              : phase === "downloading"
+                ? "Downloading…"
+                : "Download clip"}
+          </span>
+        </span>
+      </div>
       <DemoCursor cursorRef={cursorRef} press={press} />
     </div>
   );
