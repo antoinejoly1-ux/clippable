@@ -20,7 +20,7 @@ const field =
   "h-12 w-full rounded-[13px] border border-border bg-bg px-4 text-[16px] text-fg outline-none placeholder:text-fg-subtle focus:border-electric focus:ring-4 focus:ring-electric/15";
 const label = "mb-1.5 block text-sm font-medium text-fg";
 
-export function ApplyForm() {
+export function ApplyForm({ compact = false }: { compact?: boolean }) {
   const [platform, setPlatform] = useState<"kick" | "twitch">("kick");
   const [result, setResult] = useState<Result | null>(null);
 
@@ -32,7 +32,7 @@ export function ApplyForm() {
     return (
       <div
         role="status"
-        className="mt-10 rounded-[var(--radius-card)] border border-border bg-bg-subtle p-8 text-center"
+        className={`${compact ? "mt-6" : "mt-10"} rounded-[var(--radius-card)] border border-border bg-bg-subtle p-8 text-center`}
       >
         <p className="text-2xl font-medium tracking-[-0.03em] text-fg">
           {call ? "Let's talk." : "You're on the list."}
@@ -54,7 +54,11 @@ export function ApplyForm() {
 
   return (
     <form
-      className="mt-10 grid gap-5 rounded-[var(--radius-card)] border border-border bg-bg-subtle p-6 sm:grid-cols-2 sm:p-8"
+      className={
+        compact
+          ? "mt-6 grid gap-4 sm:grid-cols-2"
+          : "mt-10 grid gap-5 rounded-[var(--radius-card)] border border-border bg-bg-subtle p-6 sm:grid-cols-2 sm:p-8"
+      }
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 
 /** Brand marks for the official profiles (monochrome, inherit the text colour). */
-const ICONS: Record<string, string> = {
+export const SOCIAL_ICONS: Record<string, string> = {
   instagram:
     "M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z",
   x: "M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9 6-6.9Zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3Z",
@@ -25,7 +25,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
             className="flex size-12 items-center justify-center rounded-full border border-border bg-bg text-fg shadow-[0_1px_2px_rgb(1_8_43/0.06)] transition-[background-color,color,border-color,scale] duration-300 hover:border-midnight hover:bg-midnight hover:text-white active:scale-95"
           >
             <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden="true">
-              <path d={ICONS[s.id]} />
+              <path d={SOCIAL_ICONS[s.id]} />
             </svg>
           </a>
         </li>

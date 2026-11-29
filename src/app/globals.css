@@ -1402,3 +1402,28 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
 .story-msg[data-msg="b"] .story-msg-a {
   translate: 0 -0.35em;
 }
+
+/* The streamer side has a still hero: no scroll story, just the headline and the call to action. */
+html[data-audience="streamer"] .story-section {
+  height: 100svh;
+}
+
+/* Apply overlay: rises in over a dimmed page. */
+.apply-dialog[open] {
+  animation: dialog-in 420ms var(--ease-out-expo) both;
+}
+.apply-dialog[open]::backdrop {
+  animation: backdrop-in 300ms ease both;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.97;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}

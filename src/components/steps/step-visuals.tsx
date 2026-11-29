@@ -12,10 +12,10 @@ import { streamers } from "@/lib/streamers";
  * change is eased. Each demo only runs while it is on screen.
  */
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Runs `run` only while `ref` is on screen; `run` returns its own cleanup. */
-function useWhileVisible(ref: React.RefObject<HTMLElement | null>, run: () => () => void) {
+export function useWhileVisible(ref: React.RefObject<HTMLElement | null>, run: () => () => void) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -40,7 +40,7 @@ function useWhileVisible(ref: React.RefObject<HTMLElement | null>, run: () => ()
 }
 
 /** A tiny scheduler whose timers are all cleared together. */
-function makeTimeline() {
+export function makeTimeline() {
   const timers: number[] = [];
   return {
     at: (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms)),

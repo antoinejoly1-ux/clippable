@@ -79,7 +79,7 @@ const HERO: Record<
     title: "Clipped for virality.",
     lead: "Clipped for",
     tail: "virality",
-    sub: "Get whitelisted and Clippable clips every stream while you're live, then hands the clips to clippers, so your best moments land on TikTok, Shorts, Reels and X while they're still trending.",
+    sub: "Go live. We clip it. Clippers post it everywhere.",
     cta: "Apply as a streamer",
     proof: ["N3on and 100+ streamers", "already getting clipped"],
   },
@@ -660,7 +660,7 @@ export function ClipStory() {
      */
     let playRaf = 0;
     const html = document.documentElement;
-    const playTo = (k: number) => {
+    const playTo = (k: number, onDone?: () => void) => {
       const l = glide();
       if (!l) return false;
       const from = progress();
@@ -684,6 +684,7 @@ export function ClipStory() {
         override = null;
         auto = false;
         cooldown = performance.now() + 450;
+        onDone?.();
       };
       cancelAnimationFrame(playRaf);
       playRaf = requestAnimationFrame(step);
@@ -691,20 +692,59 @@ export function ClipStory() {
     };
 
     /** Returns true when the input was used by the story (so the page must not scroll). */
+    /*
+     * After the story lands: "Unlimited clips." reads for a beat, swaps to "While it's
+     * happening live.", then the page glides on to the next section by itself.
+     */
+    let chain: number[] = [];
+    const stopChain = () => {
+      chain.forEach((t) => window.clearTimeout(t));
+      chain = [];
+    };
+    const finish = () => {
+      stopChain();
+      chain.push(
+        window.setTimeout(() => setMsg("b"), 750),
+        window.setTimeout(() => {
+          chain = [];
+          const l = glide();
+          if (!l) return;
+          auto = true;
+          // On to the first section after the story, its top just under the header.
+          l.scrollTo(section.offsetTop + section.offsetHeight - headerH + 1, {
+            duration: 1.1,
+            easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
+            onComplete: () => {
+              auto = false;
+              cooldown = performance.now() + 400;
+            },
+          });
+        }, 1900),
+      );
+    };
+    /** Returns true when the input was used by the story (so the page must not scroll). */
     const intent = (dir: 1 | -1) => {
       if (reduced || !inView) return false;
+      if (html.dataset.audience === "streamer") return false; // the streamer hero doesn't play
       const now = performance.now();
-      if (auto || now < cooldown) return progress() < END + EPS || auto;
       const p = progress();
+      if (chain.length) {
+        if (dir < 0) {
+          stopChain();
+          setMsg("a");
+          return playTo(0);
+        }
+        return true; // it's moving on by itself
+      }
+      if (auto || now < cooldown) return p < END + EPS || auto;
       if (p > END + EPS) return false; // below the story: the page scrolls normally
       if (dir > 0) {
-        if (p < END - EPS) return playTo(END);
+        if (p < END - EPS) return playTo(END, finish);
         if (msg === "a") {
-          setMsg("b");
-          cooldown = now + 650;
+          finish();
           return true;
         }
-        return false; // "While it's happening live." is showing: carry on down the page
+        return false;
       }
       if (p > EPS) {
         setMsg("a");
@@ -712,6 +752,7 @@ export function ClipStory() {
       }
       return false;
     };
+
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 2 || e.ctrlKey) return;
       if (intent(e.deltaY > 0 ? 1 : -1)) {
@@ -785,6 +826,7 @@ export function ClipStory() {
       if (introRaf) cancelAnimationFrame(introRaf);
       postTimers.forEach((t) => window.clearTimeout(t));
       cancelAnimationFrame(playRaf);
+      stopChain();
       html.style.overflow = "";
     };
   }, []);
@@ -794,7 +836,7 @@ export function ClipStory() {
       <section
         ref={sectionRef}
         aria-labelledby="hero-title"
-        className="relative h-[420svh] motion-reduce:h-svh"
+        className="story-section relative h-[420svh] motion-reduce:h-svh"
       >
         <span id="how" aria-hidden="true" className="absolute top-[120svh]" />
         <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden bg-bg">
