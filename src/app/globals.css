@@ -1444,10 +1444,10 @@ html[data-audience="streamer"] .story-section {
 }
 @media (hover: hover) and (pointer: fine) {
   .posters:has(.poster:hover) .poster:not(:hover) {
-    opacity: 0.55;
+    opacity: 0.85;
   }
   .posters .poster:hover {
-    scale: 1.03;
+    scale: 1.02;
     box-shadow: 0 40px 70px -34px rgb(1 8 43 / 0.75);
   }
 }

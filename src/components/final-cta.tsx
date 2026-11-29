@@ -7,7 +7,7 @@ export function FinalCta() {
     <section
       id="early-access"
       aria-labelledby="early-title"
-      className="mx-auto max-w-[1200px] scroll-mt-4 bg-bg px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24"
+      className="mx-auto max-w-[1200px] scroll-mt-4 bg-bg px-4 pt-12 pb-40 sm:px-6 sm:pt-16 sm:pb-40"
     >
       <div className="relative isolate flex h-[max(42svh,360px)] items-center justify-center overflow-hidden rounded-[20px] bg-midnight px-6 text-center text-white sm:rounded-[28px]">
         <LazyVideo
@@ -33,7 +33,7 @@ export function FinalCta() {
             id="early-title"
             className="max-w-[14ch] text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em] text-balance"
           >
-            <span data-side="clipper">Clip it first.</span>
+            <span data-side="clipper">Start clipping in real time.</span>
             <span data-side="streamer">Get clipped while you&rsquo;re live.</span>
           </h2>
           <span data-side="clipper" className="mt-7 inline-block">

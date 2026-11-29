@@ -6,12 +6,16 @@ import Image from "next/image";
  * most hyped events"). TODO(client): confirm rights to the GTA VI art used in its poster.
  */
 const EVENTS = [
-  { id: "brandrisk", name: "Brand Risk Promotions", image: "/media/events/poster-brandrisk.webp" },
-  { id: "gta6", name: "GTA VI", image: "/media/events/poster-gta6-v2.webp" },
+  {
+    id: "brandrisk",
+    name: "Brand Risk Promotions",
+    image: "/media/events/poster-brandrisk-v2.webp",
+  },
+  { id: "gta6", name: "GTA VI", image: "/media/events/poster-gta6-v3.webp" },
   {
     id: "streameruniversity",
     name: "Streamer University",
-    image: "/media/events/poster-streamer-university.webp",
+    image: "/media/events/poster-streamer-university-v2.webp",
   },
 ];
 
@@ -43,6 +47,7 @@ export function EventsSection() {
                 alt={`${e.name} poster`}
                 fill
                 sizes="(min-width: 1200px) 370px, 33vw"
+                quality={90}
                 className="object-cover"
               />
             </li>

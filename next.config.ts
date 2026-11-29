@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 90], // 90: the event posters
   },
   turbopack: {
     rules: {

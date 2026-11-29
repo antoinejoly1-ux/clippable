@@ -13,8 +13,8 @@ import { useEffect } from "react";
  * - Trackpad momentum after the fingers lift is ignored, so it can't re-grab the footer.
  * - One rAF loop runs only while the footer is out of place; nothing runs at rest.
  */
-const MAX = 64; // the most the footer lifts, in px (stays within the padding above it)
-const RUBBER = 0.5;
+const MAX = 150; // the most the footer lifts, in px
+const RUBBER = 0.85; // higher = follows the fingers more directly
 const K = 260; // spring stiffness
 const RELEASE_MS = 90; // no input for this long = the gesture has ended
 
