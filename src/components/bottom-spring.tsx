@@ -13,20 +13,21 @@ import { useEffect } from "react";
  *   well below the swipe's peak) and swallowed, so the fingers lifting never re-grab it.
  * - A slow leak while "held" by wheel input means it can never get stuck.
  *
- * Rendering, for this page: the white footer lifts by the stretch, and the logo mark behind
- * it stretches up from the bottom to fill the gap. Transforms only, on two small layers.
+ * Rendering, for this page: the whole page (content and footer) lifts together by the stretch,
+ * in whole pixels so no seam can open between them, and the logo mark behind stretches up
+ * from the bottom to fill the gap. Transforms only, composited.
  */
-const MAX = 160; // px; the white space above the footer is at least this tall
-const RESIST = 0.6;
+const MAX = 280; // px
+const RESIST = 0.9;
 const RELEASE_K = 220; // spring stiffness after release
 const RELEASE_C = 18; // damping after release (under-damped: one soft bounce)
 
 export function BottomSpring() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const footer = document.querySelector<HTMLElement>(".page-lift");
+    const lifts = Array.from(document.querySelectorAll<HTMLElement>(".page-lift"));
     const mark = document.querySelector<HTMLElement>(".footer-mark");
-    if (!footer) return;
+    if (!lifts.length) return;
     const root = document.documentElement;
     root.style.overscrollBehaviorY = "none";
     document.body.style.overscrollBehaviorY = "none";
@@ -132,7 +133,9 @@ export function BottomSpring() {
 
     const render = () => {
       const lift = Math.max(0, s);
-      footer.style.transform = Math.abs(s) > 0.05 ? `translate3d(0, ${(-s).toFixed(2)}px, 0)` : "";
+      const y = Math.round(s);
+      const t = y !== 0 ? `translate3d(0, ${-y}px, 0)` : "";
+      for (const el of lifts) el.style.transform = t;
       if (mark)
         mark.style.transform = lift > 0.05 ? `scaleY(${(1 + lift / markH).toFixed(4)})` : "";
     };
@@ -154,7 +157,7 @@ export function BottomSpring() {
         s = v = 0;
         running = false;
         render();
-        footer.style.willChange = "";
+        for (const el of lifts) el.style.willChange = "";
         return;
       }
       render();
@@ -163,7 +166,7 @@ export function BottomSpring() {
     const wake = () => {
       if (running) return;
       running = true;
-      footer.style.willChange = "transform";
+      for (const el of lifts) el.style.willChange = "transform";
       prev = performance.now();
       requestAnimationFrame(frame);
     };
@@ -185,7 +188,7 @@ export function BottomSpring() {
       window.removeEventListener("blur", reset);
       document.removeEventListener("visibilitychange", reset);
       ro.disconnect();
-      footer.style.transform = footer.style.willChange = "";
+      for (const el of lifts) el.style.transform = el.style.willChange = "";
       if (mark) mark.style.transform = "";
       root.style.overscrollBehaviorY = document.body.style.overscrollBehaviorY = "";
     };
