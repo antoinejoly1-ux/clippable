@@ -1,9 +1,8 @@
-import { AgentsSection } from "@/components/agents/agents-section";
 import { AudienceSection } from "@/components/audience/audience-section";
 import { FaqSection } from "@/components/faq-section";
 import { FinalCta } from "@/components/final-cta";
 import { JsonLd } from "@/components/json-ld";
-import { LiveSection } from "@/components/live/live-section";
+import { EventsSection } from "@/components/events/events-section";
 import { SiteFooter } from "@/components/site-footer";
 import { StepsSection } from "@/components/steps/steps-section";
 import { SiteHeader } from "@/components/site-header";
@@ -33,8 +32,7 @@ export default function Home() {
         <ClipStory />
         <StreamerSection />
         <StepsSection />
-        <AgentsSection />
-        <LiveSection />
+        <EventsSection />
         <AudienceSection />
         <FaqSection />
         <FinalCta />

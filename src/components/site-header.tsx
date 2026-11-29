@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 const links = [
   { label: "Streamers", href: "#streamers" },
   { label: "How it works", href: "#steps" },
-  { label: "Workflows", href: "#live" },
+  { label: "Events", href: "#events" },
   { label: "FAQ", href: "#faq" },
   { label: "Contact", href: `mailto:${site.email}` },
 ];

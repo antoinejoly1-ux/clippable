@@ -69,7 +69,7 @@ export function AudienceSection() {
               Get paid for every 1,000 views.
             </h3>
             <p className="mt-5 max-w-[38ch] text-xl text-pretty text-white/90">
-              Pick a campaign, post the clips Clippable makes for you, earn on every view.
+              Pick a streamer campaign, post the clips Clippable makes for you, earn on every view.
             </p>
             <div className="mt-8">
               <Button href={site.signupUrl} variant="inverse" size="lg">
