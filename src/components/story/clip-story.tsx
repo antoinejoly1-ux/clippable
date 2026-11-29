@@ -902,17 +902,20 @@ export function ClipStory() {
                   data-state="idle"
                   className="send-check absolute top-1/2 left-1/2 z-10 size-12"
                 >
-                  {/* Post Video → pressed → a white disc with a blue tick */}
+                  {/* Post Video → pressed → the same button, posted, with a tick */}
                   <span className="post-btn">
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14" />
                     </svg>
                     Post Video
                   </span>
-                  <span className="send-disc" />
-                  <svg viewBox="0 0 24 24" className="send-tick" fill="none">
-                    <path d="m6 12.5 4 4 8-9" pathLength={1} />
-                  </svg>
+                  {/* Same button, now posted: a white tick strokes in */}
+                  <span className="post-btn post-done">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} />
+                    </svg>
+                    Posted
+                  </span>
                 </div>
                 <TikTokChrome clip={clip.id} />
               </div>

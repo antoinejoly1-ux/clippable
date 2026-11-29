@@ -110,7 +110,7 @@
 
 /*
  * Posting a clip (team direction): a glowing "Post Video" button appears and presses, then
- * folds into a white disc as a blue tick strokes in. Driven by [data-state] from the story.
+ * the same button reads "Posted" as a tick strokes in. Driven by [data-state] from the story.
  */
 .send-check {
   opacity: 0;
@@ -167,43 +167,28 @@
     scale: 1;
   }
 }
-.send-check[data-state="done"] .post-btn {
+/* Done: "Post Video" gives way to the same button reading "Posted", its tick drawing in. */
+.send-check[data-state="done"] .post-btn:not(.post-done) {
   opacity: 0;
-  scale: 0.5;
+  scale: 0.92;
 }
-.send-check .send-disc {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--color-white);
-  box-shadow: 0 10px 24px -10px rgb(1 8 43 / 0.55);
+.send-check .post-done {
   opacity: 0;
-  scale: 0.4;
-  transition:
-    opacity 200ms ease 80ms,
-    scale 460ms var(--ease-spring) 80ms;
+  scale: 0.92;
 }
-.send-check[data-state="done"] .send-disc {
+.send-check[data-state="done"] .post-done {
   opacity: 1;
   scale: 1;
+  transition-delay: 60ms;
 }
-.send-check .send-tick {
-  position: absolute;
-  top: 22%;
-  left: 22%;
-  width: 56%;
-  height: 56%;
-  stroke: var(--color-electric);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.send-check .post-done path {
+  stroke-width: 3;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 120ms ease;
 }
-.send-check[data-state="done"] .send-tick {
+.send-check[data-state="done"] .post-done path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 380ms cubic-bezier(0.65, 0, 0.35, 1) 300ms;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.65, 0, 0.35, 1) 220ms;
 }
 
 /* Live badge on the hero player: a red dot that grows into "LIVE" as the player opens. */
