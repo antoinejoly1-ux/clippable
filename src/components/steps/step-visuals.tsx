@@ -136,7 +136,7 @@ const pick = (id: string) => streamers.find((s) => s.id === id)!;
 const MENU = ["n3on", "lacy", "clavicular", "plaqueboymax", "kaicenat"].map(pick);
 /** Who's live in the demo list (the rest show offline). */
 const LIVE = new Set(["n3on", "kaicenat"]);
-const PICKS = [0, 2, 4, 1]; // the cursor's route
+const PICKS = [0, 1, 2, 3, 4]; // the cursor follows every streamer, top to bottom
 
 export function SetupVisual() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -214,17 +214,8 @@ export function SetupVisual() {
           <span className="flex items-center gap-1.5 truncate text-[13px] font-medium text-fg">
             {title}
           </span>
-          {/* The subtitle opens smoothly on hover (0fr → 1fr). */}
-          <span
-            className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out-expo ${
-              open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <span className="overflow-hidden">
-              <span className="flex items-center gap-1.5 truncate pt-0.5 text-[11px] text-fg-muted">
-                {sub}
-              </span>
-            </span>
+          <span className="flex items-center gap-1.5 truncate pt-0.5 text-[11px] text-fg-muted">
+            {sub}
           </span>
         </span>
         <Bell on={on} />
@@ -277,10 +268,10 @@ export function SetupVisual() {
               </>,
               LIVE.has(s.id) ? (
                 <>
-                  <span className="text-live">● Live</span> · new clips every few minutes
+                  <span className="text-live">● Live now</span>
                 </>
               ) : (
-                `${platforms[s.platform!].title} · Offline · alerts on`
+                "Offline · alerts on"
               ),
             ),
           )}
