@@ -56,16 +56,22 @@ const HERO: Record<
     title: string;
     lead: string;
     tail: string;
-    sub: string;
+    sub: React.ReactNode;
     cta: string;
     proof: [string, string];
   }
 > = {
   clipper: {
-    title: "Make clips instantly.",
-    lead: "Make clips",
-    tail: "instantly",
-    sub: "Clippable turns Kick and Twitch streams into vertical clips while they're live. Post them and earn on every 1,000 views.",
+    title: "Clips in real time.",
+    lead: "Clips",
+    tail: "in real time",
+    sub: (
+      <>
+        Clippable turns Twitch and Kick streams into{" "}
+        <strong className="font-semibold text-fg">unlimited</strong>, ready-to-post clips in real
+        time. No limits, no credits, no restrictions. Post and earn on every 1,000 views.
+      </>
+    ),
     cta: "Start clipping now",
     proof: ["100+ streamer campaigns", "on Kick and Twitch"],
   },
@@ -365,7 +371,7 @@ export function ClipStory() {
         st.style.fontSize = "100px";
         st.style.whiteSpace = "nowrap";
         st.style.width = "auto";
-        st.style.display = "inline-block";
+        st.style.display = "inline-grid";
         textRatio = st.offsetWidth / 100;
         st.style.display = "";
       }
@@ -613,58 +619,115 @@ export function ClipStory() {
     introRaf = requestAnimationFrame(intro);
     window.addEventListener("scroll", schedule, { passive: true });
 
-    // Magnetic stops: when scrolling settles near a key frame of the story (the hero, the
-    // full player, the clip grid, the posted grid, the statement), glide onto it.
-    const STOPS = [0, T.grow[1], T.clipsIn[1], T.send[1], T.text[1]];
-    let idle = 0;
-    const settle = () => {
-      const lenis = (
-        window as unknown as {
-          __lenis?: {
-            scrollTo: (y: number, o: object) => void;
-            isScrolling: unknown;
-            direction: number;
-          };
+    /*
+     * Autoplay. One scroll from the hero plays the whole story (the player opens, cuts into
+     * clips, they post, the rows part) and stops on the statement, "Unlimited clips." The
+     * next scroll swaps it to "While it's happening live.", and the one after that carries on
+     * down the page. Scrolling up anywhere in the story plays it back to the hero.
+     * It still drives the page's scroll position (with Lenis), so render() stays the source
+     * of every frame; only the input is taken over while inside the story.
+     */
+    type Glide = { scrollTo: (y: number, o: object) => void; scroll: number };
+    const glide = () => (window as unknown as { __lenis?: Glide }).__lenis;
+    const END = T.text[1]; // the statement, fully in
+    const EPS = 0.004;
+    let auto = false; // a story glide is running
+    let cooldown = 0; // ignore input until this time (trackpad momentum after a step)
+    let msg: "a" | "b" = "a";
+    const setMsg = (m: "a" | "b") => {
+      msg = m;
+      if (textRef.current) textRef.current.dataset.msg = m;
+    };
+    const playTo = (k: number) => {
+      const l = glide();
+      if (!l) return false;
+      const from = progress();
+      const distance = section.offsetHeight - H;
+      auto = true;
+      // About four seconds for the whole story, less for part of it.
+      const duration = Math.max(0.8, Math.abs(k - from) * 4.4);
+      l.scrollTo(section.offsetTop + k * distance, {
+        duration,
+        lock: true,
+        easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
+        onComplete: () => {
+          auto = false;
+          cooldown = performance.now() + 450;
+        },
+      });
+      return true;
+    };
+    /** Returns true when the input was used by the story (so the page must not scroll). */
+    const intent = (dir: 1 | -1) => {
+      if (reduced || !inView) return false;
+      const now = performance.now();
+      if (auto || now < cooldown) return progress() < END + EPS || auto;
+      const p = progress();
+      if (p > END + EPS) return false; // below the story: the page scrolls normally
+      if (dir > 0) {
+        if (p < END - EPS) return playTo(END);
+        if (msg === "a") {
+          setMsg("b");
+          cooldown = now + 650;
+          return true;
         }
-      ).__lenis;
-      if (!lenis || reduced || !inView || touching) return;
-      // Never fight a gesture: wait until any scrolling has fully stopped.
-      if (lenis.isScrolling) {
-        idle = window.setTimeout(settle, 250);
+        return false; // "While it's happening live." is showing: carry on down the page
+      }
+      if (p > EPS) {
+        setMsg("a");
+        return playTo(0);
+      }
+      return false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 2 || e.ctrlKey) return;
+      if (intent(e.deltaY > 0 ? 1 : -1)) {
+        e.preventDefault();
+        e.stopImmediatePropagation(); // keep Lenis from scrolling too
+      }
+    };
+    let touchY: number | null = null;
+    let touchUsed = false;
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0].clientY;
+      touchUsed = false;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null) return;
+      const dy = touchY - e.touches[0].clientY;
+      if (touchUsed) {
+        if (e.cancelable) e.preventDefault();
         return;
       }
-      const distance = section.offsetHeight - H;
-      const p = progress();
-      if (p <= 0 || p >= 1) return;
-      // Only snap forward in the direction the visitor was scrolling, never back.
-      const dir = lenis.direction || 1;
-      const ahead = STOPS.filter((st) => (dir > 0 ? st >= p : st <= p));
-      if (!ahead.length) return;
-      const k = dir > 0 ? ahead[0] : ahead[ahead.length - 1];
-      if (Math.abs(k - p) > 0.045 || Math.abs(k - p) < 0.003) return;
-      // Eases from rest and lands softly; short hops are quick.
-      lenis.scrollTo(section.offsetTop + k * distance, {
-        duration: Math.min(0.9, 0.45 + Math.abs(k - p) * 6),
-        easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
-      });
-    };
-    const onScrollIdle = () => {
-      window.clearTimeout(idle);
-      idle = window.setTimeout(settle, 180);
-    };
-    window.addEventListener("scroll", onScrollIdle, { passive: true });
-    let touching = false;
-    const onTouchStart = () => {
-      touching = true;
-      window.clearTimeout(idle);
+      if (Math.abs(dy) < 8) return;
+      if (intent(dy > 0 ? 1 : -1)) {
+        touchUsed = true;
+        if (e.cancelable) e.preventDefault();
+      }
     };
     const onTouchEnd = () => {
-      touching = false;
-      onScrollIdle();
+      touchY = null;
     };
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const down = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey;
+      const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+      if (!down && !up) return;
+      if (intent(down ? 1 : -1)) e.preventDefault();
+    };
+    // Back at the hero (any route: a link, the browser), the statement starts over.
+    const onScrollReset = () => {
+      if (!auto && progress() < END - 0.05 && msg !== "a") setMsg("a");
+    };
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScrollReset, { passive: true });
+    setMsg("a");
     document.fonts?.ready.then(() => {
       if (disposed) return;
       measure();
@@ -674,11 +737,13 @@ export function ClipStory() {
     return () => {
       disposed = true;
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("scroll", onScrollIdle);
+      window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
-      window.clearTimeout(idle);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScrollReset);
       reducedQuery.removeEventListener("change", onReducedChange);
       heroVideo.removeEventListener("playing", showVideo);
       io.disconnect();
@@ -932,9 +997,11 @@ export function ClipStory() {
           <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-6 text-center">
             <p
               ref={textRef}
-              className="invisible mx-auto leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
+              data-msg="a"
+              className="story-msg invisible mx-auto grid leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
             >
-              While it&apos;s happening live.
+              <span className="story-msg-a">Unlimited clips.</span>
+              <span className="story-msg-b">While it&apos;s happening live.</span>
             </p>
           </div>
 

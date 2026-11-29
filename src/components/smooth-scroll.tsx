@@ -76,7 +76,13 @@ export function SmoothScroll() {
       id = lenis.isScrolling ? requestAnimationFrame(loop) : 0;
     };
     const kick = () => {
-      if (!id) id = requestAnimationFrame(loop);
+      // A loop that wakes from idle starts its clock fresh; otherwise Lenis measures the whole
+      // idle gap as one frame and a programmatic glide finishes instantly.
+      if (!id)
+        id = requestAnimationFrame((t) => {
+          (lenis as unknown as { time: number }).time = t;
+          loop(t);
+        });
     };
     const events = ["wheel", "touchstart", "keydown", "click", "pointerdown"] as const;
     for (const ev of events) window.addEventListener(ev, kick, { passive: true });

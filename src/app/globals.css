@@ -1397,3 +1397,23 @@ html:active-view-transition-type(page)::view-transition-group(legal-header),
 html:active-view-transition-type(page)::view-transition-group(legal-footer) {
   animation-duration: 0s;
 }
+
+/* The story's statement: "Unlimited clips." swaps to "While it's happening live." */
+.story-msg > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 420ms var(--ease-out-expo),
+    translate 520ms var(--ease-out-expo),
+    filter 420ms ease;
+}
+.story-msg[data-msg="a"] .story-msg-b,
+.story-msg[data-msg="b"] .story-msg-a {
+  opacity: 0;
+  filter: blur(6px);
+}
+.story-msg[data-msg="a"] .story-msg-b {
+  translate: 0 0.35em;
+}
+.story-msg[data-msg="b"] .story-msg-a {
+  translate: 0 -0.35em;
+}
