@@ -697,6 +697,7 @@ export function ClipStory() {
      * happening live.", then the page glides on to the next section by itself.
      */
     let chain: number[] = [];
+    let gliding = false;
     const stopChain = () => {
       chain.forEach((t) => window.clearTimeout(t));
       chain = [];
@@ -709,11 +710,16 @@ export function ClipStory() {
           chain = [];
           const l = glide();
           if (!l) return;
-          // On to the first section after the story, its top just under the header. The
-          // visitor's own scrolling is never blocked here: any input simply takes over.
+          // On to the first section after the story, its top just under the header, eased in
+          // and out. Input is held for exactly the glide's length (a timer, not a callback, so
+          // it always lets go), so leftover trackpad momentum can't cut into it.
+          const GLIDE_S = 1.3;
+          gliding = true;
+          window.setTimeout(() => (gliding = false), GLIDE_S * 1000 + 80);
           l.scrollTo(section.offsetTop + section.offsetHeight - headerH + 1, {
-            duration: 1.1,
-            easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
+            duration: GLIDE_S,
+            easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2),
+            force: true,
           });
         }, 1900),
       );
@@ -724,6 +730,7 @@ export function ClipStory() {
       if (html.dataset.audience === "streamer") return false; // the streamer hero doesn't play
       const now = performance.now();
       const p = progress();
+      if (gliding) return true;
       if (chain.length) {
         if (dir < 0) {
           stopChain();

@@ -41,7 +41,7 @@ const container = "mx-auto w-full max-w-[1360px] px-4 sm:px-6";
 export function SiteFooter() {
   return (
     <>
-      <footer className="page-lift relative z-[1] mb-[min(27vw,380px)] rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px]">
+      <footer className="page-lift relative z-[1] mb-[min(38vw,500px)] rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px]">
         <div className={`${container} pt-16 pb-8 md:pt-24`}>
           <div className="flex flex-col gap-14 md:flex-row md:justify-between">
             <div>
@@ -93,25 +93,15 @@ export function SiteFooter() {
         className="footer-sky fixed inset-x-0 bottom-0 z-0 h-[min(900px,100svh)]"
       >
         <div className="grain absolute inset-0" />
-        <div className={`${container} footer-mark absolute inset-x-0 bottom-[min(1.5vw,20px)]`}>
-          {/* The full logo lockup: mark + wordmark, edge to edge */}
-          <svg viewBox="0 0 1000 200" className="block w-full fill-white">
-            <svg x="0" y="22" width="254" height="156" viewBox="179 303 642 394">
-              <path d={GLYPH} />
-            </svg>
-            <text
-              x="1000"
-              y="168"
-              textAnchor="end"
-              textLength="708"
-              lengthAdjust="spacingAndGlyphs"
-              fontSize="214"
-              fontWeight="600"
-              letterSpacing="-10"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              Clippable
-            </text>
+        <div
+          className={`${container} footer-mark absolute inset-x-0 bottom-0 h-[min(36vw,470px)] overflow-hidden`}
+        >
+          {/* The logo mark, edge to edge, cropped at the bottom and fading out towards the top */}
+          <svg
+            viewBox="179 303 642 394"
+            className="block w-full [mask-image:linear-gradient(to_top,black_35%,rgb(0_0_0/0.25))] fill-white"
+          >
+            <path d={GLYPH} />
           </svg>
         </div>
       </div>

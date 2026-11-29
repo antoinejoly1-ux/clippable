@@ -86,7 +86,7 @@ export function TikTokChrome({ clip }: { clip: number }) {
         </span>
       </div>
       <div className="tt-meta">
-        <p className="tt-handle">@n3on</p>
+        <p className="tt-handle">@n3onclips</p>
         <p className="tt-caption">{post.caption}</p>
       </div>
     </div>
