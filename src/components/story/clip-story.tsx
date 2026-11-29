@@ -153,6 +153,8 @@ export function ClipStory() {
   const stageRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
+  // Two-column layout (lg+): the player starts in a frame to the right of the copy.
+  const frameRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
@@ -349,14 +351,16 @@ export function ClipStory() {
       const prev = copy.style.transform;
       copy.style.transform = "none";
       const s = stage.getBoundingClientRect();
-      const r = slot.getBoundingClientRect();
+      const frame = frameRef.current;
+      const target = frame && frame.offsetWidth > 0 ? frame : slot;
+      const r = target.getBoundingClientRect();
       copy.style.transform = prev;
       slotRect = {
         x: r.left - s.left,
         y: r.top - s.top,
         w: r.width,
         h: r.height,
-        r: parseFloat(getComputedStyle(slot).borderTopLeftRadius) || 12,
+        r: parseFloat(getComputedStyle(target).borderTopLeftRadius) || 12,
       };
     };
     const measure = () => {
@@ -427,6 +431,7 @@ export function ClipStory() {
       // The slot's dark fill is only a stand-in until the player is drawn over it.
       if (slotRect.w > 1) {
         slot.style.backgroundColor = "transparent";
+        if (frameRef.current) frameRef.current.style.backgroundColor = "transparent";
         slot.style.backgroundImage = "none";
       }
 
@@ -611,6 +616,7 @@ export function ClipStory() {
     });
     ro.observe(stage);
     ro.observe(slot);
+    if (frameRef.current) ro.observe(frameRef.current);
 
     const onReducedChange = () => {
       reduced = reducedQuery.matches;
@@ -802,7 +808,7 @@ export function ClipStory() {
                 playsInline
                 preload="metadata"
                 aria-hidden="true"
-                className="absolute inset-0 size-full object-cover object-[64%_50%] opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100 md:object-center"
+                className="absolute inset-0 size-full object-cover object-[64%_50%] opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100 md:object-center lg:object-[78%_50%]"
               >
                 {/* Phones get a 640×360 cut; desktop 960×540. AV1 first, H.264 fallback.
                     Both stream progressively (faststart), so playback starts long before the
@@ -907,103 +913,112 @@ export function ClipStory() {
                   window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }
                 ).__lenis?.scrollTo(0, { duration: 0.6 });
             }}
-            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center [@media(max-height:520px)]:pt-14"
+            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-[4vw] lg:px-[max(1.5rem,calc((100vw-1312px)/2))] lg:text-left [@media(max-height:520px)]:pt-14"
           >
-            <AudienceSwitch value={audience} onChange={switchAudience} />
-            <h1
-              id="hero-title"
-              className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] [@media(max-height:520px)]:mt-3"
-            >
-              {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
-              {SIDES.map((k) => (
-                <span key={k} data-side={k} className="sr-only">
-                  {HERO[k].title}
-                </span>
-              ))}
-              {/* A dot leads the reveal left to right, then becomes the full stop (desktop). */}
-              <span className="hero-title-wrap relative inline-block">
-                <span
-                  className={`hero-reveal relative inline-flex flex-wrap items-center justify-center ${
-                    swapped ? "hero-swap" : ""
-                  }`}
-                >
-                  {/* Both sides are in the HTML; CSS shows the visitor's from the first frame. */}
-                  {SIDES.map((k) => (
-                    <span key={k} data-side={k} className="contents">
-                      <Letters text={HERO[k].lead} delay={swapped ? 0 : 150} />
-                    </span>
-                  ))}
+            <div className="flex flex-col items-center lg:items-start">
+              <AudienceSwitch value={audience} onChange={switchAudience} />
+              <h1
+                id="hero-title"
+                className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] lg:text-[clamp(3.5rem,min(6vw,12svh),7.5rem)] [@media(max-height:520px)]:mt-3"
+              >
+                {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
+                {SIDES.map((k) => (
+                  <span key={k} data-side={k} className="sr-only">
+                    {HERO[k].title}
+                  </span>
+                ))}
+                {/* A dot leads the reveal left to right, then becomes the full stop (desktop). */}
+                <span className="hero-title-wrap relative inline-block">
                   <span
-                    ref={slotRef}
-                    aria-hidden="true"
-                    className="hero-slot inline-block h-[0.8em] shrink-0 overflow-hidden rounded-[0.12em] bg-midnight"
-                  />
-                  <span className="inline-flex items-baseline">
+                    className={`hero-reveal relative inline-flex flex-wrap items-center justify-center lg:justify-start ${
+                      swapped ? "hero-swap" : ""
+                    }`}
+                  >
+                    {/* Both sides are in the HTML; CSS shows the visitor's from the first frame. */}
                     {SIDES.map((k) => (
                       <span key={k} data-side={k} className="contents">
-                        <Letters text={HERO[k].tail} delay={420} />
+                        <Letters text={HERO[k].lead} delay={swapped ? 0 : 150} />
                       </span>
                     ))}
-                    <span aria-hidden="true" className="hero-dot inline-block">
-                      .
+                    <span
+                      ref={slotRef}
+                      aria-hidden="true"
+                      className="hero-slot inline-block h-[0.8em] shrink-0 overflow-hidden rounded-[0.12em] bg-midnight lg:!hidden"
+                    />
+                    <span aria-hidden="true" className="hidden w-[0.26em] lg:inline-block" />
+                    <span className="inline-flex items-baseline">
+                      {SIDES.map((k) => (
+                        <span key={k} data-side={k} className="contents">
+                          <Letters text={HERO[k].tail} delay={420} />
+                        </span>
+                      ))}
+                      <span aria-hidden="true" className="hero-dot inline-block">
+                        .
+                      </span>
                     </span>
                   </span>
-                </span>
-                <span aria-hidden="true" className="hero-cover">
-                  <span className="hero-cover-dot" />
-                </span>
-              </span>
-            </h1>
-
-            {SIDES.map((k) => (
-              <p
-                key={k}
-                data-side={k}
-                className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} mt-6 max-w-[50ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug text-pretty text-fg-muted [@media(max-height:520px)]:hidden`}
-              >
-                {HERO[k].sub}
-              </p>
-            ))}
-
-            {/* The CTA spans the proof row below it, so the two read as one block. */}
-            <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
-              <Button
-                href={audience === "streamer" ? "#apply" : site.signupUrl}
-                size="xl"
-                className="hero-rise pointer-events-auto [animation-delay:1050ms]"
-              >
-                {SIDES.map((k) => (
-                  <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
-                    {HERO[k].cta}
+                  <span aria-hidden="true" className="hero-cover">
+                    <span className="hero-cover-dot" />
                   </span>
-                ))}
-              </Button>
-
-              <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
-                <span aria-hidden="true" className="flex -space-x-2">
-                  {streamers.slice(0, 5).map((st) => (
-                    <Image
-                      key={st.id}
-                      src={st.avatar}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="size-8 rounded-full object-cover ring-2 ring-white"
-                    />
-                  ))}
                 </span>
-                {SIDES.map((k) => (
-                  <p
-                    key={k}
-                    data-side={k}
-                    className={`text-left text-sm leading-snug text-fg-muted ${swapped ? "swap-in" : ""}`}
-                  >
-                    <span className="font-medium text-fg">{HERO[k].proof[0]}</span> <br />
-                    {HERO[k].proof[1]}
-                  </p>
-                ))}
+              </h1>
+
+              {SIDES.map((k) => (
+                <p
+                  key={k}
+                  data-side={k}
+                  className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} mt-6 max-w-[50ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug text-pretty text-fg-muted [@media(max-height:520px)]:hidden`}
+                >
+                  {HERO[k].sub}
+                </p>
+              ))}
+
+              {/* The CTA spans the proof row below it, so the two read as one block. */}
+              <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
+                <Button
+                  href={audience === "streamer" ? "#apply" : site.signupUrl}
+                  size="xl"
+                  className="hero-rise pointer-events-auto [animation-delay:1050ms]"
+                >
+                  {SIDES.map((k) => (
+                    <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
+                      {HERO[k].cta}
+                    </span>
+                  ))}
+                </Button>
+
+                <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
+                  <span aria-hidden="true" className="flex -space-x-2">
+                    {streamers.slice(0, 5).map((st) => (
+                      <Image
+                        key={st.id}
+                        src={st.avatar}
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="size-8 rounded-full object-cover ring-2 ring-white"
+                      />
+                    ))}
+                  </span>
+                  {SIDES.map((k) => (
+                    <p
+                      key={k}
+                      data-side={k}
+                      className={`text-left text-sm leading-snug text-fg-muted ${swapped ? "swap-in" : ""}`}
+                    >
+                      <span className="font-medium text-fg">{HERO[k].proof[0]}</span> <br />
+                      {HERO[k].proof[1]}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
+            {/* Two-column layout: the live player waits here, to the right of the copy. */}
+            <div
+              ref={frameRef}
+              aria-hidden="true"
+              className="hidden aspect-[4/3] w-full rounded-[24px] bg-midnight shadow-[0_40px_80px_-40px_rgb(1_8_43/0.55)] lg:block"
+            />
           </div>
 
           {/* The statement that appears as the rows part */}

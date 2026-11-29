@@ -125,44 +125,30 @@ export function StreamerShowcase() {
   return (
     <div
       ref={rootRef}
-      className="relative mx-auto grid max-w-[1680px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_minmax(0,38rem)_1fr]"
+      className="relative mx-auto grid max-w-[1680px] grid-cols-[minmax(0,1fr)_42%] items-center gap-5 px-5 sm:gap-8 sm:px-8 lg:grid-cols-[1fr_minmax(0,38rem)_1fr]"
     >
       {photoSide}
-      {/* Phones: the two photos peek in at the screen edges, tilted and cropped. */}
-      {[
-        {
-          key: "a",
-          cls: "-top-6 -left-[26%] -rotate-12",
-          pick: (st: (typeof streamers)[number]) => st.photo,
-        },
-        {
-          key: "b",
-          cls: "-right-[26%] -bottom-6 rotate-12",
-          pick: (st: (typeof streamers)[number]) => st.photo2 ?? st.photo,
-        },
-      ].map((side) => (
-        <div
-          key={side.key}
-          aria-hidden="true"
-          className={`pointer-events-none absolute aspect-[3/4] w-[44%] overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden ${side.cls}`}
-        >
-          {streamers.map((st, s) =>
-            !near(s) ? null : (
-              <div key={st.id} className={`absolute inset-0 ${swap(s)}`}>
-                <Image
-                  src={side.pick(st)}
-                  alt=""
-                  fill
-                  sizes="45vw"
-                  className="object-cover object-[50%_25%]"
-                />
-              </div>
-            ),
-          )}
-        </div>
-      ))}
+      {/* Phones and tablets: the selected streamer's photo, beside the list of names. */}
+      <div
+        aria-hidden="true"
+        className="relative col-start-2 row-start-1 aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden"
+      >
+        {streamers.map((st, s) =>
+          !near(s) ? null : (
+            <div key={st.id} className={`absolute inset-0 ${swap(s)}`}>
+              <Image
+                src={st.photo}
+                alt=""
+                fill
+                sizes="45vw"
+                className="object-cover object-[50%_25%]"
+              />
+            </div>
+          ),
+        )}
+      </div>
       <ul
-        className="relative z-[1] flex flex-col items-center py-4 text-center"
+        className="relative z-[1] col-start-1 row-start-1 flex flex-col items-start py-4 text-left lg:col-start-auto lg:row-start-auto lg:items-center lg:text-center"
         onPointerLeave={() => setHovering(false)}
       >
         {streamers.map((s, i) => {
@@ -175,7 +161,7 @@ export function StreamerShowcase() {
                 setHovering(true);
                 select(i);
               }}
-              className={`cursor-default text-[clamp(1.75rem,3.4vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.045em] transition-colors duration-500 ${
+              className={`cursor-default text-[clamp(1.4rem,3.4vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.045em] transition-colors duration-500 ${
                 on ? "text-fg" : "text-fg-subtle"
               }`}
             >
@@ -183,7 +169,7 @@ export function StreamerShowcase() {
               <span className="relative inline-block">
                 <span
                   aria-hidden="true"
-                  className={`absolute top-1/2 right-full mr-[0.22em] block aspect-square w-[0.86em] -translate-y-1/2 overflow-hidden rounded-[0.2em] transition-[opacity,scale] duration-500 ease-out-expo ${
+                  className={`absolute top-1/2 right-full mr-[0.22em] block aspect-square w-[0.86em] -translate-y-1/2 overflow-hidden rounded-[0.2em] transition-[opacity,scale] duration-500 ease-out-expo max-lg:hidden ${
                     on ? "scale-100 opacity-100" : "scale-75 opacity-0"
                   }`}
                 >
@@ -211,7 +197,7 @@ export function StreamerShowcase() {
             </li>
           );
         })}
-        <li className="mt-6 text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.2] font-medium tracking-[-0.035em] text-fg-subtle">
+        <li className="mt-6 text-[clamp(1.2rem,3vw,2.5rem)] leading-[1.2] font-medium tracking-[-0.035em] text-fg-subtle">
           and much more.
           {/* Keyboard/screen-reader control for the auto-rotation (shown on focus). */}
           <button
