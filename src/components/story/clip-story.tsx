@@ -26,7 +26,7 @@ const T = {
   clipsIn: [0.36, 0.48],
   send: [0.5, 0.72],
   split: [0.74, 0.88],
-  text: [0.8, 0.92],
+  text: [0.77, 0.86],
 } as const;
 
 const INTRO_MS = 2400; // how long the load animation keeps the player glued to its slot
@@ -62,8 +62,8 @@ const HERO: Record<
   }
 > = {
   clipper: {
-    title: "Get clips in real time.",
-    lead: "Get clips",
+    title: "Clips in real time.",
+    lead: "Clips",
     tail: "in real time",
     sub: (
       <>
@@ -651,6 +651,7 @@ export function ClipStory() {
     let nudge = 0;
     let hint = 0;
     let swap = 0;
+    const SWAP_AT = END + 0.03;
     const HINT_MS = 1500; // a "keep scrolling" prompt if they stop part-way
     const NUDGE_MS = 4500; // and if they still don't, the story finishes itself
     const showHint = (on: boolean) => {
@@ -663,7 +664,11 @@ export function ClipStory() {
       showHint(false);
       const p = progress();
       // The statement: swaps a beat after the story lands, swaps back when scrolled up.
-      if (p >= END - 0.01) {
+      // Scrolling on swaps it while the story is still pinned, so it's read before it leaves.
+      if (p >= SWAP_AT) {
+        window.clearTimeout(swap);
+        setMsg("b");
+      } else if (p >= END - 0.01) {
         if (msg === "a" && !swap) swap = window.setTimeout(() => setMsg("b"), 750);
       } else {
         window.clearTimeout(swap);
@@ -985,10 +990,10 @@ export function ClipStory() {
             ref={promptRef}
             aria-hidden="true"
             data-show="false"
-            className="story-prompt pointer-events-none absolute bottom-7 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-[14px] bg-midnight/85 py-2.5 pr-4 pl-3 text-[14px] font-medium text-white shadow-[0_16px_40px_-16px_rgb(1_8_43/0.7)] backdrop-blur-md"
+            className="story-prompt pointer-events-none absolute bottom-[12%] left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-3 text-[clamp(1.05rem,1.6vw,1.35rem)] font-semibold tracking-[-0.01em] text-white [text-shadow:0_2px_12px_rgb(0_0_0/0.55)]"
           >
-            <span className="story-prompt-arrow flex size-7 items-center justify-center rounded-[9px] bg-electric">
-              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
+            <span className="story-prompt-arrow flex size-14 items-center justify-center rounded-[18px] border-2 border-white/90 bg-white/15 shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md">
+              <svg viewBox="0 0 16 16" className="size-6" fill="none" aria-hidden="true">
                 <path
                   d="M8 3v9m0 0L4 8m4 4 4-4"
                   stroke="currentColor"

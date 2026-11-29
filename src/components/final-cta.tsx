@@ -9,7 +9,7 @@ export function FinalCta() {
       aria-labelledby="early-title"
       className="mx-auto max-w-[1200px] scroll-mt-4 bg-bg px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24"
     >
-      <div className="relative isolate flex h-[max(56svh,440px)] items-center justify-center overflow-hidden rounded-[20px] bg-midnight px-6 text-center text-white sm:rounded-[28px]">
+      <div className="relative isolate flex h-[max(42svh,360px)] items-center justify-center overflow-hidden rounded-[20px] bg-midnight px-6 text-center text-white sm:rounded-[28px]">
         <LazyVideo
           poster="/media/cta-kai-poster.webp"
           sources={[
@@ -36,12 +36,12 @@ export function FinalCta() {
             <span data-side="clipper">Make clips before everyone else.</span>
             <span data-side="streamer">Get clipped while you&rsquo;re live.</span>
           </h2>
-          <span data-side="clipper" className="mt-10 inline-block">
+          <span data-side="clipper" className="mt-7 inline-block">
             <Button href={site.signupUrl} variant="inverse" size="lg">
               Create account
             </Button>
           </span>
-          <span data-side="streamer" className="mt-10 inline-block">
+          <span data-side="streamer" className="mt-7 inline-block">
             <Button href="#apply" variant="inverse" size="lg">
               Apply as a streamer
             </Button>

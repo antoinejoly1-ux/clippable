@@ -184,7 +184,7 @@ export function StreamerShowcase() {
                 <span
                   aria-hidden="true"
                   className={`absolute top-1/2 right-full mr-[0.22em] block aspect-square w-[0.86em] -translate-y-1/2 overflow-hidden rounded-[0.2em] transition-[opacity,scale] duration-500 ease-out-expo ${
-                    on ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                    on ? "opacity-100" : "opacity-0"
                   }`}
                 >
                   <Image src={s.avatar} alt="" fill sizes="80px" className="object-cover" />
@@ -193,8 +193,8 @@ export function StreamerShowcase() {
                 {s.platform && (
                   <span
                     aria-hidden="true"
-                    className={`absolute top-[0.08em] left-full ml-[0.06em] flex size-[0.36em] items-center justify-center rounded-[0.08em] transition-[opacity,scale] duration-500 ease-out-expo ${
-                      on ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                    className={`absolute top-[0.08em] left-full ml-[0.06em] flex size-[0.36em] items-center justify-center rounded-[0.08em] transition-opacity duration-500 ${
+                      on ? "opacity-100" : "opacity-0"
                     }`}
                     style={{ backgroundColor: platforms[s.platform!].color }}
                   >

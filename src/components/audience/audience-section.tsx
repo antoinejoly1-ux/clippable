@@ -65,11 +65,11 @@ export function AudienceSection() {
                 <span className="tabular-nums">{AVAILABLE}</span> campaigns live
               </span>
             </p>
-            <h3 className="mt-7 max-w-[14ch] text-[clamp(2.4rem,4.4vw,4rem)] leading-[1] font-medium tracking-[-0.045em]">
+            <h3 className="mt-7 max-w-[17ch] text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1] font-medium tracking-[-0.045em] text-balance">
               Get paid for every 1,000 views.
             </h3>
-            <p className="mt-5 max-w-[38ch] text-xl text-pretty text-white/90">
-              Pick a streamer campaign, post the clips Clippable makes for you, earn on every view.
+            <p className="mt-5 max-w-[34ch] text-lg text-balance text-white/90">
+              Pick a streamer campaign. Post the clips and earn on every view.
             </p>
             <div className="mt-8">
               <Button href={site.signupUrl} variant="inverse" size="lg">
@@ -83,7 +83,7 @@ export function AudienceSection() {
             {campaigns.map((c, i) => (
               <div
                 key={c.id}
-                className="campaign-tile absolute h-full w-[12.5rem] overflow-hidden rounded-[20px] bg-midnight shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-white/15 sm:w-[15rem] lg:w-[19rem]"
+                className="campaign-tile absolute h-full w-[12.5rem] overflow-hidden rounded-[20px] bg-midnight shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-white/15 sm:w-[13.5rem] lg:w-[15.5rem]"
                 style={{ "--i": i } as React.CSSProperties}
               >
                 <Image
