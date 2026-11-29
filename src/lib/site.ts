@@ -16,6 +16,13 @@ if (process.env.SITE_INDEXABLE === "true" && !process.env.NEXT_PUBLIC_SITE_URL) 
   throw new Error("NEXT_PUBLIC_SITE_URL must be set when SITE_INDEXABLE=true");
 }
 
+const SOCIALS = [
+  { id: "instagram", label: "Instagram", url: "https://www.instagram.com/clippablenet/" },
+  { id: "x", label: "X", url: "https://x.com/clippablenet" },
+  { id: "youtube", label: "YouTube", url: "https://www.youtube.com/@clippablenet" },
+  { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@clippablenet" },
+];
+
 export const site = {
   name: "Clippable",
   tagline: "Turn live streams into viral clips",
@@ -43,8 +50,9 @@ export const site = {
   },
   // Only index when explicitly enabled on the production deployment.
   indexable: process.env.SITE_INDEXABLE === "true",
-  // TODO(client): official profiles for Organization.sameAs (Instagram, X, TikTok, YouTube).
-  sameAs: [] as string[],
+  /** Official profiles: footer links and Organization.sameAs. */
+  socials: SOCIALS,
+  sameAs: SOCIALS.map((s) => s.url) as string[],
   // Browser chrome colour: white, matching the light-only page.
   themeColor: "#FFFFFF",
 } as const;

@@ -1,5 +1,5 @@
-import { Button } from "@/components/button";
-import { Logo } from "@/components/logo";
+import { GLYPH, Logo } from "@/components/logo";
+import { SocialLinks } from "@/components/social-links";
 import { site } from "@/lib/site";
 
 const columns = [
@@ -47,11 +47,9 @@ export function SiteFooter() {
             <div>
               <p className="text-[clamp(2rem,3.6vw,3.25rem)] leading-[1] font-medium tracking-[-0.045em] text-fg">
                 Every live stream, <br />
-                <span className="text-fg-muted">clipped instantly.</span>
+                <span className="text-fg-muted">clipped in real time.</span>
               </p>
-              <Button href={site.signupUrl} className="mt-8">
-                Create account
-              </Button>
+              <SocialLinks className="mt-8" />
             </div>
 
             <nav
@@ -96,16 +94,20 @@ export function SiteFooter() {
       >
         <div className="grain absolute inset-0" />
         <div className={`${container} footer-mark absolute inset-x-0 bottom-[min(1.5vw,20px)]`}>
-          <svg viewBox="0 0 1000 232" className="block w-full fill-white">
+          {/* The full logo lockup: mark + wordmark, edge to edge */}
+          <svg viewBox="0 0 1000 200" className="block w-full fill-white">
+            <svg x="0" y="22" width="254" height="156" viewBox="179 303 642 394">
+              <path d={GLYPH} />
+            </svg>
             <text
-              x="500"
-              y="200"
-              textAnchor="middle"
-              textLength="984"
+              x="1000"
+              y="168"
+              textAnchor="end"
+              textLength="708"
               lengthAdjust="spacingAndGlyphs"
-              fontSize="262"
+              fontSize="214"
               fontWeight="600"
-              letterSpacing="-14"
+              letterSpacing="-10"
               style={{ fontFamily: "var(--font-sans)" }}
             >
               Clippable
