@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { XcardsIntent } from "@/components/cards/xcards-intent";
 
 export type ExpandingCard = {
   /** Muted lead in the big title, e.g. "01". */
@@ -46,7 +45,7 @@ export function ExpandingCards({
               key={c.index}
               tabIndex={0}
               aria-labelledby={`xcard-${c.index}`}
-              className={`xcard group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[34rem] lg:h-[38rem] ${
+              className={`xcard group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[34rem] lg:h-[32rem] ${
                 dark
                   ? "border-white/10 bg-midnight text-white"
                   : "border-border bg-bg-subtle text-fg"
@@ -72,7 +71,7 @@ export function ExpandingCards({
                 <span className={titleLight ? "text-white/50" : "text-fg-subtle"}>{c.index}</span>{" "}
                 {c.title}
               </p>
-              <div className="xcard-fade ui-light relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 transition-[transform,opacity] duration-[var(--xdur)] ease-[var(--spring)] group-data-[open]/x:scale-[1.02] max-lg:py-8">
+              <div className="xcard-fade ui-light relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 transition-[transform,opacity] duration-[var(--xdur)] ease-[var(--spring)] max-lg:py-8">
                 {c.visual}
               </div>
               <div className="xcard-fade relative px-7 pb-7 transition-opacity duration-[var(--xdur)] ease-[var(--spring)]">
@@ -92,7 +91,6 @@ export function ExpandingCards({
           );
         })}
       </ul>
-      <XcardsIntent />
     </>
   );
 }

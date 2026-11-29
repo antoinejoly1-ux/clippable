@@ -403,8 +403,7 @@
 }
 
 /*
- * Expanding cards (Flora-style): three cards at a third each; the open card (tracked by
- * XcardsIntent, so crossing the gaps never flickers) takes 40% and the others 30% each.
+ * Step cards: three equal cards in a row on desktop, stacked on phones.
  */
 .xcards {
   --gap: 12px;
@@ -419,17 +418,11 @@
   .xcards {
     flex-direction: row;
   }
-  /* Widths are flex-grow ratios: 1:1:1 at rest, 4:3:3 (40/30/30) with one card open. */
+  /* Three equal cards; they hold still (no hover growth: calmer, and most visitors are on phones). */
   .xcard {
     flex: 1 1 0;
     min-width: 0;
     transition: flex-grow var(--xdur) var(--spring);
-  }
-  .xcards[data-open] .xcard {
-    flex-grow: 3;
-  }
-  .xcards[data-open] .xcard[data-open] {
-    flex-grow: 4;
   }
   /* Titles: the open card's title grows a touch, the others ease back. */
   .xcard-title {
@@ -437,15 +430,6 @@
     transition:
       transform var(--xdur) var(--spring),
       opacity var(--xdur) var(--spring);
-  }
-  .xcards[data-open] .xcard:not([data-open]) :is(.xcard-title, .xcard-fade.ui-light) {
-    opacity: 0.6;
-  }
-  .xcards[data-open] .xcard .xcard-title {
-    transform: scale(0.9);
-  }
-  .xcards[data-open] .xcard[data-open] .xcard-title {
-    transform: scale(1.06);
   }
 }
 
@@ -1231,13 +1215,6 @@ html[data-audience="streamer"] .node-chip {
   }
 }
 
-@media (min-width: 1024px) {
-  html[data-audience="streamer"] .xcards[data-open] .xcard:not([data-open]) .xcard-fade.ui-light {
-    opacity: 1;
-    filter: brightness(0.45) saturate(0.8);
-  }
-}
-
 /* The white top-lift sits above the gradient, under the content. */
 html[data-audience="streamer"] .night-lift {
   z-index: -5;
@@ -1429,6 +1406,36 @@ html[data-audience="streamer"] .story-section {
 }
 @keyframes backdrop-in {
   from {
+    opacity: 0;
+  }
+}
+
+/* "Keep scrolling" prompt inside the hero story. */
+.story-prompt {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 300ms ease,
+    translate 500ms var(--ease-out-expo);
+}
+.story-prompt[data-show="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+.story-prompt[data-show="true"] .story-prompt-arrow svg {
+  animation: prompt-bob 1.1s var(--ease-out-expo) infinite;
+}
+@keyframes prompt-bob {
+  0% {
+    translate: 0 -3px;
+    opacity: 0.4;
+  }
+  60% {
+    translate: 0 3px;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 3px;
     opacity: 0;
   }
 }

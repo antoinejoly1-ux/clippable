@@ -232,7 +232,7 @@ export function SetupVisual() {
   };
 
   return (
-    <div ref={rootRef} className="relative w-[min(18rem,100%)]" aria-hidden="true">
+    <div ref={rootRef} className="relative w-[min(20rem,100%)]" aria-hidden="true">
       <div className="ui-window overflow-hidden rounded-[12px] border border-border bg-bg shadow-[0_24px_48px_-28px_rgb(1_8_43/0.45)]">
         <div className="flex items-center justify-between px-3.5 pt-3 pb-1.5 text-[11px]">
           <span className="font-medium text-fg">Following</span>
@@ -452,19 +452,7 @@ export function PostVisual() {
           </span>
         </div>
 
-        <p className="mt-2.5 text-[10px] font-medium text-fg-muted">Layout</p>
-        <div className="mt-1 grid grid-cols-2 gap-1.5">
-          <span className={opt(true)}>
-            <span className="text-[11px] font-semibold text-fg">Full frame</span>
-            <span className="text-[9.5px] text-fg-muted">Keep the whole frame</span>
-          </span>
-          <span className={opt(false)}>
-            <span className="text-[11px] font-semibold text-fg">Stacked</span>
-            <span className="text-[9.5px] text-fg-muted">Face above gameplay</span>
-          </span>
-        </div>
-
-        <p className="mt-2 text-[10px] font-medium text-fg-muted">Format</p>
+        <p className="mt-2.5 text-[10px] font-medium text-fg-muted">Format</p>
         <div className="mt-1 grid grid-cols-2 gap-1.5 text-[10.5px] font-semibold">
           <span className={`${opt(!vertical)} items-center`}>Landscape 16:9</span>
           <span ref={verticalRef} className={`${opt(vertical)} items-center`}>
@@ -473,10 +461,10 @@ export function PostVisual() {
         </div>
 
         {/* Preview: the frame reshapes to the chosen format */}
-        <div className="mt-2.5 flex h-[8.5rem] items-center justify-center rounded-[8px] bg-bg-subtle">
+        <div className="mt-2.5 flex h-[7rem] items-center justify-center rounded-[8px] bg-bg-subtle">
           <div
             className="relative overflow-hidden rounded-[6px] bg-midnight shadow-[0_10px_20px_-12px_rgb(1_8_43/0.6)] transition-[width,height] duration-500 ease-out-expo"
-            style={vertical ? { width: 70, height: 124 } : { width: 220, height: 124 }}
+            style={vertical ? { width: 58, height: 102 } : { width: 182, height: 102 }}
           >
             <Image
               src="/media/steps/lacy-stream.webp"

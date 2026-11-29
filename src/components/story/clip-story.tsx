@@ -154,6 +154,7 @@ export function ClipStory() {
   const copyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
+  const promptRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<SVGSVGElement>(null);
@@ -648,10 +649,18 @@ export function ClipStory() {
       if (textRef.current) textRef.current.dataset.msg = m;
     };
     let nudge = 0;
+    let hint = 0;
     let swap = 0;
-    const NUDGE_MS = 1600;
+    const HINT_MS = 1500; // a "keep scrolling" prompt if they stop part-way
+    const NUDGE_MS = 4500; // and if they still don't, the story finishes itself
+    const showHint = (on: boolean) => {
+      const el = promptRef.current;
+      if (el && el.dataset.show !== String(on)) el.dataset.show = String(on);
+    };
     const onScrollStory = () => {
       window.clearTimeout(nudge);
+      window.clearTimeout(hint);
+      showHint(false);
       const p = progress();
       // The statement: swaps a beat after the story lands, swaps back when scrolled up.
       if (p >= END - 0.01) {
@@ -663,10 +672,14 @@ export function ClipStory() {
       }
       if (reduced || html.dataset.audience === "streamer") return;
       if (p <= 0.004 || p >= END - 0.004) return;
-      // Stopped part-way: finish the story for them.
-      nudge = window.setTimeout(() => {
+      const midway = () => {
         const q = progress();
-        if (q <= 0.004 || q >= END - 0.004) return;
+        return q > 0.004 && q < END - 0.004;
+      };
+      hint = window.setTimeout(() => midway() && showHint(true), HINT_MS);
+      nudge = window.setTimeout(() => {
+        if (!midway()) return;
+        const q = progress();
         const distance = section.offsetHeight - H;
         glide()?.scrollTo(section.offsetTop + END * distance, {
           duration: Math.max(0.9, (END - q) * 3.6),
@@ -687,6 +700,7 @@ export function ClipStory() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("scroll", onScrollStory);
       window.clearTimeout(nudge);
+      window.clearTimeout(hint);
       window.clearTimeout(swap);
       reducedQuery.removeEventListener("change", onReducedChange);
       heroVideo.removeEventListener("playing", showVideo);
@@ -965,6 +979,26 @@ export function ClipStory() {
             <span className="relative block h-14 w-[2px] overflow-hidden rounded-full bg-fg/12">
               <span className="absolute inset-x-0 top-0 h-6 animate-[scroll-cue_1.6s_var(--ease-out-expo)_infinite] rounded-full bg-electric" />
             </span>
+          </div>
+          {/* Shown if the visitor stops part-way through the story */}
+          <div
+            ref={promptRef}
+            aria-hidden="true"
+            data-show="false"
+            className="story-prompt pointer-events-none absolute bottom-7 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-[14px] bg-midnight/85 py-2.5 pr-4 pl-3 text-[14px] font-medium text-white shadow-[0_16px_40px_-16px_rgb(1_8_43/0.7)] backdrop-blur-md"
+          >
+            <span className="story-prompt-arrow flex size-7 items-center justify-center rounded-[9px] bg-electric">
+              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
+                <path
+                  d="M8 3v9m0 0L4 8m4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            Keep scrolling
           </div>
         </div>
       </section>
