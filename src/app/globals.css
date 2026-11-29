@@ -865,7 +865,7 @@
   color: color-mix(in oklab, var(--color-fg) calc(var(--hdr-ink) * 100%), white);
 }
 .hdr-logo {
-  --logo-mark: color-mix(in oklab, var(--color-electric) calc(var(--hdr) * 100%), var(--color-sky));
+  --logo-mark: color-mix(in oklab, var(--color-electric) calc(var(--hdr) * 100%), white);
 }
 .hdr-pill {
   color: color-mix(in oklab, var(--color-fg) calc(var(--hdr-ink) * 100%), white);
@@ -1162,8 +1162,9 @@ html[data-audience="streamer"] .hdr-pill {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+/* Night side: the header stays dark, so the mark stays white (a brand, not an app icon). */
 html[data-audience="streamer"] .hdr-logo {
-  --logo-mark: color-mix(in oklab, var(--color-electric) calc(var(--hdr) * 100%), white);
+  --logo-mark: white;
 }
 html[data-audience="streamer"] .hdr-cta:hover {
   background: var(--color-sky) !important;

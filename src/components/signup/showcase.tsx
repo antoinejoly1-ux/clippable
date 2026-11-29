@@ -25,8 +25,8 @@ const SLIDES = [
   },
   {
     id: "lacy",
-    title: ["Customize your", "own branding."],
-    body: "Your captions, colours and fonts, applied to each clip automatically.",
+    title: ["Unlimited clips.", "No credits."],
+    body: "No limits, no credits, no restrictions. Download every clip you want.",
     poster: "/media/signup/lacy.webp",
     av1: "/media/signup/lacy.av1.mp4",
     h264: "/media/signup/lacy.h264.mp4",
