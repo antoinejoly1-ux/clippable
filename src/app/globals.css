@@ -1127,6 +1127,11 @@ html:not([data-audience="streamer"]) [data-side="streamer"],
 html[data-audience="streamer"] [data-side="clipper"] {
   display: none !important;
 }
+/* Kept in layout (so both sides are the same height), but not shown or read out. */
+html:not([data-audience="streamer"]) [data-soft-side="streamer"],
+html[data-audience="streamer"] [data-soft-side="clipper"] {
+  visibility: hidden;
+}
 html[data-audience="streamer"] .switch-thumb {
   transform: translateX(100%);
 }

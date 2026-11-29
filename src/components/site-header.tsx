@@ -20,7 +20,7 @@ const links: NavLink[] = [
 export function SiteHeader() {
   return (
     <header className="site-header hero-rise fixed inset-x-0 top-0 z-50 [animation-delay:700ms]">
-      <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto] items-center gap-2 px-3 min-[360px]:gap-4 min-[360px]:px-4 sm:h-20 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-2 px-3 min-[360px]:gap-4 min-[360px]:px-4 sm:h-20 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
           className="hdr-logo justify-self-start text-xl sm:text-2xl"

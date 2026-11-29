@@ -9,7 +9,7 @@ export function StepsSection() {
       aria-labelledby="steps-title"
       className="scroll-mt-16 bg-bg py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1360px] px-3 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-3 sm:px-6">
         <h2
           id="steps-title"
           className="text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
@@ -26,22 +26,22 @@ export function StepsSection() {
                 index: "01",
                 title: "Set up",
                 visual: <SetupVisual />,
-                heading: "Pick your streamers, start receiving clips",
-                body: "Follow your favorite streamers and begin receiving ready-to-post clips, live notifications and new clip alerts.",
+                heading: "Pick your streamers",
+                body: "Get their clips and live alerts.",
               },
               {
                 index: "02",
                 title: "Get clips",
                 visual: <ClipVisual />,
                 heading: "Clipped the second it happens",
-                body: "Clippable watches every stream live, then cuts, captions and scores the best moments for you, ready to download or take to our editor to create the perfect clip.",
+                body: "Cut, captioned and ready to post.",
               },
               {
                 index: "03",
-                title: "Post and earn",
+                title: "Post",
                 visual: <PostVisual />,
                 heading: "Post everywhere, get paid",
-                body: "Download clips for TikTok, Reels, X and Shorts, and earn per 1,000 views on streamer campaigns.",
+                body: "Earn on every 1,000 views.",
               },
             ]}
           />

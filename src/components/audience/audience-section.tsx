@@ -41,7 +41,7 @@ export function AudienceSection() {
       aria-labelledby="campaigns-title"
       className="scroll-mt-20 bg-bg py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <h2
           id="campaigns-title"
           className="text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"

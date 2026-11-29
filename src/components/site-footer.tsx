@@ -32,7 +32,7 @@ const columns = [
 ];
 
 /* The page's content width; the footer and the wordmark behind it line up with every section. */
-const container = "mx-auto w-full max-w-[1360px] px-4 sm:px-6";
+const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 
 /**
  * White footer panel with rounded bottom corners. Scrolling past it uncovers the

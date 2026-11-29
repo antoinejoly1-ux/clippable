@@ -28,7 +28,7 @@ export function StreamerSections() {
         aria-labelledby="streamer-how-title"
         className="scroll-mt-16 bg-bg py-24 sm:py-32"
       >
-        <div className="mx-auto max-w-[1360px] px-3 sm:px-6">
+        <div className="mx-auto max-w-[1200px] px-3 sm:px-6">
           <h2 id="streamer-how-title" className={heading}>
             Go live. <br />
             <span className="text-fg-muted">We handle the clips.</span>
@@ -126,13 +126,13 @@ export function StreamerSections() {
 
       {/* Proof */}
       <section aria-label="Streamers on Clippable" className="bg-bg pb-24 sm:pb-32">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <figure className="relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[20px] bg-midnight p-7 text-white sm:rounded-[28px] sm:p-12">
             <Image
               src="/media/hero-n3on-poster.webp"
               alt=""
               fill
-              sizes="(min-width: 1360px) 1312px, 100vw"
+              sizes="(min-width: 1200px) 1152px, 100vw"
               className="-z-10 object-cover object-[60%_40%]"
             />
             <div

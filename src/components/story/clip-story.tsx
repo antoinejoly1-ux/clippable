@@ -62,14 +62,14 @@ const HERO: Record<
   }
 > = {
   clipper: {
-    title: "Clips in real time.",
-    lead: "Clips",
+    title: "Get clips in real time.",
+    lead: "Get clips",
     tail: "in real time",
     sub: (
       <>
         Clippable turns Twitch and Kick streams into{" "}
-        <strong className="font-semibold text-fg">unlimited</strong>, ready-to-post clips in real
-        time. No limits, no credits, no restrictions. Post and earn on every 1,000 views.
+        <strong className="font-semibold text-fg">unlimited</strong>, ready‑to‑post clips in real
+        time. No limits, no credits, no restrictions.
       </>
     ),
     cta: "Start clipping now",
@@ -79,7 +79,7 @@ const HERO: Record<
     title: "Clipped for virality.",
     lead: "Clipped for",
     tail: "virality",
-    sub: "Go live. We clip it. Clippers post it everywhere.",
+    sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
     cta: "Apply as a streamer",
     proof: ["N3on and 100+ streamers", "already getting clipped"],
   },
@@ -560,9 +560,7 @@ export function ClipStory() {
       }
     };
 
-    let override: number | null = null; // set while the story plays itself
     const progress = () => {
-      if (override !== null) return override;
       const rect = section.getBoundingClientRect();
       const distance = section.offsetHeight - H;
       return reduced || distance <= 0 ? 0 : clamp(-rect.top / distance);
@@ -634,177 +632,50 @@ export function ClipStory() {
     window.addEventListener("scroll", schedule, { passive: true });
 
     /*
-     * Autoplay. One scroll from the hero plays the whole story (the player opens, cuts into
-     * clips, they post, the rows part) and stops on the statement, "Unlimited clips." The
-     * next scroll swaps it to "While it's happening live.", and the one after that carries on
-     * down the page. Scrolling up anywhere in the story plays it back to the hero.
-     * It still drives the page's scroll position (with Lenis), so render() stays the source
-     * of every frame; only the input is taken over while inside the story.
+     * The story follows the scroll, as the visitor drives it. If they stop part-way (say, on
+     * the live player) and don't carry on, it nudges itself to the end after a short pause;
+     * any scroll takes over again. At the end, "Unlimited clips." reads for a beat and then
+     * becomes "While it's happening live."; the page then scrolls on as normal.
      */
-    type Glide = { scrollTo: (y: number, o: object) => void; scroll: number };
+    type Glide = { scrollTo: (y: number, o: object) => void };
     const glide = () => (window as unknown as { __lenis?: Glide }).__lenis;
+    const html = document.documentElement;
     const END = T.text[1]; // the statement, fully in
-    const EPS = 0.004;
-    let auto = false; // a story glide is running
-    let cooldown = 0; // ignore input until this time (trackpad momentum after a step)
     let msg: "a" | "b" = "a";
     const setMsg = (m: "a" | "b") => {
+      if (msg === m) return;
       msg = m;
       if (textRef.current) textRef.current.dataset.msg = m;
     };
-    /*
-     * Plays the story on a clock, not by scrolling: the page holds still and every frame is
-     * drawn from a timed progress value (transforms only, so phones stay smooth and can't be
-     * thrown off by a fast swipe). At the end the page settles on the matching scroll
-     * position in one step, which looks identical.
-     */
-    let playRaf = 0;
-    const html = document.documentElement;
-    const playTo = (k: number, onDone?: () => void) => {
-      const l = glide();
-      if (!l) return false;
-      const from = progress();
-      const distance = section.offsetHeight - H;
-      auto = true;
-      html.style.overflow = "hidden"; // no native scrolling (or iOS momentum) while it plays
-      const ms = Math.max(700, Math.abs(k - from) * 4000); // about 3.7s for the whole story
-      const t0 = performance.now();
-      const ease = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
-      const step = (now: number) => {
-        const x = Math.min(1, (now - t0) / ms);
-        override = from + (k - from) * ease(x);
-        render(override);
-        lastP = override;
-        if (x < 1) {
-          playRaf = requestAnimationFrame(step);
-          return;
-        }
-        l.scrollTo(section.offsetTop + k * distance, { immediate: true, force: true });
-        html.style.overflow = "";
-        override = null;
-        auto = false;
-        cooldown = performance.now() + 450;
-        onDone?.();
-      };
-      cancelAnimationFrame(playRaf);
-      playRaf = requestAnimationFrame(step);
-      return true;
-    };
-
-    /** Returns true when the input was used by the story (so the page must not scroll). */
-    /*
-     * After the story lands: "Unlimited clips." reads for a beat, swaps to "While it's
-     * happening live.", then the page glides on to the next section by itself.
-     */
-    let chain: number[] = [];
-    let gliding = false;
-    const stopChain = () => {
-      chain.forEach((t) => window.clearTimeout(t));
-      chain = [];
-    };
-    const finish = () => {
-      stopChain();
-      chain.push(
-        window.setTimeout(() => setMsg("b"), 750),
-        window.setTimeout(() => {
-          chain = [];
-          const l = glide();
-          if (!l) return;
-          // On to the first section after the story, its top just under the header, eased in
-          // and out. Input is held for exactly the glide's length (a timer, not a callback, so
-          // it always lets go), so leftover trackpad momentum can't cut into it.
-          const GLIDE_S = 1.3;
-          gliding = true;
-          window.setTimeout(() => (gliding = false), GLIDE_S * 1000 + 80);
-          l.scrollTo(section.offsetTop + section.offsetHeight - headerH + 1, {
-            duration: GLIDE_S,
-            easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2),
-            force: true,
-          });
-        }, 1900),
-      );
-    };
-    /** Returns true when the input was used by the story (so the page must not scroll). */
-    const intent = (dir: 1 | -1) => {
-      if (reduced || !inView) return false;
-      if (html.dataset.audience === "streamer") return false; // the streamer hero doesn't play
-      const now = performance.now();
+    let nudge = 0;
+    let swap = 0;
+    const NUDGE_MS = 1600;
+    const onScrollStory = () => {
+      window.clearTimeout(nudge);
       const p = progress();
-      if (gliding) return true;
-      if (chain.length) {
-        if (dir < 0) {
-          stopChain();
-          setMsg("a");
-          return playTo(0);
-        }
-        return true; // it's moving on by itself
+      // The statement: swaps a beat after the story lands, swaps back when scrolled up.
+      if (p >= END - 0.01) {
+        if (msg === "a" && !swap) swap = window.setTimeout(() => setMsg("b"), 750);
+      } else {
+        window.clearTimeout(swap);
+        swap = 0;
+        if (p < END - 0.04) setMsg("a");
       }
-      if (auto || now < cooldown) return p < END + EPS || auto;
-      if (p > END + EPS) return false; // below the story: the page scrolls normally
-      if (dir > 0) {
-        if (p < END - EPS) return playTo(END, finish);
-        if (msg === "a") {
-          finish();
-          return true;
-        }
-        return false;
-      }
-      if (p > EPS) {
-        setMsg("a");
-        return playTo(0);
-      }
-      return false;
+      if (reduced || html.dataset.audience === "streamer") return;
+      if (p <= 0.004 || p >= END - 0.004) return;
+      // Stopped part-way: finish the story for them.
+      nudge = window.setTimeout(() => {
+        const q = progress();
+        if (q <= 0.004 || q >= END - 0.004) return;
+        const distance = section.offsetHeight - H;
+        glide()?.scrollTo(section.offsetTop + END * distance, {
+          duration: Math.max(0.9, (END - q) * 3.6),
+          easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2),
+        });
+      }, NUDGE_MS);
     };
-
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 2 || e.ctrlKey) return;
-      if (intent(e.deltaY > 0 ? 1 : -1)) {
-        e.preventDefault();
-        e.stopImmediatePropagation(); // keep Lenis from scrolling too
-      }
-    };
-    let touchY: number | null = null;
-    let touchUsed = false;
-    const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches[0].clientY;
-      touchUsed = false;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (touchY === null) return;
-      const dy = touchY - e.touches[0].clientY;
-      if (touchUsed) {
-        if (e.cancelable) e.preventDefault();
-        return;
-      }
-      if (Math.abs(dy) < 8) return;
-      if (intent(dy > 0 ? 1 : -1)) {
-        touchUsed = true;
-        if (e.cancelable) e.preventDefault();
-      }
-    };
-    const onTouchEnd = () => {
-      touchY = null;
-    };
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      const down = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey;
-      const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
-      if (!down && !up) return;
-      if (intent(down ? 1 : -1)) e.preventDefault();
-    };
-    // Back at the hero (any route: a link, the browser), the statement starts over.
-    const onScrollReset = () => {
-      if (!auto && progress() < END - 0.05 && msg !== "a") setMsg("a");
-    };
-    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", onScrollReset, { passive: true });
-    setMsg("a");
+    window.addEventListener("scroll", onScrollStory, { passive: true });
+    if (textRef.current) textRef.current.dataset.msg = "a";
     document.fonts?.ready.then(() => {
       if (disposed) return;
       measure();
@@ -814,13 +685,9 @@ export function ClipStory() {
     return () => {
       disposed = true;
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("wheel", onWheel, { capture: true });
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", onScrollReset);
+      window.removeEventListener("scroll", onScrollStory);
+      window.clearTimeout(nudge);
+      window.clearTimeout(swap);
       reducedQuery.removeEventListener("change", onReducedChange);
       heroVideo.removeEventListener("playing", showVideo);
       io.disconnect();
@@ -828,9 +695,6 @@ export function ClipStory() {
       if (raf) cancelAnimationFrame(raf);
       if (introRaf) cancelAnimationFrame(introRaf);
       postTimers.forEach((t) => window.clearTimeout(t));
-      cancelAnimationFrame(playRaf);
-      stopChain();
-      html.style.overflow = "";
     };
   }, []);
 
@@ -1026,15 +890,19 @@ export function ClipStory() {
               </span>
             </h1>
 
-            {SIDES.map((k) => (
-              <p
-                key={k}
-                data-side={k}
-                className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} mt-6 max-w-[50ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug text-pretty text-fg-muted [@media(max-height:520px)]:hidden`}
-              >
-                {HERO[k].sub}
-              </p>
-            ))}
+            {/* Both descriptions share one cell: the visitor's shows, the other only holds
+                the height, so the two sides are exactly the same size. Two lines on desktop. */}
+            <div className="mt-6 grid max-w-[min(62ch,100%)] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug [@media(max-height:520px)]:hidden">
+              {SIDES.map((k) => (
+                <p
+                  key={k}
+                  data-soft-side={k}
+                  className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} text-balance text-fg-muted [grid-area:1/1]`}
+                >
+                  {HERO[k].sub}
+                </p>
+              ))}
+            </div>
 
             {/* The CTA spans the proof row below it, so the two read as one block. */}
             <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
