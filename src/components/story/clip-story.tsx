@@ -709,15 +709,11 @@ export function ClipStory() {
           chain = [];
           const l = glide();
           if (!l) return;
-          auto = true;
-          // On to the first section after the story, its top just under the header.
+          // On to the first section after the story, its top just under the header. The
+          // visitor's own scrolling is never blocked here: any input simply takes over.
           l.scrollTo(section.offsetTop + section.offsetHeight - headerH + 1, {
             duration: 1.1,
             easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
-            onComplete: () => {
-              auto = false;
-              cooldown = performance.now() + 400;
-            },
           });
         }, 1900),
       );
