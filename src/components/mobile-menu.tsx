@@ -7,7 +7,7 @@ export function MobileMenu({
   links,
   loginUrl,
 }: {
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; side?: "clipper" | "streamer" }[];
   loginUrl: string;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -53,7 +53,7 @@ export function MobileMenu({
       >
         <ul className="text-[15px] font-medium text-fg">
           {links.map((l) => (
-            <li key={l.label}>
+            <li key={l.href} data-side={l.side}>
               <a
                 href={l.href}
                 className="block rounded-[var(--radius-control)] px-3 py-2.5 transition-colors hover:bg-bg-subtle active:bg-border/60"

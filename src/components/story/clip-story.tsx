@@ -79,9 +79,9 @@ const HERO: Record<
     title: "Clipped for virality.",
     lead: "Clipped for",
     tail: "virality",
-    sub: "Go live as usual. Clippers post your best moments to TikTok, Shorts, Reels and X, and you only pay per 1,000 views.",
-    cta: "Start a campaign",
-    proof: ["Join 100+ streamers", "already getting clipped"],
+    sub: "Get whitelisted and Clippable clips every stream while you're live, then hands the clips to clippers, so your best moments land on TikTok, Shorts, Reels and X while they're still trending.",
+    cta: "Apply as a streamer",
+    proof: ["N3on and 100+ streamers", "already getting clipped"],
   },
 };
 
@@ -968,7 +968,7 @@ export function ClipStory() {
             {/* The CTA spans the proof row below it, so the two read as one block. */}
             <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
               <Button
-                href={site.signupUrl}
+                href={audience === "streamer" ? "#apply" : site.signupUrl}
                 size="xl"
                 className="hero-rise pointer-events-auto [animation-delay:1050ms]"
               >

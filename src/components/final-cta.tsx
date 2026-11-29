@@ -33,11 +33,19 @@ export function FinalCta() {
             id="early-title"
             className="max-w-[14ch] text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em] text-balance"
           >
-            Make clips before everyone else.
+            <span data-side="clipper">Make clips before everyone else.</span>
+            <span data-side="streamer">Get clipped while you&rsquo;re live.</span>
           </h2>
-          <Button href={site.signupUrl} variant="inverse" size="lg" className="mt-10">
-            Create account
-          </Button>
+          <span data-side="clipper" className="mt-10 inline-block">
+            <Button href={site.signupUrl} variant="inverse" size="lg">
+              Create account
+            </Button>
+          </span>
+          <span data-side="streamer" className="mt-10 inline-block">
+            <Button href="#apply" variant="inverse" size="lg">
+              Apply as a streamer
+            </Button>
+          </span>
         </div>
       </div>
     </section>

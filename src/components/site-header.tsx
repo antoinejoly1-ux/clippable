@@ -3,10 +3,15 @@ import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { site } from "@/lib/site";
 
-const links = [
-  { label: "Streamers", href: "#streamers" },
-  { label: "How it works", href: "#steps" },
-  { label: "Events", href: "#events" },
+/** Each side of the site has its own menu; `side` hides a link on the other one. */
+type NavLink = { label: string; href: string; side?: "clipper" | "streamer" };
+const links: NavLink[] = [
+  { label: "Streamers", href: "#streamers", side: "clipper" },
+  { label: "How it works", href: "#steps", side: "clipper" },
+  { label: "Events", href: "#events", side: "clipper" },
+  { label: "How it works", href: "#streamer-how", side: "streamer" },
+  { label: "Get discovered", href: "#discovered", side: "streamer" },
+  { label: "Apply", href: "#apply", side: "streamer" },
   { label: "FAQ", href: "#faq" },
   { label: "Contact", href: `mailto:${site.email}` },
 ];
@@ -24,19 +29,27 @@ export function SiteHeader() {
           <Logo />
         </a>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="hdr-pill flex h-11 items-center rounded-[10px] px-1.5 text-[15px] font-medium">
-            {links.map((l, i) => (
-              <li key={l.label} className="flex items-center">
-                {i > 0 && <span aria-hidden="true" className="hdr-rule h-3.5 w-px" />}
-                <a
-                  href={l.href}
-                  className="rounded-[7px] px-4 py-2 whitespace-nowrap transition-[background-color,scale] duration-300 hover:bg-[rgb(128_140_170/0.16)] active:scale-[0.96]"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {(["clipper", "streamer"] as const).map((side) => (
+            <ul
+              key={side}
+              data-side={side}
+              className="hdr-pill flex h-11 items-center rounded-[10px] px-1.5 text-[15px] font-medium"
+            >
+              {links
+                .filter((l) => !l.side || l.side === side)
+                .map((l, i) => (
+                  <li key={l.href} className="flex items-center">
+                    {i > 0 && <span aria-hidden="true" className="hdr-rule h-3.5 w-px" />}
+                    <a
+                      href={l.href}
+                      className="rounded-[7px] px-4 py-2 whitespace-nowrap transition-[background-color,scale] duration-300 hover:bg-[rgb(128_140_170/0.16)] active:scale-[0.96]"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          ))}
         </nav>
         <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
           <a

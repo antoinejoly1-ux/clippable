@@ -8,6 +8,7 @@ import { StepsSection } from "@/components/steps/steps-section";
 import { SiteHeader } from "@/components/site-header";
 import { ClipStory } from "@/components/story/clip-story";
 import { StreamerSection } from "@/components/streamers/streamer-section";
+import { StreamerSections } from "@/components/streamer-side/streamer-sections";
 import { site } from "@/lib/site";
 
 const appLd = {
@@ -30,10 +31,16 @@ export default function Home() {
       <main id="main" className="page-lift relative z-[1] bg-bg">
         <span id="top" aria-hidden="true" />
         <ClipStory />
-        <StreamerSection />
-        <StepsSection />
-        <EventsSection />
-        <AudienceSection />
+        {/* Each side gets its own page below the shared hero story. */}
+        <div data-side="clipper">
+          <StreamerSection />
+          <StepsSection />
+          <EventsSection />
+          <AudienceSection />
+        </div>
+        <div data-side="streamer">
+          <StreamerSections />
+        </div>
         <FaqSection />
         <FinalCta />
       </main>
