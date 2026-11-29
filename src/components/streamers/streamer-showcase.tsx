@@ -132,19 +132,19 @@ export function StreamerShowcase() {
       {[
         {
           key: "a",
-          cls: "-top-6 -left-[26%] -rotate-12",
+          cls: "-top-4 -left-[9%] -rotate-[9deg]",
           pick: (st: (typeof streamers)[number]) => st.photo,
         },
         {
           key: "b",
-          cls: "-right-[26%] -bottom-6 rotate-12",
+          cls: "-right-[9%] -bottom-4 rotate-[9deg]",
           pick: (st: (typeof streamers)[number]) => st.photo2 ?? st.photo,
         },
       ].map((side) => (
         <div
           key={side.key}
           aria-hidden="true"
-          className={`pointer-events-none absolute aspect-[3/4] w-[44%] overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden ${side.cls}`}
+          className={`pointer-events-none absolute aspect-[3/4] w-[30%] max-w-[11rem] overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden ${side.cls}`}
         >
           {streamers.map((st, s) =>
             !near(s) ? null : (
