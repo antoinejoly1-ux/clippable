@@ -1451,3 +1451,98 @@ html[data-audience="streamer"] .story-section {
     box-shadow: 0 40px 70px -34px rgb(1 8 43 / 0.75);
   }
 }
+
+/* ───────────────────────── Hero variations (preview branch) ─────────────────────────
+ * html[data-hero]:   "center" (default) · "split" (copy left, video right) · "switch" (no CTA:
+ *                    the Clipper/Streamer switch takes its place, below the description)
+ * html[data-switch]: "pill" (default) · "underline" · "glow"
+ */
+@media (min-width: 1024px) {
+  html[data-hero="split"] .hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4vw;
+    padding-inline: max(1.5rem, calc((100vw - 1152px) / 2));
+    text-align: left;
+  }
+  html[data-hero="split"] .hero-col {
+    align-items: flex-start;
+  }
+  html[data-hero="split"] #hero-title {
+    font-size: clamp(3.5rem, min(6vw, 12svh), 6.75rem);
+  }
+  html[data-hero="split"] .hero-reveal {
+    justify-content: flex-start;
+  }
+  html[data-hero="split"] .hero-slot {
+    display: none !important;
+  }
+  html[data-hero="split"] .hero-gap {
+    display: inline-block;
+  }
+  html[data-hero="split"] .hero-frame {
+    display: block;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    border-radius: 24px; /* the player beneath fills it; this only holds the space */
+    box-shadow: 0 40px 80px -40px rgb(1 8 43 / 0.55);
+  }
+  /* The player starts big here, so its badge reads "LIVE" from the start. */
+  html[data-hero="split"] .hero-live {
+    --g: 1;
+  }
+  html[data-hero="split"] .hero-video {
+    object-position: 74% 50%;
+  }
+}
+
+/* No CTA: the switch moves under the description and becomes the main control. */
+html[data-hero="switch"] .hero-cta {
+  display: none;
+}
+html[data-hero="switch"] .hero-col > .audience-switch {
+  order: 3;
+  margin-top: 2rem;
+  scale: 1.18;
+  transform-origin: 50% 0;
+}
+
+/* Switch: underline tabs — no track, a short bar slides under the active label. */
+html[data-switch="underline"] .audience-switch {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-switch="underline"] .switch-thumb {
+  top: auto;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-electric) !important;
+  box-shadow: none;
+}
+html[data-switch="underline"] .switch-label {
+  font-size: 17px;
+  font-weight: 600;
+}
+html[data-switch="underline"]:not([data-audience="streamer"]) .switch-label[data-id="clipper"],
+html[data-switch="underline"][data-audience="streamer"] .switch-label[data-id="streamer"] {
+  color: var(--fg);
+}
+
+/* Switch: glow — the brand-blue gradient thumb from the primary button. */
+html[data-switch="glow"] .switch-thumb {
+  background: linear-gradient(180deg, #3f80ff 0%, #1f55e0 55%, var(--color-royal) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 10px 24px -10px rgb(0 97 255 / 0.8);
+}
+html[data-switch="glow"] .switch-label[data-id] {
+  font-weight: 600;
+}
+html[data-switch="glow"]:not([data-audience="streamer"]) .switch-label[data-id="clipper"],
+html[data-switch="glow"][data-audience="streamer"] .switch-label[data-id="streamer"] {
+  color: #fff;
+}

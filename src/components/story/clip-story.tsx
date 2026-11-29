@@ -153,6 +153,8 @@ export function ClipStory() {
   const stageRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
+  // Split layout (variant): the player starts in a frame beside the copy instead of the headline.
+  const frameRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -350,14 +352,16 @@ export function ClipStory() {
       const prev = copy.style.transform;
       copy.style.transform = "none";
       const s = stage.getBoundingClientRect();
-      const r = slot.getBoundingClientRect();
+      const frame = frameRef.current;
+      const target = frame && frame.offsetWidth > 0 ? frame : slot;
+      const r = target.getBoundingClientRect();
       copy.style.transform = prev;
       slotRect = {
         x: r.left - s.left,
         y: r.top - s.top,
         w: r.width,
         h: r.height,
-        r: parseFloat(getComputedStyle(slot).borderTopLeftRadius) || 12,
+        r: parseFloat(getComputedStyle(target).borderTopLeftRadius) || 12,
       };
     };
     const measure = () => {
@@ -612,6 +616,7 @@ export function ClipStory() {
     });
     ro.observe(stage);
     ro.observe(slot);
+    if (frameRef.current) ro.observe(frameRef.current);
 
     const onReducedChange = () => {
       reduced = reducedQuery.matches;
@@ -753,7 +758,7 @@ export function ClipStory() {
                 playsInline
                 preload="metadata"
                 aria-hidden="true"
-                className="absolute inset-0 size-full object-cover object-[64%_50%] opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100 md:object-center"
+                className="hero-video absolute inset-0 size-full object-cover object-[64%_50%] opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100 md:object-center"
               >
                 {/* Phones get a 640×360 cut; desktop 960×540. AV1 first, H.264 fallback.
                     Both stream progressively (faststart), so playback starts long before the
@@ -861,107 +866,112 @@ export function ClipStory() {
                   window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }
                 ).__lenis?.scrollTo(0, { duration: 0.6 });
             }}
-            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center [@media(max-height:520px)]:pt-14"
+            className="hero-copy pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center [@media(max-height:520px)]:pt-14"
           >
-            <AudienceSwitch value={audience} onChange={switchAudience} />
-            <h1
-              id="hero-title"
-              className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] [@media(max-height:520px)]:mt-3"
-            >
-              {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
-              {SIDES.map((k) => (
-                <span key={k} data-side={k} className="sr-only">
-                  {HERO[k].title}
-                </span>
-              ))}
-              {/* A dot leads the reveal left to right, then becomes the full stop (desktop). */}
-              <span className="hero-title-wrap relative inline-block">
-                <span
-                  className={`hero-reveal relative inline-flex flex-wrap items-center justify-center ${
-                    swapped ? "hero-swap" : ""
-                  }`}
-                >
-                  {/* Both sides are in the HTML; CSS shows the visitor's from the first frame. */}
-                  {SIDES.map((k) => (
-                    <span key={k} data-side={k} className="contents">
-                      <Letters text={HERO[k].lead} delay={swapped ? 0 : 150} />
-                    </span>
-                  ))}
-                  <span
-                    ref={slotRef}
-                    aria-hidden="true"
-                    className="hero-slot inline-block h-[0.8em] shrink-0 overflow-hidden rounded-[0.12em] bg-midnight"
-                  />
-                  <span className="inline-flex items-baseline">
-                    {SIDES.map((k) => (
-                      <span key={k} data-side={k} className="contents">
-                        <Letters text={HERO[k].tail} delay={420} />
-                      </span>
-                    ))}
-                    <span aria-hidden="true" className="hero-dot inline-block">
-                      .
-                    </span>
-                  </span>
-                </span>
-                <span aria-hidden="true" className="hero-cover">
-                  <span className="hero-cover-dot" />
-                </span>
-              </span>
-            </h1>
-
-            {/* Both descriptions share one cell: the visitor's shows, the other only holds
-                the height, so the two sides are exactly the same size. Two lines on desktop. */}
-            <div className="mt-6 grid max-w-[min(62ch,100%)] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug [@media(max-height:520px)]:hidden">
-              {SIDES.map((k) => (
-                <p
-                  key={k}
-                  data-soft-side={k}
-                  className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} text-balance text-fg-muted [grid-area:1/1]`}
-                >
-                  {HERO[k].sub}
-                </p>
-              ))}
-            </div>
-
-            {/* The CTA spans the proof row below it, so the two read as one block. */}
-            <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
-              <Button
-                href={audience === "streamer" ? "#apply" : site.signupUrl}
-                size="xl"
-                className="hero-rise pointer-events-auto [animation-delay:1050ms]"
+            <div className="hero-col flex flex-col items-center">
+              <AudienceSwitch value={audience} onChange={switchAudience} />
+              <h1
+                id="hero-title"
+                className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] [@media(max-height:520px)]:mt-3"
               >
+                {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
                 {SIDES.map((k) => (
-                  <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
-                    {HERO[k].cta}
+                  <span key={k} data-side={k} className="sr-only">
+                    {HERO[k].title}
                   </span>
                 ))}
-              </Button>
-
-              <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
-                <span aria-hidden="true" className="flex -space-x-2">
-                  {streamers.slice(0, 5).map((st) => (
-                    <Image
-                      key={st.id}
-                      src={st.avatar}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="size-8 rounded-full object-cover ring-2 ring-white"
+                {/* A dot leads the reveal left to right, then becomes the full stop (desktop). */}
+                <span className="hero-title-wrap relative inline-block">
+                  <span
+                    className={`hero-reveal relative inline-flex flex-wrap items-center justify-center ${
+                      swapped ? "hero-swap" : ""
+                    }`}
+                  >
+                    {/* Both sides are in the HTML; CSS shows the visitor's from the first frame. */}
+                    {SIDES.map((k) => (
+                      <span key={k} data-side={k} className="contents">
+                        <Letters text={HERO[k].lead} delay={swapped ? 0 : 150} />
+                      </span>
+                    ))}
+                    <span
+                      ref={slotRef}
+                      aria-hidden="true"
+                      className="hero-slot inline-block h-[0.8em] shrink-0 overflow-hidden rounded-[0.12em] bg-midnight"
                     />
-                  ))}
+                    <span aria-hidden="true" className="hero-gap hidden w-[0.26em]" />
+                    <span className="inline-flex items-baseline">
+                      {SIDES.map((k) => (
+                        <span key={k} data-side={k} className="contents">
+                          <Letters text={HERO[k].tail} delay={420} />
+                        </span>
+                      ))}
+                      <span aria-hidden="true" className="hero-dot inline-block">
+                        .
+                      </span>
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="hero-cover">
+                    <span className="hero-cover-dot" />
+                  </span>
                 </span>
+              </h1>
+
+              {/* Both descriptions share one cell: the visitor's shows, the other only holds
+                the height, so the two sides are exactly the same size. Two lines on desktop. */}
+              <div className="mt-6 grid max-w-[min(62ch,100%)] text-[clamp(1rem,1.3vw,1.2rem)] leading-snug [@media(max-height:520px)]:hidden">
                 {SIDES.map((k) => (
                   <p
                     key={k}
-                    data-side={k}
-                    className={`text-left text-sm leading-snug text-fg-muted ${swapped ? "swap-in" : ""}`}
+                    data-soft-side={k}
+                    className={`${swapped ? "swap-in" : "hero-rise [animation-delay:950ms]"} text-balance text-fg-muted [grid-area:1/1]`}
                   >
-                    <span className="font-medium text-fg">{HERO[k].proof[0]}</span> <br />
-                    {HERO[k].proof[1]}
+                    {HERO[k].sub}
                   </p>
                 ))}
               </div>
+
+              {/* The CTA spans the proof row below it, so the two read as one block. */}
+              <div className="hero-cta mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
+                <Button
+                  href={audience === "streamer" ? "#apply" : site.signupUrl}
+                  size="xl"
+                  className="hero-rise pointer-events-auto [animation-delay:1050ms]"
+                >
+                  {SIDES.map((k) => (
+                    <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
+                      {HERO[k].cta}
+                    </span>
+                  ))}
+                </Button>
+
+                <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
+                  <span aria-hidden="true" className="flex -space-x-2">
+                    {streamers.slice(0, 5).map((st) => (
+                      <Image
+                        key={st.id}
+                        src={st.avatar}
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="size-8 rounded-full object-cover ring-2 ring-white"
+                      />
+                    ))}
+                  </span>
+                  {SIDES.map((k) => (
+                    <p
+                      key={k}
+                      data-side={k}
+                      className={`text-left text-sm leading-snug text-fg-muted ${swapped ? "swap-in" : ""}`}
+                    >
+                      <span className="font-medium text-fg">{HERO[k].proof[0]}</span> <br />
+                      {HERO[k].proof[1]}
+                    </p>
+                  ))}
+                </div>
+              </div>
             </div>
+            {/* Split layout: the live player waits here, beside the copy. */}
+            <div ref={frameRef} aria-hidden="true" className="hero-frame hidden" />
           </div>
 
           {/* The statement that appears as the rows part */}

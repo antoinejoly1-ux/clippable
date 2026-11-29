@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { JsonLd } from "@/components/json-ld";
 import { BottomSpring } from "@/components/bottom-spring";
+import { VariantPicker } from "@/components/variant-picker";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -92,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Set the visitor's side before first paint, so streamers never see a white flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var a=location.pathname.indexOf("/signup")===0?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
+            __html: `try{var q=new URLSearchParams(location.search),h=q.get("hero"),w=q.get("switch");if(h)document.documentElement.dataset.hero=h;if(w)document.documentElement.dataset.switch=w}catch(e){}try{var a=location.pathname.indexOf("/signup")===0?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
           }}
         />
       </head>
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SmoothScroll />
         <BottomSpring />
+        <VariantPicker />
         <JsonLd data={organizationLd} />
       </body>
     </html>
