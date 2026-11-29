@@ -1434,3 +1434,20 @@ html[data-audience="streamer"] .story-section {
     translate: 0 4px;
   }
 }
+
+/* Event posters: the hovered one lifts a touch, the others step back. Pointer devices only. */
+.poster {
+  transition:
+    scale 420ms var(--ease-out-expo),
+    opacity 320ms ease,
+    box-shadow 420ms var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .posters:has(.poster:hover) .poster:not(:hover) {
+    opacity: 0.55;
+  }
+  .posters .poster:hover {
+    scale: 1.03;
+    box-shadow: 0 40px 70px -34px rgb(1 8 43 / 0.75);
+  }
+}
