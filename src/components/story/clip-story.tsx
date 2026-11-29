@@ -560,7 +560,9 @@ export function ClipStory() {
       }
     };
 
+    let override: number | null = null; // set while the story plays itself
     const progress = () => {
+      if (override !== null) return override;
       const rect = section.getBoundingClientRect();
       const distance = section.offsetHeight - H;
       return reduced || distance <= 0 ? 0 : clamp(-rect.top / distance);
@@ -650,25 +652,44 @@ export function ClipStory() {
       msg = m;
       if (textRef.current) textRef.current.dataset.msg = m;
     };
+    /*
+     * Plays the story on a clock, not by scrolling: the page holds still and every frame is
+     * drawn from a timed progress value (transforms only, so phones stay smooth and can't be
+     * thrown off by a fast swipe). At the end the page settles on the matching scroll
+     * position in one step, which looks identical.
+     */
+    let playRaf = 0;
+    const html = document.documentElement;
     const playTo = (k: number) => {
       const l = glide();
       if (!l) return false;
       const from = progress();
       const distance = section.offsetHeight - H;
       auto = true;
-      // About four seconds for the whole story, less for part of it.
-      const duration = Math.max(0.8, Math.abs(k - from) * 4.4);
-      l.scrollTo(section.offsetTop + k * distance, {
-        duration,
-        lock: true,
-        easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
-        onComplete: () => {
-          auto = false;
-          cooldown = performance.now() + 450;
-        },
-      });
+      html.style.overflow = "hidden"; // no native scrolling (or iOS momentum) while it plays
+      const ms = Math.max(700, Math.abs(k - from) * 4000); // about 3.7s for the whole story
+      const t0 = performance.now();
+      const ease = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
+      const step = (now: number) => {
+        const x = Math.min(1, (now - t0) / ms);
+        override = from + (k - from) * ease(x);
+        render(override);
+        lastP = override;
+        if (x < 1) {
+          playRaf = requestAnimationFrame(step);
+          return;
+        }
+        l.scrollTo(section.offsetTop + k * distance, { immediate: true, force: true });
+        html.style.overflow = "";
+        override = null;
+        auto = false;
+        cooldown = performance.now() + 450;
+      };
+      cancelAnimationFrame(playRaf);
+      playRaf = requestAnimationFrame(step);
       return true;
     };
+
     /** Returns true when the input was used by the story (so the page must not scroll). */
     const intent = (dir: 1 | -1) => {
       if (reduced || !inView) return false;
@@ -763,6 +784,8 @@ export function ClipStory() {
       if (raf) cancelAnimationFrame(raf);
       if (introRaf) cancelAnimationFrame(introRaf);
       postTimers.forEach((t) => window.clearTimeout(t));
+      cancelAnimationFrame(playRaf);
+      html.style.overflow = "";
     };
   }, []);
 
@@ -1011,7 +1034,7 @@ export function ClipStory() {
             <p
               ref={textRef}
               data-msg="a"
-              className="story-msg invisible mx-auto grid leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
+              className="story-msg invisible mx-auto grid place-items-center leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
             >
               <span className="story-msg-a">Unlimited clips.</span>
               <span className="story-msg-b">While it&apos;s happening live.</span>
