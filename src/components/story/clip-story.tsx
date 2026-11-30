@@ -139,6 +139,7 @@ function AudienceSwitch(props: SwitchProps) {
     () => "pill",
   );
   if (variant === "sentence") return <SentenceSwitch {...props} />;
+  if (variant === "toggle") return <ToggleSwitch {...props} />;
   if (variant === "rec" || variant === "scrub") return <TrackSwitch {...props} kind={variant} />;
   return <PillSwitch {...props} variant={variant} />;
 }
@@ -186,35 +187,72 @@ function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: strin
           )}
         </SideRadio>
       ))}
-      {variant === "ghost" && (
-        // A macOS pointer glides over, turns into the hand on the button, presses, and leaves.
-        <span aria-hidden="true" className="sw-ghost">
-          <svg viewBox="0 0 24 24" className="sw-ghost-arrow">
-            <path
-              d="M5.5 2.5v16.2l3.9-3.7 2.6 6 2.7-1.2-2.6-5.8h5.4z"
-              fill="#000"
-              stroke="#fff"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <svg viewBox="0 0 24 24" className="sw-ghost-hand">
-            <path
-              d="M9.2 3.6c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6V10c.1-.8.8-1.3 1.5-1.3.9 0 1.5.7 1.5 1.5v.7c.2-.6.8-1 1.4-1 .9 0 1.5.7 1.5 1.5v.9c.2-.5.7-.8 1.3-.8.8 0 1.4.6 1.4 1.5v4.2c0 3.4-2.6 6-6 6h-1.7c-2 0-3.5-.8-4.7-2.4l-3.5-4.8c-.5-.7-.3-1.7.4-2.1.7-.4 1.5-.3 2 .3l1.7 2.1z"
-              fill="#fff"
-              stroke="#000"
-              strokeWidth="1.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12.4 10.4v3.6M15 11.2v2.8M17.9 12.2v1.8"
-              stroke="#000"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            />
-          </svg>
+      {variant === "ghost" && <GhostCursor />}
+    </div>
+  );
+}
+
+/** A macOS pointer that glides over, turns into the hand on the target, presses, and leaves. */
+function GhostCursor() {
+  return (
+    <span aria-hidden="true" className="sw-ghost">
+      <svg viewBox="0 0 24 24" className="sw-ghost-arrow">
+        <path
+          d="M5.5 2.5v16.2l3.9-3.7 2.6 6 2.7-1.2-2.6-5.8h5.4z"
+          fill="#000"
+          stroke="#fff"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <svg viewBox="0 0 24 24" className="sw-ghost-hand">
+        <path
+          d="M9.2 3.6c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6V10c.1-.8.8-1.3 1.5-1.3.9 0 1.5.7 1.5 1.5v.7c.2-.6.8-1 1.4-1 .9 0 1.5.7 1.5 1.5v.9c.2-.5.7-.8 1.3-.8.8 0 1.4.6 1.4 1.5v4.2c0 3.4-2.6 6-6 6h-1.7c-2 0-3.5-.8-4.7-2.4l-3.5-4.8c-.5-.7-.3-1.7.4-2.1.7-.4 1.5-.3 2 .3l1.7 2.1z"
+          fill="#fff"
+          stroke="#000"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12.4 10.4v3.6M15 11.2v2.8M17.9 12.2v1.8"
+          stroke="#000"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * "I'm a… [Clipper ●]": one iOS-style toggle in brand blue. Clipper is on (blue, knob right);
+ * Streamer is off (white, knob left). The ghost pointer taps the knob until it's been used.
+ */
+function ToggleSwitch({ value, onChange }: SwitchProps) {
+  const streamer = value === "streamer";
+  return (
+    <div className="audience-switch sw-toggle-wrap hero-rise pointer-events-auto flex items-center gap-3 [animation-delay:60ms]">
+      <span aria-hidden="true" className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+        I&rsquo;m a&hellip;
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={streamer}
+        aria-label="I'm a streamer"
+        data-id="toggle"
+        onClick={() => onChange(streamer ? "clipper" : "streamer")}
+        className="sw-toggle select-none [-webkit-tap-highlight-color:transparent]"
+      >
+        <span aria-hidden="true" className="sw-toggle-label sw-toggle-clip">
+          Clipper
         </span>
-      )}
+        <span aria-hidden="true" className="sw-toggle-label sw-toggle-stream">
+          Streamer
+        </span>
+        <span aria-hidden="true" className="sw-toggle-knob" />
+        <GhostCursor />
+      </button>
     </div>
   );
 }

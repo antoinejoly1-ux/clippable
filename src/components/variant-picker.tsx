@@ -21,6 +21,7 @@ const SWITCHES = [
   { id: "rec", label: "REC toggle" },
   { id: "scrub", label: "Scrubber" },
   { id: "ghost", label: "Ghost tap" },
+  { id: "toggle", label: "I'm a… toggle" },
 ];
 
 export function VariantPicker() {
