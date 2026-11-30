@@ -167,6 +167,9 @@ export function ClipStory() {
   const seen = useRef(new Set<Audience>()); // sides whose headline has already played its intro
   const heldAnims = useRef<Animation[]>([]);
   const [audience, setAudience] = useState<Audience>("clipper");
+  // The side last asked for. State only catches up once the wipe applies it, so quick taps
+  // must be compared against this, or a tap during a switch is dropped as "already there".
+  const target = useRef<Audience>("clipper");
   const [swapped, setSwapped] = useState(false);
 
   // The inline script in layout.tsx sets the theme before first paint and CSS shows the
@@ -176,6 +179,7 @@ export function ClipStory() {
       document.documentElement.dataset.audience === "streamer" ? "streamer" : "clipper",
     );
     if (document.documentElement.dataset.audience === "streamer") {
+      target.current = "streamer";
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sync with pre-paint theme
       setAudience("streamer");
     }
@@ -185,7 +189,8 @@ export function ClipStory() {
   }, [audience]);
 
   const switchAudience = (next: Audience) => {
-    if (next === audience) return;
+    if (next === target.current) return;
+    target.current = next;
     try {
       localStorage.setItem("audience", next);
     } catch {}
