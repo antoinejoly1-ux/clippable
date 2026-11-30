@@ -15,7 +15,7 @@ const EVENTS = [
   {
     id: "streameruniversity",
     name: "Streamer University",
-    image: "/media/events/poster-streamer-university-v2.webp",
+    image: "/media/events/poster-streamer-university-v3.webp",
   },
 ];
 
