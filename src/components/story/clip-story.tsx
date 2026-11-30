@@ -135,8 +135,8 @@ function SideRadio({
 function AudienceSwitch(props: SwitchProps) {
   const variant = useSyncExternalStore(
     noSubscribe,
-    () => document.documentElement.dataset.switch ?? "pill",
-    () => "pill",
+    () => document.documentElement.dataset.switch ?? "nudge",
+    () => "nudge",
   );
   if (variant === "sentence") return <SentenceSwitch {...props} />;
   if (variant === "toggle") return <ToggleSwitch {...props} />;
@@ -166,7 +166,7 @@ function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: strin
           onChange={onChange}
           className="flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[15px] font-medium whitespace-nowrap transition-[color,scale] duration-300 active:scale-[0.96] sm:px-6"
         >
-          {variant === "iam" || variant === "peek" ? `I\u2019m a ${o.id}` : o.label}
+          {variant === "pill" ? o.label : `I\u2019m a ${o.id}`}
           {variant === "peek" && (
             // Who's on the other side: faces for streamers, clip frames for clippers.
             <span aria-hidden="true" className="sw-peek">

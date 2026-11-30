@@ -13,9 +13,9 @@ const HEROES = [
   { id: "switch", label: "Switch, no CTA" },
 ];
 const SWITCHES = [
+  { id: "nudge", label: "Itchy I'm a… (default)" },
   { id: "pill", label: "Black pill" },
   { id: "iam", label: "I'm a… pill" },
-  { id: "nudge", label: "Itchy pill" },
   { id: "sentence", label: "I'm a… roller" },
   { id: "peek", label: "Live peek" },
   { id: "rec", label: "REC toggle" },
@@ -26,14 +26,14 @@ const SWITCHES = [
 
 export function VariantPicker() {
   const [hero, setHero] = useState("center");
-  const [sw, setSw] = useState("pill");
+  const [sw, setSw] = useState("nudge");
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
     const d = document.documentElement.dataset;
     /* eslint-disable react-hooks/set-state-in-effect -- read what the pre-paint script set */
     setHero(d.hero ?? "center");
-    setSw(d.switch ?? "pill");
+    setSw(d.switch ?? "nudge");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
