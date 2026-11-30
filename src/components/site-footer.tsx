@@ -32,11 +32,11 @@ const columns = [
 ];
 
 /* One white logo mark per tile, every other row shifted half a tile (two layers), well spaced. */
-const TILE = { w: 472, h: 344 };
+const TILE = { w: 334, h: 244 };
 const markSvg = (x: number, y: number) =>
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='179 303 642 394' x='${x}' y='${y}' width='112' height='70'><path fill='white' d='${GLYPH}'/></svg>`;
 const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='${TILE.w}' height='${TILE.h}'>${markSvg(62, 50)}${markSvg(298, 222)}</svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' width='${TILE.w}' height='${TILE.h}'>${markSvg(28, 28)}${markSvg(195, 150)}</svg>`,
 )}")`;
 
 /* The page's content width; the footer and the wordmark behind it line up with every section. */
