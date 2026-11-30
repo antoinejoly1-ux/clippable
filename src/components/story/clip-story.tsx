@@ -89,7 +89,14 @@ const HERO: Record<
  * "I'm a clipper / I'm a streamer": a sliding thumb inside a pill track. Until the visitor
  * switches once, the thumb springs toward the other side every few seconds (see .switch-thumb).
  */
-function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Audience) => void }) {
+function AudienceSwitch({
+  value,
+  onToggle,
+}: {
+  value: Audience;
+  /** Go to the other side (from the side last asked for, so quick taps alternate). */
+  onToggle: () => void;
+}) {
   const options: { id: Audience; label: string }[] = [
     { id: "clipper", label: "I\u2019m a clipper" },
     { id: "streamer", label: "I\u2019m a streamer" },
@@ -98,12 +105,15 @@ function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Au
     <div
       role="radiogroup"
       aria-label="Show Clippable for"
+      // Like a toggle: a click anywhere on the switch (either label, or its edge) goes to the
+      // other side, even on the side that's already chosen.
+      onClick={onToggle}
       className="audience-switch hero-rise pointer-events-auto relative grid grid-cols-2 rounded-[14px] border border-white/80 bg-white/55 p-1 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:60ms]"
       onKeyDown={(e) => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           e.preventDefault();
           const next = value === "clipper" ? "streamer" : "clipper";
-          onChange(next);
+          onToggle();
           (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
         }
       }}
@@ -123,7 +133,6 @@ function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Au
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             data-id={o.id}
-            onClick={() => onChange(o.id)}
             className={`relative z-[1] h-11 rounded-[10px] px-5 text-[15px] font-medium whitespace-nowrap transition-[color,scale] duration-300 select-none [-webkit-tap-highlight-color:transparent] active:scale-[0.96] sm:px-6 ${"switch-label"}`}
           >
             {o.label}
@@ -894,7 +903,10 @@ export function ClipStory() {
             }}
             className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center [@media(max-height:520px)]:pt-14"
           >
-            <AudienceSwitch value={audience} onChange={switchAudience} />
+            <AudienceSwitch
+              value={audience}
+              onToggle={() => switchAudience(target.current === "clipper" ? "streamer" : "clipper")}
+            />
             <h1
               id="hero-title"
               className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] [@media(max-height:520px)]:mt-3"

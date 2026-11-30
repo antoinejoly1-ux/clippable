@@ -1581,6 +1581,138 @@ html[data-audience="streamer"] .story-section {
   contain-intrinsic-size: auto 900px;
 }
 
+/*
+ * Get discovered bento: 12 streamers around your open spot. Phones 2 columns (8 tiles),
+ * tablets 4 (9 tiles), desktop 6 (12 tiles), the centre always yours.
+ */
+.bento-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 9.5rem;
+  grid-template-areas:
+    "a b"
+    "c d"
+    "y y"
+    "e f"
+    "g h";
+}
+.bento-grid > :is([data-area="i"], [data-area="j"], [data-area="k"], [data-area="l"]) {
+  display: none;
+}
+@media (min-width: 640px) {
+  .bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 10rem;
+    grid-template-areas:
+      "a a b c"
+      "d y y e"
+      "f y y g"
+      "h h i i";
+  }
+  .bento-grid > [data-area="i"] {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 10.5rem;
+    grid-template-areas:
+      "a a b c d d"
+      "e f y y g h"
+      "e f y y g h"
+      "i i j k l l";
+  }
+  .bento-grid > [data-area] {
+    display: block;
+  }
+}
+/* Before it's in view, the tiles wait outside; then they fly in and lock together. */
+.bento-tile {
+  opacity: 0;
+  translate: calc(var(--fx) * 60%) calc(var(--fy) * 60%);
+  scale: 0.86;
+  rotate: calc(var(--fx) * 4deg);
+  transition:
+    opacity 600ms ease,
+    translate 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--k) * 70ms);
+  box-shadow: 0 20px 40px -26px rgb(1 8 43 / 0.7);
+}
+.bento-photo {
+  scale: 1.12;
+  transition: scale 1800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--k) * 70ms);
+}
+.bento[data-in] .bento-tile {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+}
+.bento[data-in] .bento-photo {
+  scale: 1;
+}
+@media (hover: hover) {
+  .bento[data-in] .bento-tile:hover .bento-photo {
+    scale: 1.04;
+    transition-delay: 0ms;
+  }
+}
+/* Your spot: the dashed edge opens from the centre, then the icon pops and the words rise. */
+.bento-you-edge {
+  border: 2px dashed color-mix(in oklab, var(--color-blue) 55%, var(--border));
+  background: color-mix(in oklab, var(--color-blue) 5%, transparent);
+  clip-path: inset(50% 50% round 14px);
+  transition: clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1) 700ms;
+}
+.bento-you-icon {
+  scale: 0;
+  transition: scale 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 1300ms;
+}
+.bento-you-text {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 600ms ease 1450ms,
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms;
+}
+.bento[data-in] .bento-you-edge {
+  clip-path: inset(0 0 round 14px);
+}
+.bento[data-in] .bento-you-icon {
+  scale: 1;
+  animation: bento-you-pulse 2.8s ease-in-out 2.2s infinite;
+}
+.bento[data-in] .bento-you-text {
+  opacity: 1;
+  translate: 0 0;
+}
+@keyframes bento-you-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 12px 30px -10px rgb(32 79 206 / 0.9),
+      0 0 0 0 rgb(53 116 239 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 12px 30px -10px rgb(32 79 206 / 0.9),
+      0 0 0 12px rgb(53 116 239 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-tile,
+  .bento-photo,
+  .bento-you-edge,
+  .bento-you-icon,
+  .bento-you-text {
+    transition: none;
+    animation: none !important;
+  }
+}
+
 /* Event posters, stacked: each card springs to its slot (--x, --r, --s set per card). */
 .events-card {
   translate: calc(-50% + var(--x)) 0;
