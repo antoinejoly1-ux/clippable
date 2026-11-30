@@ -1545,66 +1545,8 @@ html[data-audience="streamer"] .story-section {
   }
 }
 
-/*
- * Get discovered: rows of whitelisted streamers drift past (alternate directions, different
- * speeds), fading out at the edges. The track holds the list twice, so -50% loops seamlessly.
- */
-.discover-row {
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
-}
-/* The middle row clears a space around the open spot, so names never slide under it. */
-.discover-row:nth-child(2) {
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 12%,
-    black calc(50% - 150px),
-    transparent calc(50% - 96px),
-    transparent calc(50% + 96px),
-    black calc(50% + 150px),
-    black 88%,
-    transparent
-  );
-}
-.discover-track {
-  animation: discover-left 70s linear infinite;
-}
-.discover-track-1 {
-  animation-name: discover-right;
-  animation-duration: 84s;
-}
-.discover-track-2 {
-  animation-duration: 76s;
-}
-.discover-wall:hover .discover-track {
-  animation-play-state: paused;
-}
-@keyframes discover-left {
-  to {
-    translate: -50% 0;
-  }
-}
-@keyframes discover-right {
-  from {
-    translate: -50% 0;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-/* The open spot: a blinking caret after "You", and a soft blue halo breathing around it. */
-.discover-caret {
-  margin-left: 1px;
-  font-weight: 400;
-  color: var(--color-blue);
-  animation: discover-caret 1.1s steps(1) infinite;
-}
-@keyframes discover-caret {
-  50% {
-    opacity: 0;
-  }
-}
-.discover-you {
+/* Get discovered: your row (third in the list) breathes a soft blue halo. */
+.disc-you {
   animation: discover-halo 2.8s ease-in-out infinite;
 }
 @keyframes discover-halo {
@@ -1613,19 +1555,17 @@ html[data-audience="streamer"] .story-section {
     box-shadow:
       0 0 0 2px var(--color-blue),
       0 0 0 0 rgb(53 116 239 / 0.35),
-      0 18px 40px -14px rgb(1 8 43 / 0.7);
+      0 24px 48px -18px rgb(1 8 43 / 0.7);
   }
   50% {
     box-shadow:
       0 0 0 2px var(--color-blue),
       0 0 0 10px rgb(53 116 239 / 0),
-      0 18px 40px -14px rgb(1 8 43 / 0.7);
+      0 24px 48px -18px rgb(1 8 43 / 0.7);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .discover-track,
-  .discover-caret,
-  .discover-you {
+  .disc-you {
     animation: none;
   }
 }
@@ -1639,6 +1579,39 @@ html[data-audience="streamer"] .story-section {
 #main > section:not(.story-section) {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
+}
+
+/* Event posters, stacked: each card springs to its slot (--x, --r, --s set per card). */
+.events-card {
+  translate: calc(-50% + var(--x)) 0;
+  rotate: var(--r);
+  scale: var(--s);
+  transform-origin: 50% 85%;
+  box-shadow: 0 30px 60px -30px rgb(1 8 43 / 0.7);
+  transition:
+    translate 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    rotate 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    scale 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    opacity 400ms ease,
+    filter 300ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.events-card:not([aria-current]) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .events-card:not([aria-current]):hover {
+    filter: brightness(1.08);
+    scale: calc(var(--s) + 0.02);
+  }
+}
+.events-card:active {
+  scale: calc(var(--s) - 0.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  .events-card {
+    transition-duration: 1ms;
+  }
 }
 
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
