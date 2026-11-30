@@ -1525,7 +1525,7 @@ html[data-hero="switch"] .hero-col > .audience-switch {
   }
   10%,
   18% {
-    translate: calc(var(--lean, 1) * 18px) 0;
+    translate: calc(var(--lean, 1) * 5.5px) 0;
     animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
   }
   34% {
