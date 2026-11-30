@@ -1,82 +1,124 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  APPLY_KEY,
+  FIELDS,
+  FOLLOWERS,
+  VIEWERS,
+  routeFor,
+  validEmail,
+  type Application,
+  type ApplyHandoff,
+} from "@/lib/apply";
 import { site } from "@/lib/site";
 
 /*
- * Streamer application. Two questions decide the route: bigger channels (100K+ followers or
- * 500+ average viewers) get a call with the team; everyone else joins the whitelist.
- * TODO(client): send submissions to the team (form backend, CRM or Discord webhook) and confirm
- * the size thresholds. Until then the confirmation offers a pre-filled email.
+ * Streamer application. Answers are saved as they're typed (a draft per change, debounced),
+ * so the team sees every applicant, even one who stops half-way. On submit, bigger channels
+ * (100K+ followers or 500+ average viewers) go on to book a call; everyone else goes to the
+ * plan page.
  */
-const FOLLOWERS = ["Under 1K", "1K – 10K", "10K – 100K", "100K – 1M", "1M+"];
-const VIEWERS = ["Under 50", "50 – 500", "500 – 5K", "5K+"];
-const BIG_FOLLOWERS = new Set(["100K – 1M", "1M+"]);
-const BIG_VIEWERS = new Set(["500 – 5K", "5K+"]);
-
-type Result = { route: "call" | "whitelist"; email: string; body: string };
 
 const field =
   "h-12 w-full rounded-[13px] border border-border bg-bg px-4 text-[16px] text-fg outline-none placeholder:text-fg-subtle focus:border-electric focus:ring-4 focus:ring-electric/15";
 const label = "mb-1.5 block text-sm font-medium text-fg";
 
-export function ApplyForm({ compact = false }: { compact?: boolean }) {
-  const [platform, setPlatform] = useState<"kick" | "twitch">("kick");
-  const [result, setResult] = useState<Result | null>(null);
+const send = (body: object, keepalive = false) =>
+  fetch("/api/apply", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    keepalive,
+  });
 
-  if (result) {
-    const call = result.route === "call";
-    const mail = `mailto:${site.email}?subject=${encodeURIComponent(
-      call ? "Streamer call request" : "Streamer application",
-    )}&body=${encodeURIComponent(result.body)}`;
-    return (
-      <div
-        role="status"
-        className={`${compact ? "mt-6" : "mt-10"} rounded-[var(--radius-card)] border border-border bg-bg-subtle p-8 text-center`}
-      >
-        <p className="text-2xl font-medium tracking-[-0.03em] text-fg">
-          {call ? "Let's talk." : "You're on the list."}
-        </p>
-        <p className="mx-auto mt-3 max-w-[40ch] text-pretty text-fg-muted">
-          {call
-            ? `Your channel is the kind we work with directly. We'll email ${result.email} to set up a call with the team.`
-            : `We'll review your channel and email ${result.email} when the bot starts clipping your streams.`}
-        </p>
-        <a
-          href={mail}
-          className="mt-6 inline-flex h-11 items-center rounded-[11px] bg-midnight px-5 text-[15px] font-medium text-white transition-[background-color,scale] hover:bg-royal active:scale-[0.97]"
-        >
-          {call ? "Email the team now" : "Send your details by email"}
-        </a>
-      </div>
-    );
-  }
+export function ApplyForm({ compact = false }: { compact?: boolean }) {
+  const router = useRouter();
+  const [platform, setPlatform] = useState<"kick" | "twitch">("kick");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  // One id per applicant, so drafts and the final answer line up for the team.
+  const idRef = useRef("");
+  const timer = useRef(0);
+  const lastSent = useRef("");
+
+  const read = (): Application => {
+    const f = new FormData(formRef.current!);
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    return {
+      platform,
+      channel: get("channel"),
+      followers: get("followers"),
+      viewers: get("viewers"),
+      email: get("email"),
+      discord: get("discord"),
+    };
+  };
+
+  const saveDraft = (keepalive = false) => {
+    window.clearTimeout(timer.current);
+    if (!formRef.current) return;
+    const fields = read();
+    // Nothing worth saving until there's a way to recognise them.
+    if (!fields.channel && !fields.email) return;
+    const key = FIELDS.map((k) => fields[k]).join("|");
+    if (key === lastSent.current) return;
+    lastSent.current = key;
+    if (!idRef.current) idRef.current = crypto.randomUUID();
+    send({ id: idRef.current, kind: "draft", fields }, keepalive).catch(() => {});
+  };
+  const queueDraft = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => saveDraft(), 900);
+  };
+
+  // Leaving the page (or closing the overlay's tab) still saves what was typed.
+  useEffect(() => {
+    const flush = () => document.visibilityState === "hidden" && saveDraft(true);
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      window.clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saveDraft reads refs only
+  }, []);
 
   return (
     <form
+      ref={formRef}
+      noValidate={false}
       className={
         compact
           ? "mt-6 grid gap-4 sm:grid-cols-2"
           : "mt-10 grid gap-5 rounded-[var(--radius-card)] border border-border bg-bg-subtle p-6 sm:grid-cols-2 sm:p-8"
       }
-      onSubmit={(e) => {
+      onInput={queueDraft}
+      onChange={queueDraft}
+      onSubmit={async (e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const get = (k: string) => String(f.get(k) ?? "").trim();
-        const route =
-          BIG_FOLLOWERS.has(get("followers")) || BIG_VIEWERS.has(get("viewers"))
-            ? "call"
-            : "whitelist";
-        const body = [
-          `Channel: ${get("channel")} (${platform})`,
-          `Followers: ${get("followers")}`,
-          `Average viewers: ${get("viewers")}`,
-          `Email: ${get("email")}`,
-          get("discord") && `Discord: ${get("discord")}`,
-        ]
-          .filter(Boolean)
-          .join("\n");
-        setResult({ route, email: get("email"), body });
+        const fields = read();
+        if (!validEmail(fields.email)) {
+          setError("Check your email address.");
+          return;
+        }
+        setError("");
+        setBusy(true);
+        window.clearTimeout(timer.current);
+        if (!idRef.current) idRef.current = crypto.randomUUID();
+        const route = routeFor(fields.followers, fields.viewers);
+        const website = String(new FormData(e.currentTarget).get("website") ?? "");
+        // The next step doesn't wait on the network: the answer is already decided here.
+        await Promise.race([
+          send({ id: idRef.current, kind: "submit", fields, website }, true).catch(() => {}),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]);
+        const handoff: ApplyHandoff = { route, email: fields.email, channel: fields.channel };
+        try {
+          sessionStorage.setItem(APPLY_KEY, JSON.stringify(handoff));
+        } catch {}
+        router.push(route === "call" ? "/apply/call" : "/apply/plan");
       }}
     >
       <fieldset className="sm:col-span-2">
@@ -87,7 +129,10 @@ export function ApplyForm({ compact = false }: { compact?: boolean }) {
               key={p}
               type="button"
               aria-pressed={platform === p}
-              onClick={() => setPlatform(p)}
+              onClick={() => {
+                setPlatform(p);
+                queueDraft();
+              }}
               className={`h-12 rounded-[13px] border text-[15px] font-medium transition-colors ${
                 platform === p
                   ? "border-electric bg-electric/10 text-fg"
@@ -107,6 +152,7 @@ export function ApplyForm({ compact = false }: { compact?: boolean }) {
           id="apply-channel"
           name="channel"
           required
+          maxLength={120}
           placeholder={platform === "kick" ? "kick.com/yourname" : "twitch.tv/yourname"}
           className={field}
         />
@@ -146,8 +192,11 @@ export function ApplyForm({ compact = false }: { compact?: boolean }) {
           name="email"
           type="email"
           required
+          maxLength={120}
           autoComplete="email"
           placeholder="you@example.com"
+          aria-invalid={!!error}
+          aria-describedby={error ? "apply-error" : undefined}
           className={field}
         />
       </div>
@@ -155,14 +204,41 @@ export function ApplyForm({ compact = false }: { compact?: boolean }) {
         <label htmlFor="apply-discord" className={label}>
           Discord <span className="font-normal text-fg-muted">(optional)</span>
         </label>
-        <input id="apply-discord" name="discord" placeholder="username" className={field} />
+        <input
+          id="apply-discord"
+          name="discord"
+          maxLength={60}
+          placeholder="username"
+          className={field}
+        />
       </div>
+      {/* Spam trap: hidden from people, filled in by bots */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px opacity-0"
+      />
+      {error && (
+        <p id="apply-error" role="alert" className="text-sm text-live sm:col-span-2">
+          {error}
+        </p>
+      )}
       <button
         type="submit"
-        className="h-[3.25rem] rounded-[13px] bg-[linear-gradient(180deg,#3f80ff_0%,#1f55e0_55%,var(--color-royal)_100%)] text-[17px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_12px_28px_-12px_rgb(0_97_255/0.75)] transition-[filter,scale] select-none hover:brightness-110 active:scale-[0.98] sm:col-span-2"
+        disabled={busy}
+        className="h-[3.25rem] rounded-[13px] bg-[linear-gradient(180deg,#3f80ff_0%,#1f55e0_55%,var(--color-royal)_100%)] text-[17px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_12px_28px_-12px_rgb(0_97_255/0.75)] transition-[filter,scale] select-none hover:brightness-110 active:scale-[0.98] disabled:opacity-70 sm:col-span-2"
       >
-        Apply now
+        {busy ? "One second…" : "Apply now"}
       </button>
+      <p className="text-center text-[12px] text-fg-subtle sm:col-span-2">
+        Questions?{" "}
+        <a href={`mailto:${site.email}`} className="underline">
+          {site.email}
+        </a>
+      </p>
     </form>
   );
 }
