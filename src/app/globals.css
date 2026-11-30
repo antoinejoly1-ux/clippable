@@ -1513,9 +1513,9 @@ html[data-hero="switch"] .hero-col > .audience-switch {
 }
 
 /*
- * Itchy pill: the whole thumb darts a little way toward the other side, quick but smooth, then
- * glides back (no bounce). The other label lights up while it's over. First move within a
- * second, then every ~3s. --lean sets the direction (toward Streamer, or back toward Clipper).
+ * Itchy pill: the whole thumb springs toward the other side twice, quick: a 7px tug, then a
+ * 3.5px one, settling smoothly. The other label lights up while it pulls. First tug within a
+ * second, then every ~2.6s. --lean sets the direction (toward Streamer, or back to Clipper).
  */
 @keyframes sw-lean {
   0%,
@@ -1523,34 +1523,41 @@ html[data-hero="switch"] .hero-col > .audience-switch {
     translate: 0 0;
     animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   }
-  10%,
+  6% {
+    translate: calc(var(--lean, 1) * 7px) 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  12.5% {
+    translate: calc(var(--lean, 1) * -0.6px) 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
   18% {
-    translate: calc(var(--lean, 1) * 5.5px) 0;
+    translate: calc(var(--lean, 1) * 3.5px) 0;
     animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
   }
-  34% {
+  27% {
     translate: 0 0;
   }
 }
 @keyframes sw-lean-label {
   0%,
-  34%,
+  27%,
   100% {
     color: var(--fg-muted);
   }
-  10%,
-  18% {
+  5%,
+  19% {
     color: var(--fg);
   }
 }
 html[data-switch="nudge"]:not([data-switched]) .switch-thumb {
-  animation: sw-lean 3s 0.7s infinite both;
+  animation: sw-lean 2.6s 0.7s infinite both;
 }
 html[data-switch="nudge"][data-audience="streamer"]:not([data-switched]) .switch-thumb {
   --lean: -1;
 }
 html[data-switch="nudge"]:not([data-switched]) .switch-label[aria-checked="false"] {
-  animation: sw-lean-label 3s 0.7s infinite both;
+  animation: sw-lean-label 2.6s 0.7s infinite both;
 }
 html[data-switch="nudge"]:not([data-switched])
   .audience-switch:hover
