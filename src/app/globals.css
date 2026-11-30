@@ -1460,9 +1460,9 @@ html[data-audience="streamer"] .story-section {
 @media (min-width: 1024px) {
   html[data-hero="split"] .hero-copy {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
     align-items: center;
-    gap: 4vw;
+    gap: 3.5vw;
     padding-inline: max(1.5rem, calc((100vw - 1152px) / 2));
     text-align: left;
   }
@@ -1470,7 +1470,7 @@ html[data-audience="streamer"] .story-section {
     align-items: flex-start;
   }
   html[data-hero="split"] #hero-title {
-    font-size: clamp(3.5rem, min(6vw, 12svh), 6.75rem);
+    font-size: clamp(3.25rem, min(5.4vw, 11svh), 6rem);
   }
   html[data-hero="split"] .hero-reveal {
     justify-content: flex-start;
@@ -1483,7 +1483,7 @@ html[data-audience="streamer"] .story-section {
   }
   html[data-hero="split"] .hero-frame {
     display: block;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     width: 100%;
     border-radius: 24px; /* the player beneath fills it; this only holds the space */
     box-shadow: 0 40px 80px -40px rgb(1 8 43 / 0.55);
