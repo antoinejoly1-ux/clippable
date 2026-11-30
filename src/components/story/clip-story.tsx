@@ -140,11 +140,10 @@ function AudienceSwitch(props: SwitchProps) {
   );
   if (variant === "sentence") return <SentenceSwitch {...props} />;
   if (variant === "rec" || variant === "scrub") return <TrackSwitch {...props} kind={variant} />;
-  if (variant === "flip") return <FlipSwitch {...props} />;
   return <PillSwitch {...props} variant={variant} />;
 }
 
-/** The black pill (pill · nudge · peek · ghost). */
+/** The black pill (pill · iam · nudge · peek · ghost). */
 function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: string }) {
   const faces = streamers.slice(0, 3);
   return (
@@ -166,7 +165,7 @@ function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: strin
           onChange={onChange}
           className="flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[15px] font-medium whitespace-nowrap transition-[color,scale] duration-300 active:scale-[0.96] sm:px-6"
         >
-          {o.label}
+          {variant === "iam" || variant === "peek" ? `I\u2019m a ${o.id}` : o.label}
           {variant === "peek" && (
             // Who's on the other side: faces for streamers, clip frames for clippers.
             <span aria-hidden="true" className="sw-peek">
@@ -188,17 +187,32 @@ function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: strin
         </SideRadio>
       ))}
       {variant === "ghost" && (
+        // A macOS pointer glides over, turns into the hand on the button, presses, and leaves.
         <span aria-hidden="true" className="sw-ghost">
-          <svg viewBox="0 0 24 24" className="size-5 drop-shadow-[0_2px_4px_rgb(1_8_43/0.35)]">
+          <svg viewBox="0 0 24 24" className="sw-ghost-arrow">
             <path
-              d="M5 3l14 7.5-6.3 1.7L10 18.5z"
-              fill="#fff"
-              stroke="#01082b"
-              strokeWidth="1.5"
+              d="M5.5 2.5v16.2l3.9-3.7 2.6 6 2.7-1.2-2.6-5.8h5.4z"
+              fill="#000"
+              stroke="#fff"
+              strokeWidth="1.4"
               strokeLinejoin="round"
             />
           </svg>
-          <span className="sw-ghost-tap" />
+          <svg viewBox="0 0 24 24" className="sw-ghost-hand">
+            <path
+              d="M9.2 3.6c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6V10c.1-.8.8-1.3 1.5-1.3.9 0 1.5.7 1.5 1.5v.7c.2-.6.8-1 1.4-1 .9 0 1.5.7 1.5 1.5v.9c.2-.5.7-.8 1.3-.8.8 0 1.4.6 1.4 1.5v4.2c0 3.4-2.6 6-6 6h-1.7c-2 0-3.5-.8-4.7-2.4l-3.5-4.8c-.5-.7-.3-1.7.4-2.1.7-.4 1.5-.3 2 .3l1.7 2.1z"
+              fill="#fff"
+              stroke="#000"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12.4 10.4v3.6M15 11.2v2.8M17.9 12.2v1.8"
+              stroke="#000"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+          </svg>
         </span>
       )}
     </div>
@@ -224,7 +238,7 @@ function SentenceSwitch({ value, onChange }: SwitchProps) {
               o={o}
               value={value}
               onChange={() => {}}
-              className="flex h-11 items-center px-4 text-[16px] font-semibold"
+              className="flex h-11 w-full items-center justify-center px-4 text-[16px] font-semibold"
             />
           ))}
         </span>
@@ -240,6 +254,60 @@ function SentenceSwitch({ value, onChange }: SwitchProps) {
       </span>
     </div>
   );
+}
+
+/**
+ * Scrubber: the playhead can be dragged along the timeline (and follows the finger), then
+ * settles on the nearer side when let go. A tap without a drag just flips the side.
+ */
+const SCRUB_RUN = 86; // px the knob travels from one end to the other
+function scrubDrag(value: Audience, onChange: (a: Audience) => void) {
+  let x0 = 0;
+  let from = 0;
+  let at = 0;
+  let moved = false;
+  const set = (el: HTMLElement, t: number) => el.style.setProperty("--scrub", t.toFixed(3));
+  return {
+    onPointerDown(e: React.PointerEvent<HTMLElement>) {
+      if (e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      x0 = e.clientX;
+      from = at = value === "streamer" ? 1 : 0;
+      moved = false;
+    },
+    onPointerMove(e: React.PointerEvent<HTMLElement>) {
+      const el = e.currentTarget;
+      if (!el.hasPointerCapture(e.pointerId)) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) < 4) return;
+      if (!moved) {
+        moved = true;
+        el.classList.add("is-drag");
+        document.documentElement.dataset.switched = "true"; // the teaser stops once touched
+      }
+      at = Math.min(1, Math.max(0, from + dx / SCRUB_RUN));
+      set(el, at);
+    },
+    onPointerUp(e: React.PointerEvent<HTMLElement>) {
+      const el = e.currentTarget;
+      if (!el.hasPointerCapture(e.pointerId)) return;
+      el.releasePointerCapture(e.pointerId);
+      el.classList.remove("is-drag");
+      el.style.removeProperty("--scrub");
+      const next: Audience = !moved
+        ? value === "clipper"
+          ? "streamer"
+          : "clipper"
+        : at > 0.5
+          ? "streamer"
+          : "clipper";
+      if (next !== value) onChange(next);
+    },
+    onPointerCancel(e: React.PointerEvent<HTMLElement>) {
+      e.currentTarget.classList.remove("is-drag");
+      e.currentTarget.style.removeProperty("--scrub");
+    },
+  };
 }
 
 /** Clipper [ control ] Streamer, where the control is a record toggle or a video scrubber. */
@@ -258,7 +326,11 @@ function TrackSwitch({ value, onChange, kind }: SwitchProps & { kind: "rec" | "s
         onChange={onChange}
         className="h-10 px-3 text-[15px] font-medium"
       />
-      <span aria-hidden="true" className="sw-ctl" onClick={() => onChange(other)}>
+      <span
+        aria-hidden="true"
+        className="sw-ctl"
+        {...(kind === "scrub" ? scrubDrag(value, onChange) : { onClick: () => onChange(other) })}
+      >
         <span className="sw-fill" />
         <span className="sw-knob">
           <span className="sw-knob-dot" />
@@ -276,51 +348,6 @@ function TrackSwitch({ value, onChange, kind }: SwitchProps & { kind: "rec" | "s
         onChange={onChange}
         className="h-10 px-3 text-[15px] font-medium"
       />
-    </div>
-  );
-}
-
-/** A two-sided card: tilts to show the other side's edge, flips over when tapped. */
-function FlipSwitch({ value, onChange }: SwitchProps) {
-  const other = value === "clipper" ? "streamer" : "clipper";
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Show Clippable for"
-      className="audience-switch sw-flip hero-rise pointer-events-auto [animation-delay:60ms]"
-      onKeyDown={switchKeys(value, onChange)}
-    >
-      <span className="sw-card" onClick={() => onChange(other)}>
-        {SWITCH_OPTIONS.map((o) => {
-          const alt = SWITCH_OPTIONS.find((x) => x.id !== o.id)!;
-          return (
-            <SideRadio
-              key={o.id}
-              o={o}
-              value={value}
-              onChange={() => {}}
-              className={`sw-face sw-face-${o.id} flex items-center justify-between gap-4 rounded-[14px] px-4`}
-            >
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[15px] font-semibold">{o.label}</span>
-                <span className="text-[12px] opacity-70">{o.sub}</span>
-              </span>
-              <span aria-hidden="true" className="sw-face-hint">
-                {alt.label}
-                <svg viewBox="0 0 16 16" className="size-3.5" fill="none">
-                  <path
-                    d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </SideRadio>
-          );
-        })}
-      </span>
     </div>
   );
 }

@@ -14,12 +14,12 @@ const HEROES = [
 ];
 const SWITCHES = [
   { id: "pill", label: "Black pill" },
+  { id: "iam", label: "I'm a… pill" },
   { id: "nudge", label: "Itchy pill" },
   { id: "sentence", label: "I'm a… roller" },
   { id: "peek", label: "Live peek" },
   { id: "rec", label: "REC toggle" },
   { id: "scrub", label: "Scrubber" },
-  { id: "flip", label: "Flip card" },
   { id: "ghost", label: "Ghost tap" },
 ];
 

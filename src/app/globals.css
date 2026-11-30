@@ -1512,12 +1512,58 @@ html[data-hero="switch"] .hero-col > .audience-switch {
   }
 }
 
-/* Itchy pill: the thumb leans toward the other side, like it wants to go. */
+/*
+ * Itchy pill: the thumb strains toward the other side, like it wants to go, then settles back.
+ * It stretches from the edge it sits on (never leaves it), twice, the second tug smaller, and
+ * the other label lights up while it pulls. First tug within a second, then every ~3s.
+ */
+@keyframes sw-lean {
+  0%,
+  100% {
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  16% {
+    scale: 1.11 0.96;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  27% {
+    scale: 1.04 0.99;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  38% {
+    scale: 1.08 0.97;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  60% {
+    scale: 1 1;
+  }
+}
+@keyframes sw-lean-label {
+  0%,
+  60%,
+  100% {
+    color: var(--fg-muted);
+  }
+  16%,
+  38% {
+    color: var(--fg);
+  }
+}
 html[data-switch="nudge"]:not([data-switched]) .switch-thumb {
-  animation: sw-itch 4.2s var(--ease-out-expo) 2.2s infinite;
+  transform-origin: left center;
+  animation: sw-lean 3.2s 0.7s infinite both;
 }
 html[data-switch="nudge"][data-audience="streamer"]:not([data-switched]) .switch-thumb {
-  animation-name: sw-itch-back;
+  transform-origin: 200% 50%; /* its visual right edge: scale applies after translateX(100%) */
+}
+html[data-switch="nudge"]:not([data-switched]) .switch-label[aria-checked="false"] {
+  animation: sw-lean-label 3.2s 0.7s infinite both;
+}
+html[data-switch="nudge"]:not([data-switched])
+  .audience-switch:hover
+  :is(.switch-thumb, .switch-label) {
+  animation-play-state: paused;
 }
 
 /* Live peek: the other side shows who's there (faces + live dot, or clip frames). */
@@ -1560,7 +1606,11 @@ html[data-switch="peek"] .switch-label[aria-checked="false"] .sw-peek {
   animation: live-ring 1.6s ease-out infinite;
 }
 
-/* Ghost tap: a cursor glides to the other side and taps it, then fades (every few seconds). */
+/*
+ * Ghost tap: a macOS pointer glides in to the other side; over the button it turns into the
+ * pointing hand (and the button shows its hover), presses once, then glides off and fades.
+ * Everything shares one 5.6s clock so cursor, hand and button stay in step.
+ */
 .sw-ghost {
   display: none;
 }
@@ -1568,69 +1618,123 @@ html[data-switch="ghost"]:not([data-switched]) .sw-ghost {
   display: block;
   position: absolute;
   z-index: 3;
-  top: 50%;
-  left: 72%;
+  top: 58%;
+  left: 74%;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  animation: sw-ghost 5s cubic-bezier(0.45, 0, 0.2, 1) 2s infinite both;
+  animation: sw-ghost 5.6s 1.2s infinite both;
 }
 html[data-switch="ghost"][data-audience="streamer"] .sw-ghost {
-  left: 22%;
+  left: 24%;
+}
+.sw-ghost svg {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.3));
+}
+.sw-ghost-arrow {
+  /* hotspot: the arrow's tip */
+  left: -5px;
+  top: -2.5px;
+  animation: sw-ghost-arrow 5.6s 1.2s infinite both;
+}
+.sw-ghost-hand {
+  /* hotspot: the fingertip */
+  left: -10.8px;
+  top: -2px;
+  opacity: 0;
+  transform-origin: 50% 20%;
+  animation: sw-ghost-hand 5.6s 1.2s infinite both;
 }
 @keyframes sw-ghost {
   0% {
     opacity: 0;
-    translate: 46px 40px;
+    translate: 54px 30px;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.15, 1);
   }
-  12% {
+  6% {
     opacity: 1;
   }
-  32% {
+  26% {
     translate: 0 0;
-    scale: 1;
   }
-  38% {
-    scale: 0.85;
-  }
-  44% {
-    scale: 1;
-  }
-  70% {
+  60% {
     opacity: 1;
     translate: 0 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
   }
-  82%,
+  76%,
   100% {
     opacity: 0;
-    translate: 10px 16px;
+    translate: 30px 26px;
   }
 }
-.sw-ghost-tap {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 999px;
-  border: 2px solid rgb(0 97 255 / 0.6);
-  opacity: 0;
-  animation: sw-ghost-tap 5s ease-out 2s infinite;
-}
-@keyframes sw-ghost-tap {
+@keyframes sw-ghost-arrow {
   0%,
-  36% {
-    opacity: 0;
-    scale: 0.3;
-  }
-  40% {
+  23%,
+  62%,
+  100% {
     opacity: 1;
-    scale: 0.6;
   }
-  60%,
+  24%,
+  61% {
+    opacity: 0;
+  }
+}
+@keyframes sw-ghost-hand {
+  0%,
+  23%,
+  62%,
   100% {
     opacity: 0;
-    scale: 1.6;
+    scale: 1;
   }
+  24%,
+  33% {
+    opacity: 1;
+    scale: 1;
+  }
+  36% {
+    opacity: 1;
+    scale: 0.86;
+  }
+  41%,
+  61% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes sw-ghost-target {
+  0%,
+  23%,
+  62%,
+  100% {
+    color: var(--fg-muted);
+    scale: 1;
+    background-color: transparent;
+  }
+  24%,
+  33%,
+  41%,
+  61% {
+    color: var(--fg);
+    scale: 1;
+    background-color: var(--ghost-wash, rgb(1 8 43 / 0.05));
+  }
+  36% {
+    color: var(--fg);
+    scale: 0.97;
+    background-color: var(--ghost-press, rgb(1 8 43 / 0.08));
+  }
+}
+html[data-switch="ghost"]:not([data-switched]) .switch-label[aria-checked="false"] {
+  animation: sw-ghost-target 5.6s 1.2s infinite both;
+}
+html[data-switch="ghost"][data-audience="streamer"] .audience-switch {
+  --ghost-wash: rgb(255 255 255 / 0.1);
+  --ghost-press: rgb(255 255 255 / 0.14);
 }
 
 /* "I'm a [Clipper ⇅]": the word sits in a black pill and rolls to tease the other. */
@@ -1667,33 +1771,35 @@ html[data-audience="streamer"] .sw-roll-track {
 .sw-roll .switch-label {
   color: inherit !important;
 }
-@keyframes sw-roll-peek {
+/* The teaser: the chevrons nudge up and down, softly, as a "this changes" hint. */
+@keyframes sw-roll-hint {
   0%,
-  74%,
+  56%,
   100% {
     translate: 0 0;
+    opacity: 0.7;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
-  80%,
+  66% {
+    translate: 0 -2.5px;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  78% {
+    translate: 0 2.5px;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
   88% {
-    translate: 0 -16px;
-  }
-}
-@keyframes sw-roll-peek-back {
-  0%,
-  74%,
-  100% {
     translate: 0 0;
-  }
-  80%,
-  88% {
-    translate: 0 16px;
+    opacity: 0.7;
   }
 }
-html:not([data-switched]) .sw-roll-track {
-  animation: sw-roll-peek 4.4s var(--ease-out-expo) 2s infinite;
+html:not([data-switched]) .sw-roll-icon {
+  animation: sw-roll-hint 3.2s 1s infinite both;
 }
-html[data-audience="streamer"]:not([data-switched]) .sw-roll-track {
-  animation-name: sw-roll-peek-back;
+.sw-roll .switch-label {
+  transition: none;
 }
 .sw-roll-icon {
   width: 16px;
@@ -1878,68 +1984,29 @@ html:not([data-switched])[data-audience="streamer"] .sw-scrub .sw-knob {
   animation: sw-play-back 4.6s cubic-bezier(0.45, 0, 0.3, 1) 2s infinite;
 }
 
-/* Flip card: two-sided; tilts to flash the other side's edge, flips over on tap. */
-.sw-flip {
-  perspective: 700px;
+/* Dragging the playhead: knob and fill follow the pointer (--scrub, 0 → 1), no springs. */
+.sw-scrub .sw-ctl {
+  cursor: grab;
+  touch-action: none;
 }
-.sw-card {
-  position: relative;
-  display: block;
-  width: 16.5rem;
-  height: 56px;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transition: transform 640ms cubic-bezier(0.32, 1.2, 0.5, 1);
+.sw-scrub .sw-ctl.is-drag {
+  cursor: grabbing;
 }
-html[data-audience="streamer"] .sw-card {
-  transform: rotateY(180deg);
+.sw-scrub .sw-ctl.is-drag .sw-knob {
+  animation: none !important;
+  transition: none;
+  transform: translateX(calc(var(--scrub) * 86px));
+  scale: 1.15;
 }
-.sw-face {
-  position: absolute !important;
-  inset: 0;
-  backface-visibility: hidden;
-  box-shadow: 0 12px 26px -14px rgb(1 8 43 / 0.7);
+.sw-scrub .sw-ctl.is-drag .sw-fill {
+  animation: none !important;
+  transition: none;
+  width: calc(var(--scrub) * (100% - 16px));
 }
-.sw-face-clipper {
-  background: var(--color-midnight);
-  color: #fff !important;
-}
-.sw-face-streamer {
-  background: #fff;
-  color: var(--color-midnight) !important;
-  transform: rotateY(180deg);
-}
-.sw-face-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgb(255 255 255 / 0.14);
-}
-.sw-face-streamer .sw-face-hint {
-  background: rgb(1 8 43 / 0.08);
-}
-@keyframes sw-tilt {
-  0%,
-  76%,
-  100% {
-    rotate: y 0deg;
-  }
-  82% {
-    rotate: y -24deg;
-  }
-  88% {
-    rotate: y 6deg;
-  }
-  93% {
-    rotate: y 0deg;
-  }
-}
-html:not([data-switched]) .sw-card {
-  animation: sw-tilt 4.4s var(--ease-out-expo) 2s infinite;
+.sw-scrub .sw-knob {
+  transition:
+    transform 420ms cubic-bezier(0.32, 1.2, 0.5, 1),
+    scale 200ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1947,9 +2014,10 @@ html:not([data-switched]) .sw-card {
   .sw-knob,
   .sw-fill,
   .sw-roll-track,
-  .sw-card,
+  .sw-roll-icon,
   .sw-ghost,
-  .sw-ghost-tap {
+  .sw-ghost svg,
+  .switch-label {
     animation: none !important;
   }
 }
@@ -1962,8 +2030,8 @@ html:not([data-switched]) .sw-card {
     linear-gradient(to top, black, transparent 70%);
   mask-composite: intersect;
 }
-/* The sentence and flip variants have no track of their own (also on the night side). */
-html .audience-switch:is(.sw-sentence, .sw-flip) {
+/* The sentence variant has no track of its own (also on the night side). */
+html .audience-switch.sw-sentence {
   background: none;
   border: 0;
   box-shadow: none;
