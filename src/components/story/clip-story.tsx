@@ -85,11 +85,14 @@ const HERO: Record<
   },
 };
 
-/** Clipper / streamer switch: a sliding thumb inside a pill track. */
+/**
+ * "I'm a clipper / I'm a streamer": a sliding thumb inside a pill track. Until the visitor
+ * switches once, the thumb springs toward the other side every few seconds (see .switch-thumb).
+ */
 function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Audience) => void }) {
   const options: { id: Audience; label: string }[] = [
-    { id: "clipper", label: "Clipper" },
-    { id: "streamer", label: "Streamer" },
+    { id: "clipper", label: "I\u2019m a clipper" },
+    { id: "streamer", label: "I\u2019m a streamer" },
   ];
   return (
     <div
@@ -209,6 +212,7 @@ export function ClipStory() {
   const switchAudience = (next: Audience) => {
     if (next === target.current) return;
     target.current = next;
+    document.documentElement.dataset.switched = "true"; // the itch stops once they've tried it
     try {
       localStorage.setItem("audience", next);
     } catch {}

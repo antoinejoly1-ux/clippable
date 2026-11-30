@@ -798,6 +798,62 @@
 .switch-thumb {
   transition: transform 560ms cubic-bezier(0.32, 1.25, 0.5, 1);
 }
+/*
+ * The itch: until the visitor has switched once, the whole thumb springs toward the other
+ * side twice, quick (a 7px tug, then 3.5px), and the other label lights up while it pulls.
+ * First tug within a second, then every 2.6s. --lean sets the direction.
+ */
+@keyframes sw-lean {
+  0%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  6% {
+    translate: calc(var(--lean, 1) * 7px) 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  12.5% {
+    translate: calc(var(--lean, 1) * -0.6px) 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
+  18% {
+    translate: calc(var(--lean, 1) * 3.5px) 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  27% {
+    translate: 0 0;
+  }
+}
+@keyframes sw-lean-label {
+  0%,
+  27%,
+  100% {
+    color: var(--fg-muted);
+  }
+  5%,
+  19% {
+    color: var(--fg);
+  }
+}
+html:not([data-switched]) .switch-thumb {
+  animation: sw-lean 2.6s 0.7s infinite both;
+}
+html[data-audience="streamer"]:not([data-switched]) .switch-thumb {
+  --lean: -1;
+}
+html:not([data-switched]) .switch-label[aria-checked="false"] {
+  animation: sw-lean-label 2.6s 0.7s infinite both;
+}
+html:not([data-switched]) .audience-switch:hover :is(.switch-thumb, .switch-label) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch-thumb,
+  .switch-label {
+    animation: none !important;
+  }
+}
 
 /* Copy that changes with the switch rises in through a light blur. */
 .swap-in {
