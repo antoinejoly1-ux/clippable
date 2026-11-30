@@ -24,9 +24,21 @@ const SWITCHES = [
   { id: "toggle", label: "I'm a… toggle" },
 ];
 
+const DISCOVERS = [
+  { id: "list", label: "List, you 3rd" },
+  { id: "portal", label: "App portal" },
+  { id: "search", label: "Search" },
+  { id: "orbit", label: "Orbit" },
+  { id: "lineup", label: "Lineup" },
+  { id: "wall", label: "Moving wall" },
+];
+
+type Key = "hero" | "switch" | "discover";
+
 export function VariantPicker() {
   const [hero, setHero] = useState("center");
   const [sw, setSw] = useState("nudge");
+  const [disc, setDisc] = useState("list");
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
@@ -34,22 +46,23 @@ export function VariantPicker() {
     /* eslint-disable react-hooks/set-state-in-effect -- read what the pre-paint script set */
     setHero(d.hero ?? "center");
     setSw(d.switch ?? "nudge");
+    setDisc(d.discover ?? "list");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  const pick = (key: "hero" | "switch", v: string) => {
+  const pick = (key: Key, v: string) => {
     const url = new URL(location.href);
     url.searchParams.set(key, v);
+    // The discovery section is on the streamer side: open it there.
+    if (key === "discover") {
+      url.searchParams.set("for", "streamer");
+      url.hash = "discovered";
+    }
     // The hero measures its layout once, so reload to apply a new one cleanly.
     location.replace(url.toString());
   };
 
-  const row = (
-    title: string,
-    items: { id: string; label: string }[],
-    cur: string,
-    key: "hero" | "switch",
-  ) => (
+  const row = (title: string, items: { id: string; label: string }[], cur: string, key: Key) => (
     <div>
       <p className="mb-1.5 text-[11px] font-medium tracking-[0.06em] text-white/60 uppercase">
         {title}
@@ -85,6 +98,7 @@ export function VariantPicker() {
         <div className="mt-3 flex flex-col gap-3">
           {row("Layout", HEROES, hero, "hero")}
           {row("Switch", SWITCHES, sw, "switch")}
+          {row("Get discovered (streamer side)", DISCOVERS, disc, "discover")}
         </div>
       )}
     </div>

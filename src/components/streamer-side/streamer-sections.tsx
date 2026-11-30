@@ -3,7 +3,7 @@ import { ExpandingCards } from "@/components/cards/expanding-cards";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
 import { ClipVisual } from "@/components/steps/step-visuals";
 import { ApplyDialog } from "@/components/streamer-side/apply-dialog";
-import { DiscoverWall } from "@/components/streamer-side/discover-wall";
+import { DiscoverSection } from "@/components/streamer-side/discover-variants";
 import { EverywhereVisual, GoLiveVisual } from "@/components/streamer-side/streamer-visuals";
 import { streamers } from "@/lib/streamers";
 
@@ -65,7 +65,7 @@ export function StreamerSections() {
         </div>
       </section>
 
-      <DiscoverWall />
+      <DiscoverSection />
 
       {/* Proof */}
       <section aria-label="Streamers on Clippable" className="bg-bg pb-24 sm:pb-32">
