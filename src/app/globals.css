@@ -1593,6 +1593,17 @@ html[data-audience="streamer"] .story-section {
   }
 }
 
+/*
+ * Below the hero, sections render only when near the screen. Switching sides restyles the
+ * whole page (the theme lives on <html>), so this keeps a switch to what's actually visible.
+ * The remembered size (auto) keeps the scrollbar and #anchor jumps steady.
+ */
+[data-side] > *,
+#main > section:not(.story-section) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
 .footer-pattern {
   opacity: 0.28;
