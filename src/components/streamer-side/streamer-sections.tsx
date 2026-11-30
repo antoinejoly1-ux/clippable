@@ -3,6 +3,7 @@ import { ExpandingCards } from "@/components/cards/expanding-cards";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
 import { ClipVisual } from "@/components/steps/step-visuals";
 import { ApplyDialog } from "@/components/streamer-side/apply-dialog";
+import { DiscoverWall } from "@/components/streamer-side/discover-wall";
 import { EverywhereVisual, GoLiveVisual } from "@/components/streamer-side/streamer-visuals";
 import { streamers } from "@/lib/streamers";
 
@@ -13,7 +14,6 @@ import { streamers } from "@/lib/streamers";
  */
 
 const byId = (id: string) => streamers.find((s) => s.id === id)!;
-const FEED = ["rakai", "cuffem", "bendadonnn", "n3on"].map(byId);
 
 const heading =
   "text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg";
@@ -42,22 +42,22 @@ export function StreamerSections() {
                   index: "01",
                   title: "Go live",
                   visual: <GoLiveVisual />,
-                  heading: "Stream like you always do",
-                  body: "On Kick or Twitch. Nothing to install.",
+                  heading: "Stream as usual",
+                  body: "Kick or Twitch. Nothing to install.",
                 },
                 {
                   index: "02",
                   title: "We clip it",
                   visual: <ClipVisual />,
-                  heading: "Every moment, the second it happens",
-                  body: "Our bot clips your stream while you're still live.",
+                  heading: "Clipped as it happens",
+                  body: "Every big moment, while you're live.",
                 },
                 {
                   index: "03",
-                  title: "They post it",
+                  title: "Go viral",
                   visual: <EverywhereVisual />,
-                  heading: "Your clips, everywhere",
-                  body: "Clippers post them to TikTok, Shorts, Reels and X.",
+                  heading: "Posted everywhere",
+                  body: "On TikTok, Shorts, Reels and X.",
                 },
               ]}
             />
@@ -65,64 +65,7 @@ export function StreamerSections() {
         </div>
       </section>
 
-      {/* Discovery */}
-      <section
-        id="discovered"
-        aria-labelledby="discovered-title"
-        className="scroll-mt-16 bg-bg pb-24 sm:pb-32"
-      >
-        <div className="mx-auto grid max-w-[1160px] items-center gap-12 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
-          <div className="text-center md:text-left">
-            <h2
-              id="discovered-title"
-              className="text-[clamp(2.25rem,4.4vw,4rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
-            >
-              <span className="block text-fg-muted">Not famous yet?</span>
-              Get discovered.
-            </h2>
-            <p className="mt-5 text-lg text-pretty text-fg-muted">
-              Clippers find you on the For You feed, next to the biggest names.
-            </p>
-          </div>
-          {/* A phone on the For You feed */}
-          <div aria-hidden="true" className="ui-light mx-auto w-[min(17rem,80vw)]">
-            <div className="rounded-[2.4rem] border border-border bg-bg p-2.5 shadow-[0_40px_80px_-40px_rgb(1_8_43/0.55)]">
-              <div className="overflow-hidden rounded-[1.9rem] bg-midnight">
-                <div className="flex items-center justify-center gap-4 pt-4 pb-3 text-[13px] font-semibold text-white">
-                  <span className="text-white/55">Following</span>
-                  <span className="border-b-2 border-white pb-0.5">For You</span>
-                </div>
-                <ul className="grid grid-cols-2 gap-1.5 px-1.5 pb-1.5">
-                  {FEED.map((s, i) => (
-                    <li
-                      key={s.id}
-                      className="relative aspect-[9/16] overflow-hidden rounded-[10px] bg-white/10"
-                    >
-                      <Image
-                        src={i % 2 ? s.photo : (s.photo2 ?? s.photo)}
-                        alt=""
-                        fill
-                        sizes="130px"
-                        className="object-cover"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-[linear-gradient(0deg,rgb(0_0_0/0.75),transparent)] p-2 pt-6 text-[11px] font-semibold text-white">
-                        <Image
-                          src={s.avatar}
-                          alt=""
-                          width={18}
-                          height={18}
-                          className="size-[18px] rounded-full object-cover"
-                        />
-                        {s.name}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DiscoverWall />
 
       {/* Proof */}
       <section aria-label="Streamers on Clippable" className="bg-bg pb-24 sm:pb-32">

@@ -1452,9 +1452,94 @@ html[data-audience="streamer"] .story-section {
   }
 }
 
+/*
+ * Get discovered: rows of whitelisted streamers drift past (alternate directions, different
+ * speeds), fading out at the edges. The track holds the list twice, so -50% loops seamlessly.
+ */
+.discover-row {
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+/* The middle row clears a space around the open spot, so names never slide under it. */
+.discover-row:nth-child(2) {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 12%,
+    black calc(50% - 150px),
+    transparent calc(50% - 96px),
+    transparent calc(50% + 96px),
+    black calc(50% + 150px),
+    black 88%,
+    transparent
+  );
+}
+.discover-track {
+  animation: discover-left 70s linear infinite;
+}
+.discover-track-1 {
+  animation-name: discover-right;
+  animation-duration: 84s;
+}
+.discover-track-2 {
+  animation-duration: 76s;
+}
+.discover-wall:hover .discover-track {
+  animation-play-state: paused;
+}
+@keyframes discover-left {
+  to {
+    translate: -50% 0;
+  }
+}
+@keyframes discover-right {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+/* The open spot: a blinking caret after "You", and a soft blue halo breathing around it. */
+.discover-caret {
+  margin-left: 1px;
+  font-weight: 400;
+  color: var(--color-blue);
+  animation: discover-caret 1.1s steps(1) infinite;
+}
+@keyframes discover-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.discover-you {
+  animation: discover-halo 2.8s ease-in-out infinite;
+}
+@keyframes discover-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--color-blue),
+      0 0 0 0 rgb(53 116 239 / 0.35),
+      0 18px 40px -14px rgb(1 8 43 / 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--color-blue),
+      0 0 0 10px rgb(53 116 239 / 0),
+      0 18px 40px -14px rgb(1 8 43 / 0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-track,
+  .discover-caret,
+  .discover-you {
+    animation: none;
+  }
+}
+
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
 .footer-pattern {
-  opacity: 0.55;
+  opacity: 0.28;
   mask-image:
     radial-gradient(120% 90% at 50% 100%, black 0%, rgb(0 0 0 / 0.6) 40%, transparent 75%),
     linear-gradient(to top, black, transparent 70%);
