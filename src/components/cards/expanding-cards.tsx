@@ -34,7 +34,7 @@ export function ExpandingCards({
 }) {
   return (
     <>
-      <ul className="xcards relative" aria-label={label}>
+      <ul className="xcards posters relative" aria-label={label}>
         {cards.map((c) => {
           const dark = c.tone === "dark";
           // The sky rises from the bottom: titles stay ink, the copy below sits on the dark.
@@ -45,7 +45,7 @@ export function ExpandingCards({
               key={c.index}
               tabIndex={0}
               aria-labelledby={`xcard-${c.index}`}
-              className={`xcard group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[34rem] lg:h-[32rem] ${
+              className={`xcard poster group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[34rem] lg:h-[32rem] ${
                 dark
                   ? "border-white/10 bg-midnight text-white"
                   : "border-border bg-bg-subtle text-fg"

@@ -32,7 +32,7 @@ export function EventsSection() {
           className="mx-auto text-center text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
         >
           <span className="block text-fg-muted">Big events.</span>
-          Clipped live.
+          Clipped in real time.
         </h2>
 
         {/* Posters: one row of three on every screen, the headline event in the middle */}
