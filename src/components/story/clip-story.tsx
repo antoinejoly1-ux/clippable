@@ -390,6 +390,17 @@ function TrackSwitch({ value, onChange, kind }: SwitchProps & { kind: "rec" | "s
   );
 }
 
+const REVEAL_PARTS =
+  ".hero-reveal, .hero-cover, .hero-cover-dot, .hero-dot, .hero-letter, .hero-slot";
+/**
+ * The headline reveal's animations, found in one pass over the subtree. (Asking each letter
+ * for its own animations costs a style recalculation per letter, which stalls phones.)
+ */
+const revealAnims = (wrap: Element) =>
+  wrap
+    .getAnimations({ subtree: true })
+    .filter((a) => (a.effect as KeyframeEffect | null)?.target?.matches(REVEAL_PARTS));
+
 /** Letter-by-letter reveal. Visual only: the h1 carries the real text in an sr-only span. */
 function Letters({ text, delay }: { text: string; delay: number }) {
   return (
@@ -493,16 +504,10 @@ export function ClipStory() {
       if (held) {
         held.classList.add("hero-hold");
         // Drop the finished reveal's fill so the hold can actually hide the words.
-        held
-          .querySelectorAll(
-            ".hero-reveal, .hero-cover, .hero-cover-dot, .hero-dot, .hero-letter, .hero-slot",
-          )
-          .forEach((el) =>
-            el.getAnimations().forEach((an) => {
-              an.cancel();
-              heldAnims.current.push(an);
-            }),
-          );
+        revealAnims(held).forEach((an) => {
+          an.cancel();
+          heldAnims.current.push(an);
+        });
       }
     };
     // The headline replays its opening reveal (the dot runs across and becomes the period).
@@ -517,11 +522,7 @@ export function ClipStory() {
       // Cancelled animations drop out of getAnimations(), so replay the ones we held.
       const anims = new Set(heldAnims.current);
       heldAnims.current = [];
-      wrap
-        .querySelectorAll(
-          ".hero-reveal, .hero-cover, .hero-cover-dot, .hero-dot, .hero-letter, .hero-slot",
-        )
-        .forEach((el) => el.getAnimations().forEach((a) => anims.add(a)));
+      revealAnims(wrap).forEach((a) => anims.add(a));
       anims.forEach((a) => {
         a.cancel();
         a.play();
@@ -597,6 +598,7 @@ export function ClipStory() {
     let textRatio = 0; // statement width per px of font size, on one line
     let disposed = false;
     let slotRect = { x: 0, y: 0, w: 0, h: 0, r: 0 };
+    let slotRadius = 12;
     let lastP = -1;
     let raf = 0;
     let introRaf = 0;
@@ -637,19 +639,24 @@ export function ClipStory() {
     const measureSlot = () => {
       // Measure with the copy's scroll transform removed, so the slot is always found
       // where it sits at rest, even if the page loads part-way down.
+      // (Only touched when there is a transform: each toggle costs a style recalc per frame.)
       const prev = copy.style.transform;
-      copy.style.transform = "none";
+      const moved = prev !== "" && prev !== "none";
+      if (moved) copy.style.transform = "none";
       const s = stage.getBoundingClientRect();
       const frame = frameRef.current;
       const target = frame && frame.offsetWidth > 0 ? frame : slot;
       const r = target.getBoundingClientRect();
-      copy.style.transform = prev;
+      if (moved) copy.style.transform = prev;
       slotRect = {
         x: r.left - s.left,
         y: r.top - s.top,
         w: r.width,
         h: r.height,
-        r: parseFloat(getComputedStyle(target).borderTopLeftRadius) || 12,
+        r:
+          target === slot
+            ? slotRadius
+            : parseFloat(getComputedStyle(target).borderTopLeftRadius) || 12,
       };
     };
     const measure = () => {
@@ -670,6 +677,7 @@ export function ClipStory() {
         st.style.display = "";
       }
       overlay.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      slotRadius = parseFloat(getComputedStyle(slot).borderTopLeftRadius) || 12;
       measureSlot();
       lastP = -1;
       lastBox = "";

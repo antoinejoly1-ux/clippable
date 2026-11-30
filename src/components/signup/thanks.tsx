@@ -24,11 +24,19 @@ export function Thanks() {
   );
   let data: { via?: string; email?: string } = {};
   try {
-    data = raw ? JSON.parse(raw) : {};
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    // Only a plain object with string fields; anything else (null, arrays, numbers) is ignored.
+    if (parsed && typeof parsed === "object") {
+      const p = parsed as Record<string, unknown>;
+      data = {
+        via: typeof p.via === "string" ? p.via : undefined,
+        email: typeof p.email === "string" ? p.email : undefined,
+      };
+    }
   } catch {}
   const where = data.email ? (
     <span className="font-medium text-fg">{data.email}</span>
-  ) : data.via && NAMES[data.via] ? (
+  ) : data.via && Object.hasOwn(NAMES, data.via) ? (
     <>the email on your {NAMES[data.via]} account</>
   ) : (
     <>your inbox</>
