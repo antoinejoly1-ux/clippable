@@ -25,6 +25,7 @@ const SWITCHES = [
 ];
 
 const DISCOVERS = [
+  { id: "bento", label: "Bento (live)" },
   { id: "list", label: "List, you 3rd" },
   { id: "portal", label: "App portal" },
   { id: "search", label: "Search" },
@@ -38,7 +39,7 @@ type Key = "hero" | "switch" | "discover";
 export function VariantPicker() {
   const [hero, setHero] = useState("center");
   const [sw, setSw] = useState("nudge");
-  const [disc, setDisc] = useState("list");
+  const [disc, setDisc] = useState("bento");
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function VariantPicker() {
     /* eslint-disable react-hooks/set-state-in-effect -- read what the pre-paint script set */
     setHero(d.hero ?? "center");
     setSw(d.switch ?? "nudge");
-    setDisc(d.discover ?? "list");
+    setDisc(d.discover ?? "bento");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 

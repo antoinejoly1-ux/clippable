@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/button";
+import { DiscoverBento } from "@/components/streamer-side/discover-bento";
+import { DiscoverSection as LiveDiscoverSection } from "@/components/streamer-side/discover-section";
 import { LazyVideo } from "@/components/lazy-video";
 import { FlowGradient } from "@/components/live/flow-gradient";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
@@ -30,7 +32,7 @@ const LIVE: Record<string, { video: string; poster: string; viewers: string }> =
 /** "You", streaming: a stand-in stream for the visitor's own slot. */
 const YOU_STREAM = { video: "/media/clips/n3on-6", poster: "/media/clips/n3on-6.webp" };
 
-const VARIANTS = ["list", "portal", "search", "orbit", "lineup", "wall"] as const;
+const VARIANTS = ["bento", "list", "portal", "search", "orbit", "lineup", "wall"] as const;
 type Variant = (typeof VARIANTS)[number];
 const noSubscribe = () => () => {};
 
@@ -481,6 +483,7 @@ function WallVariant() {
 }
 
 const VIEWS: Record<Variant, () => React.ReactNode> = {
+  bento: DiscoverBento,
   list: ListVariant,
   portal: PortalVariant,
   search: SearchVariant,
@@ -492,12 +495,14 @@ const VIEWS: Record<Variant, () => React.ReactNode> = {
 export function DiscoverSection() {
   const picked = useSyncExternalStore(
     noSubscribe,
-    () => document.documentElement.dataset.discover ?? "list",
-    () => "list",
+    () => document.documentElement.dataset.discover ?? "bento",
+    () => "bento",
   );
   const variant: Variant = (VARIANTS as readonly string[]).includes(picked)
     ? (picked as Variant)
-    : "list";
+    : "bento";
+  // The bento is what the live site shows: render it exactly as there (no gradient panel).
+  if (variant === "bento") return <LiveDiscoverSection />;
   const View = VIEWS[variant];
   return (
     <section

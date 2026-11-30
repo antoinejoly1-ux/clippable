@@ -41,7 +41,7 @@ export function StreamerSections() {
                 },
                 {
                   index: "02",
-                  title: "Auto-clipped",
+                  title: "Get clips",
                   visual: <ClipVisual />,
                   heading: "Clipped automatically",
                   body: "Our software cuts every big moment, live.",

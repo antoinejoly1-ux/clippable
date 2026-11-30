@@ -124,7 +124,8 @@ function SideRadio({
       aria-checked={on}
       tabIndex={on ? 0 : -1}
       data-id={o.id}
-      onClick={() => onChange(o.id)}
+      // Like a toggle (as on the live site): clicking either side goes to the other one.
+      onClick={() => onChange(value === "clipper" ? "streamer" : "clipper")}
       className={`switch-label relative z-[1] select-none [-webkit-tap-highlight-color:transparent] ${className}`}
     >
       {children ?? o.label}
@@ -151,6 +152,10 @@ function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: strin
     <div
       role="radiogroup"
       aria-label="Show Clippable for"
+      // Like a toggle: the labels flip it themselves; a click on the pill's edge does too.
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onChange(value === "clipper" ? "streamer" : "clipper");
+      }}
       className="audience-switch hero-rise pointer-events-auto relative grid grid-cols-2 rounded-[14px] border border-white/80 bg-white/55 p-1 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:60ms]"
       onKeyDown={switchKeys(value, onChange)}
     >
