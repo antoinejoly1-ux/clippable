@@ -10,6 +10,16 @@ const indexable = process.env.SITE_INDEXABLE === "true";
  * CSP in `src/proxy.ts` (see node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md).
  * Add third-party origins (analytics, video CDN, forms) here explicitly as we adopt them.
  */
+// The call-booking embed on /apply/call (Cal.com, Calendly…): only its own origin may be framed.
+const bookingOrigin = (() => {
+  try {
+    const u = new URL(process.env.BOOKING_URL ?? "");
+    return u.protocol === "https:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -20,7 +30,7 @@ const csp = [
   "connect-src 'self'",
   "object-src 'none'",
   "script-src-attr 'none'",
-  "frame-src 'none'",
+  bookingOrigin ? `frame-src ${bookingOrigin}` : "frame-src 'none'",
   "worker-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'self'",
