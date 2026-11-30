@@ -418,6 +418,12 @@ function Letters({ text, delay }: { text: string; delay: number }) {
   );
 }
 
+/** The stream and clips each side's story is told with. */
+const STORY_MEDIA = {
+  clipper: { hero: "/media/hero-n3on2", poster: "/media/hero-n3on-poster.webp", clips: "n3on" },
+  streamer: { hero: "/media/cta-kai", poster: "/media/cta-kai-poster.webp", clips: "kai" },
+} as const;
+
 export function ClipStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -439,6 +445,7 @@ export function ClipStory() {
   const seen = useRef(new Set<Audience>()); // sides whose headline has already played its intro
   const heldAnims = useRef<Animation[]>([]);
   const [audience, setAudience] = useState<Audience>("clipper");
+  const media = STORY_MEDIA[audience];
   // The side last asked for. State only catches up once the wipe applies it, so quick taps
   // must be compared against this, or a tap during a switch is dropped as "already there".
   const target = useRef<Audience>("clipper");
@@ -458,6 +465,20 @@ export function ClipStory() {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.audience = audience;
+  }, [audience]);
+  // Each side has its own stream and clips. A <video> doesn't pick up new <source>s on its
+  // own, so after a switch each one reloads and, if it was playing, carries on.
+  const mediaFor = useRef<Audience>("clipper");
+  useEffect(() => {
+    if (mediaFor.current === audience) return;
+    mediaFor.current = audience;
+    for (const v of [heroVideoRef.current, ...tileVideoRefs.current]) {
+      if (!v) continue;
+      const playing = !v.paused;
+      if (v.dataset.poster) v.poster = v.poster ? v.dataset.poster : "";
+      v.load();
+      if (playing) v.play().catch(() => {});
+    }
   }, [audience]);
 
   // While the wipe plays, the browser sends every click to the page root (the snapshot is on
@@ -941,7 +962,6 @@ export function ClipStory() {
      */
     type Glide = { scrollTo: (y: number, o: object) => void };
     const glide = () => (window as unknown as { __lenis?: Glide }).__lenis;
-    const html = document.documentElement;
     const END = T.text[1]; // the statement, fully in
     let msg: "a" | "b" = "a";
     const setMsg = (m: "a" | "b") => {
@@ -976,7 +996,7 @@ export function ClipStory() {
         swap = 0;
         if (p < END - 0.04) setMsg("a");
       }
-      if (reduced || html.dataset.audience === "streamer") return;
+      if (reduced) return;
       if (p <= 0.004 || p >= END - 0.004) return;
       const midway = () => {
         const q = progress();
@@ -1039,7 +1059,7 @@ export function ClipStory() {
               className="absolute top-0 left-0 overflow-hidden bg-midnight opacity-0 will-change-transform"
             >
               <Image
-                src="/media/hero-n3on-poster.webp"
+                src={media.poster}
                 alt=""
                 fill
                 preload
@@ -1061,16 +1081,16 @@ export function ClipStory() {
                     file finishes downloading. */}
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on2.m.av1.mp4"
+                  src={`${media.hero}.m.av1.mp4`}
                   type='video/mp4; codecs="av01.0.05M.10"'
                 />
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on2.m.h264.mp4"
+                  src={`${media.hero}.m.h264.mp4`}
                   type="video/mp4"
                 />
-                <source src="/media/hero-n3on2.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
-                <source src="/media/hero-n3on2.h264.mp4" type="video/mp4" />
+                <source src={`${media.hero}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.10"' />
+                <source src={`${media.hero}.h264.mp4`} type="video/mp4" />
               </video>
               <p aria-hidden="true" className="hero-live">
                 <span className="hero-live-dot" />
@@ -1104,25 +1124,28 @@ export function ClipStory() {
                   loop
                   playsInline
                   preload="none"
-                  data-poster={`/media/clips/n3on-${clip.id}.webp`}
+                  data-poster={`/media/clips/${media.clips}-${clip.id}.webp`}
                   className="size-full object-cover"
                 >
                   {/* Phones get a 270×480 set: tiles render ~100px wide there. */}
                   <source
                     media="(max-width: 767px)"
-                    src={`/media/clips/n3on-${clip.id}.m.av1.mp4`}
+                    src={`/media/clips/${media.clips}-${clip.id}.m.av1.mp4`}
                     type='video/mp4; codecs="av01.0.04M.10"'
                   />
                   <source
                     media="(max-width: 767px)"
-                    src={`/media/clips/n3on-${clip.id}.m.h264.mp4`}
+                    src={`/media/clips/${media.clips}-${clip.id}.m.h264.mp4`}
                     type="video/mp4"
                   />
                   <source
-                    src={`/media/clips/n3on-${clip.id}.av1.mp4`}
+                    src={`/media/clips/${media.clips}-${clip.id}.av1.mp4`}
                     type='video/mp4; codecs="av01.0.05M.10"'
                   />
-                  <source src={`/media/clips/n3on-${clip.id}.h264.mp4`} type="video/mp4" />
+                  <source
+                    src={`/media/clips/${media.clips}-${clip.id}.h264.mp4`}
+                    type="video/mp4"
+                  />
                 </video>
                 <div
                   ref={(el) => {

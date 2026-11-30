@@ -1346,11 +1346,6 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
   translate: 0 -0.35em;
 }
 
-/* The streamer side has a still hero: no scroll story, just the headline and the call to action. */
-html[data-audience="streamer"] .story-section {
-  height: 100svh;
-}
-
 /* Apply overlay: rises in over a dimmed page. */
 .apply-dialog[open] {
   animation: dialog-in 420ms var(--ease-out-expo) both;
