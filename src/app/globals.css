@@ -1588,6 +1588,7 @@ html[data-audience="streamer"] .story-section {
 .bento-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 9.5rem;
+  grid-template-rows: 9.5rem 9.5rem 13rem 9.5rem 9.5rem; /* your spot gets room to breathe */
   grid-template-areas:
     "a b"
     "c d"
@@ -1602,6 +1603,7 @@ html[data-audience="streamer"] .story-section {
   .bento-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: 10rem;
+    grid-template-rows: none;
     grid-template-areas:
       "a a b c"
       "d y y e"
