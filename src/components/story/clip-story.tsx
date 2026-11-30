@@ -188,6 +188,24 @@ export function ClipStory() {
     document.documentElement.dataset.audience = audience;
   }, [audience]);
 
+  // While the wipe plays, the browser sends every click to the page root (the snapshot is on
+  // top), so a quick tap on the switch would be lost. Hand it to the button under the pointer.
+  const wipeRef = useRef<object | null>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const inside = (r: DOMRect, e: MouseEvent) =>
+      e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    const onClick = (e: MouseEvent) => {
+      if (!wipeRef.current || e.target !== root) return;
+      for (const btn of root.querySelectorAll<HTMLElement>(".audience-switch [data-id]")) {
+        const box = btn.closest(".audience-switch")!.getBoundingClientRect();
+        if (inside(box, e) && inside(btn.getBoundingClientRect(), e)) return btn.click();
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   const switchAudience = (next: Audience) => {
     if (next === target.current) return;
     target.current = next;
@@ -261,6 +279,7 @@ export function ClipStory() {
       // The new side sweeps in from the switch's direction: right for Streamer, left for Clipper.
       root.dataset.wipe = toRight ? "right" : "left";
       const vt = doc.startViewTransition(apply);
+      wipeRef.current = vt;
       vt.ready.then(() => {
         root.animate(
           { clipPath: [toRight ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)", "inset(0 0 0 0)"] },
@@ -275,6 +294,8 @@ export function ClipStory() {
       // Start the reveal as the wipe lands, so it is always seen in full.
       window.setTimeout(replay, 430);
       vt.finished.finally(() => {
+        if (wipeRef.current !== vt) return; // a newer switch took over
+        wipeRef.current = null;
         delete root.dataset.wipe;
       });
     }
