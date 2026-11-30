@@ -1545,4 +1545,12 @@ html[data-switch="glow"] .switch-label[data-id] {
 html[data-switch="glow"]:not([data-audience="streamer"]) .switch-label[data-id="clipper"],
 html[data-switch="glow"][data-audience="streamer"] .switch-label[data-id="streamer"] {
   color: #fff;
+
+/* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
+.footer-pattern {
+  opacity: 0.55;
+  mask-image:
+    radial-gradient(120% 90% at 50% 100%, black 0%, rgb(0 0 0 / 0.6) 40%, transparent 75%),
+    linear-gradient(to top, black, transparent 70%);
+  mask-composite: intersect;
 }
