@@ -108,7 +108,8 @@ export function StreamerSections() {
         </div>
       </section>
 
-      <ApplyDialog />
+      {/* Preview: the application starts with the connect-your-channel simulation */}
+      <ApplyDialog connectDemo />
     </>
   );
 }

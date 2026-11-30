@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { APPLY_KEY, type ApplyHandoff } from "@/lib/apply";
 
 /** What the form left for this tab (who applied), or null when the page was opened directly. */
@@ -51,5 +51,28 @@ export function BookingFrame({ url }: { url: string }) {
       loading="lazy"
       className="h-[44rem] w-full rounded-[var(--radius-card)] border border-border bg-bg"
     />
+  );
+}
+
+/** "Ends in 2d 04h 12m": for a timed promotion. Gone once it ends. */
+export function Countdown({ until }: { until: string }) {
+  const end = Date.parse(until);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (now == null || !(end > now)) return null;
+  const m = Math.floor((end - now) / 60_000);
+  const d = Math.floor(m / 1440);
+  const h = Math.floor((m % 1440) / 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <p className="mt-3 text-[13px] font-medium text-live tabular-nums">
+      Offer ends in {d > 0 && `${d}d `}
+      {pad(h)}h {pad(m % 60)}m
+    </p>
   );
 }

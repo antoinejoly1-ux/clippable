@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ApplyForm } from "@/components/streamer-side/apply-form";
+import { ApplyFlow } from "@/components/apply/apply-flow";
 
 /**
  * The streamer application, as an overlay. Any link to "#apply" opens it (hero CTA, menu,
  * closing banner), so the page itself stays visual.
  */
-export function ApplyDialog() {
+export function ApplyDialog({ connectDemo = false }: { connectDemo?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function ApplyDialog() {
     <dialog
       ref={ref}
       aria-labelledby="apply-title"
-      className="apply-dialog ui-light m-auto w-[min(36rem,calc(100vw-1.5rem))] rounded-[24px] bg-bg p-0 text-fg shadow-[0_40px_100px_-30px_rgb(1_8_43/0.6)] backdrop:bg-midnight/60 backdrop:backdrop-blur-sm"
+      className="apply-dialog ui-light m-auto w-[min(40rem,calc(100vw-1.5rem))] rounded-[24px] bg-bg p-0 text-fg shadow-[0_40px_100px_-30px_rgb(1_8_43/0.6)] backdrop:bg-midnight/60 backdrop:backdrop-blur-sm"
     >
       <div className="relative max-h-[calc(100svh-2rem)] overflow-y-auto p-6 sm:p-8">
         <button
@@ -54,14 +54,12 @@ export function ApplyDialog() {
             />
           </svg>
         </button>
-        <h2
-          id="apply-title"
-          className="pr-10 text-[1.9rem] leading-[1.02] font-medium tracking-[-0.04em]"
-        >
-          <span className="block text-fg-muted">Get clipped live.</span>
-          Apply as a streamer.
+        <h2 id="apply-title" className="pr-12 text-[14px] font-medium text-fg-muted">
+          Apply as a streamer
         </h2>
-        <ApplyForm compact />
+        <div className="mt-4 pr-0">
+          <ApplyFlow connectDemo={connectDemo} />
+        </div>
       </div>
     </dialog>
   );

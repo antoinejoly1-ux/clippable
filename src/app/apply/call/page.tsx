@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppliedAs, BookingFrame } from "@/components/apply/applicant";
 import { FunnelShell } from "@/components/apply/funnel-shell";
 import { Button } from "@/components/button";
-import { offer } from "@/lib/offer";
+import { bookingUrl } from "@/lib/offer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,24 +16,27 @@ export const metadata: Metadata = {
 export default function CallPage() {
   return (
     <FunnelShell>
-      <div className="mx-auto max-w-[40rem] text-center">
-        <p className="text-sm font-medium text-royal">Application received</p>
-        <h1 className="mt-3 text-[clamp(2.5rem,6vw,4.25rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg">
-          <span className="block text-fg-muted">Let&rsquo;s talk.</span>
-          Our team wants to meet you.
+      <div className="mx-auto max-w-[44rem] text-center">
+        <p className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--color-blue)_30%,var(--border))] bg-[color-mix(in_oklab,var(--color-blue)_7%,white)] px-3.5 py-1.5 text-[13px] font-medium text-royal">
+          <span className="size-1.5 rounded-full bg-blue" />
+          Partner channels
+        </p>
+        <h1 className="mt-5 text-[clamp(2.6rem,6.4vw,4.75rem)] leading-[0.96] font-medium tracking-[-0.05em] text-balance text-fg">
+          <span className="block text-fg-muted">Big channel?</span>
+          Let&rsquo;s talk, one on one.
         </h1>
         <p className="mx-auto mt-5 max-w-[34rem] text-lg text-pretty text-fg-muted">
-          Your channel is the kind we work with directly. Pick a time that suits you.
+          Channels your size work with our team directly. Pick a time that suits you.
         </p>
         <AppliedAs />
       </div>
       <div className="mx-auto mt-12 max-w-[60rem]">
-        {offer.bookingUrl ? (
-          <BookingFrame url={offer.bookingUrl} />
+        {bookingUrl ? (
+          <BookingFrame url={bookingUrl} />
         ) : (
           <div className="flex justify-center">
             <Button
-              href={`mailto:${site.email}?subject=${encodeURIComponent("Streamer call request")}`}
+              href={`mailto:${site.email}?subject=${encodeURIComponent("Partner call request")}`}
             >
               Email the team to book
             </Button>
