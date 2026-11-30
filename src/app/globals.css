@@ -1446,6 +1446,43 @@ html[data-audience="streamer"] .story-section {
   height: 100svh;
 }
 
+/* The plan card: a hairline of the brand gradient around it, and a soft blue lift. */
+.plan-card {
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(160deg, #4a8bff, rgb(53 116 239 / 0.15) 45%, rgb(32 79 206 / 0.6)) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 40px 90px -46px rgb(32 79 206 / 0.6);
+}
+
+/* Apply flow: each question slides in (from below going forward, from above going back). */
+.tf-fwd {
+  animation: tf-in 560ms var(--ease-out-expo) both;
+}
+.tf-back {
+  animation: tf-in-back 560ms var(--ease-out-expo) both;
+}
+@keyframes tf-in {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+    filter: blur(4px);
+  }
+}
+@keyframes tf-in-back {
+  from {
+    opacity: 0;
+    translate: 0 -26px;
+    filter: blur(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-fwd,
+  .tf-back {
+    animation-duration: 1ms;
+  }
+}
+
 /* Apply overlay: rises in over a dimmed page. */
 .apply-dialog[open] {
   animation: dialog-in 420ms var(--ease-out-expo) both;

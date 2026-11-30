@@ -1,29 +1,64 @@
 /**
- * The streamer offer and the call booking (server only: read from Vercel env vars, so the team
- * can change them without a code change).
+ * The streamer plan, the current promotion, and call booking. Server only.
  *
- * TODO(client): set these on Vercel once decided:
- * - STREAMER_PLAN_PRICE    e.g. "$99"          (shown on the plan page)
- * - STREAMER_PLAN_PERIOD   e.g. "month"        (defaults to "month")
- * - STREAMER_CHECKOUT_URL  a Stripe Payment Link or checkout URL
+ * One plan (Unlimited). The promotion decides the price streamers see and how it's framed:
+ * today the beta "Founding streamers" offer; later Black Friday or any event, by editing
+ * PROMO below (or turning it off with active: false). Prices are whole dollars per month.
+ *
+ * TODO(client): confirm the regular price and the founder price, and set on Vercel:
+ * - STREAMER_CHECKOUT_URL  a Stripe Payment Link (or checkout URL) for the promo price
  * - BOOKING_URL            a Cal.com or Calendly link for big channels (embedded on /apply/call)
- * Until they're set, both pages fall back to emailing the team, so nothing is ever a dead end.
+ * Until they're set, both pages fall back to emailing the team, so nothing is a dead end.
  */
-export const offer = {
-  plan: {
-    name: "Streamer plan",
-    price: process.env.STREAMER_PLAN_PRICE ?? "",
-    period: process.env.STREAMER_PLAN_PERIOD ?? "month",
-    checkoutUrl: safeUrl(process.env.STREAMER_CHECKOUT_URL),
-    features: [
-      "Whitelisted: clippers find you in the app",
-      "Every stream clipped in real time",
-      "Clips posted to TikTok, Shorts, Reels and X",
-      "Nothing to install: just go live",
-    ],
-  },
-  bookingUrl: safeUrl(process.env.BOOKING_URL),
+
+export type Promo = {
+  active: boolean;
+  /** Small label above the headline, e.g. "Founding streamers" or "Black Friday". */
+  badge: string;
+  /** The deal in one line, under the price. */
+  terms: string;
+  price: number;
+  /** Optional end date (ISO). When set, the page shows a countdown and hides the deal after. */
+  endsAt?: string;
 };
+
+export const PLAN = {
+  name: "Unlimited",
+  regularPrice: 149, // TODO(client): confirm
+  period: "month",
+  features: [
+    "Unlimited clips from every stream",
+    "Clipped in real time, while you're live",
+    "Whitelisted: clippers find you in the app",
+    "Clips posted to TikTok, Shorts, Reels and X",
+    "Nothing to install: just go live",
+  ],
+};
+
+export const PROMO: Promo = {
+  active: true,
+  badge: "Founding streamers · Beta",
+  terms: "Founder price, locked in for as long as you stay subscribed.",
+  price: 97, // TODO(client): confirm
+};
+
+/**
+ * The deal on offer. The plan page is prebuilt, so it doesn't read the clock: a promo with an
+ * end date shows a live countdown in the browser; when it ends, set active: false (or remove
+ * endsAt) and redeploy. Pass `now` to check expiry where a clock is available.
+ */
+export function currentDeal(now?: number) {
+  const expired = PROMO.endsAt != null && now != null && Date.parse(PROMO.endsAt) <= now;
+  const live = PROMO.active && !expired;
+  return {
+    promo: live ? PROMO : null,
+    price: live ? PROMO.price : PLAN.regularPrice,
+    savePct: live ? Math.round((1 - PROMO.price / PLAN.regularPrice) * 100) : 0,
+  };
+}
+
+export const checkoutUrl = safeUrl(process.env.STREAMER_CHECKOUT_URL);
+export const bookingUrl = safeUrl(process.env.BOOKING_URL);
 
 /** Only https links, so a typo in an env var can't become a javascript: link. */
 function safeUrl(v: string | undefined): string {

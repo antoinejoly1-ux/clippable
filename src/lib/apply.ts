@@ -14,8 +14,11 @@ export type Route = "call" | "plan";
 export const routeFor = (followers: string, viewers: string): Route =>
   BIG_FOLLOWERS.has(followers) || BIG_VIEWERS.has(viewers) ? "call" : "plan";
 
+export const PLATFORMS = ["kick", "twitch", "youtube", "other"] as const;
+export type StreamPlatform = (typeof PLATFORMS)[number];
+
 export type Application = {
-  platform: "kick" | "twitch" | "";
+  platform: StreamPlatform | "";
   channel: string;
   followers: string;
   viewers: string;
@@ -45,7 +48,9 @@ export function cleanApplication(input: unknown): Application {
   const followers = str("followers", 20);
   const viewers = str("viewers", 20);
   return {
-    platform: platform === "kick" || platform === "twitch" ? platform : "",
+    platform: (PLATFORMS as readonly string[]).includes(platform)
+      ? (platform as StreamPlatform)
+      : "",
     channel: str("channel", 120),
     followers: (FOLLOWERS as readonly string[]).includes(followers) ? followers : "",
     viewers: (VIEWERS as readonly string[]).includes(viewers) ? viewers : "",
@@ -59,3 +64,11 @@ export const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 /** What the next page needs, kept in this tab only (sessionStorage). */
 export const APPLY_KEY = "clippable-apply";
 export type ApplyHandoff = { route: Route; email: string; channel: string };
+
+/** Where a channel lives, for the link field's prefix and placeholder. */
+export const CHANNEL_PREFIX: Record<StreamPlatform, string> = {
+  kick: "kick.com/",
+  twitch: "twitch.tv/",
+  youtube: "youtube.com/@",
+  other: "",
+};

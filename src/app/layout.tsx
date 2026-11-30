@@ -92,7 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Set the visitor's side before first paint, so streamers never see a white flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var a=location.pathname.indexOf("/signup")===0?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
+            __html: `try{var a=(location.pathname.indexOf("/signup")===0||location.pathname.indexOf("/apply/")===0)?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
           }}
         />
       </head>
