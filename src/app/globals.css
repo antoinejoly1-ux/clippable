@@ -2010,7 +2010,8 @@ html:not([data-switched])[data-audience="streamer"] .sw-scrub .sw-knob {
 
 /*
  * "I'm a… [Clipper ●]": an iOS-style toggle in brand blue. Clipper = on (blue, knob right),
- * Streamer = off (white, grey knob left). Bold 20px labels, so white on blue is large text.
+ * Streamer = off (white, grey knob left). Sized like the pill. Small white text, so the "on"
+ * blue is royal (6.84:1), not the lighter brand blue (large text only).
  */
 html .audience-switch.sw-toggle-wrap {
   background: none;
@@ -2020,13 +2021,13 @@ html .audience-switch.sw-toggle-wrap {
 }
 .sw-toggle {
   position: relative;
-  width: 184px;
-  height: 56px;
+  width: 136px;
+  height: 40px;
   border-radius: 999px;
-  background: var(--color-blue);
+  background: var(--color-royal);
   box-shadow:
-    inset 0 0 0 1.5px var(--color-blue),
-    0 12px 28px -14px rgb(32 79 206 / 0.75);
+    inset 0 0 0 1px var(--color-royal),
+    0 8px 20px -12px rgb(32 79 206 / 0.8);
   cursor: pointer;
   transition:
     background-color 320ms ease,
@@ -2043,22 +2044,22 @@ html .audience-switch.sw-toggle-wrap {
 html[data-audience="streamer"] .sw-toggle {
   background: #fff;
   box-shadow:
-    inset 0 0 0 1.5px rgb(1 8 43 / 0.14),
-    0 12px 28px -16px rgb(0 0 0 / 0.6);
+    inset 0 0 0 1px rgb(1 8 43 / 0.14),
+    0 8px 20px -12px rgb(0 0 0 / 0.6);
 }
 .sw-toggle-knob {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  width: 46px;
-  height: 46px;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 3px 8px rgb(1 8 43 / 0.22);
-  transform: translateX(128px); /* 184 - 46 - 2 × 5 */
+  box-shadow: 0 2px 6px rgb(1 8 43 / 0.25);
+  transform: translateX(96px); /* 136 - 32 - 2 × 4 */
   /* Squish toward the middle, never past the track: pinned at its outer edge. Scale applies
-     after the translate, so on the right the edge is at 128 + 46px. */
-  transform-origin: 174px 50%;
+     after the translate, so on the right the edge is at 96 + 32px. */
+  transform-origin: 128px 50%;
   transition:
     transform 520ms cubic-bezier(0.32, 1.25, 0.5, 1),
     background-color 320ms ease,
@@ -2083,28 +2084,28 @@ html[data-audience="streamer"] .sw-toggle-knob {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   transition:
     opacity 260ms ease,
     translate 420ms var(--ease-out-expo);
 }
 .sw-toggle-clip {
-  left: 6px;
-  right: 56px;
+  left: 4px;
+  right: 38px;
   color: #fff;
 }
 .sw-toggle-stream {
-  left: 56px;
-  right: 6px;
+  left: 38px;
+  right: 4px;
   color: var(--color-midnight);
   opacity: 0;
-  translate: 10px 0;
+  translate: 6px 0;
 }
 html[data-audience="streamer"] .sw-toggle-clip {
   opacity: 0;
-  translate: -10px 0;
+  translate: -6px 0;
 }
 html[data-audience="streamer"] .sw-toggle-stream {
   opacity: 1;
@@ -2112,11 +2113,11 @@ html[data-audience="streamer"] .sw-toggle-stream {
 }
 /* The ghost pointer aims at the knob; on the press the knob squishes like a real tap. */
 html[data-switch="toggle"]:not([data-switched]) .sw-toggle .sw-ghost {
-  top: 62%;
-  left: 82%;
+  top: 60%;
+  left: 84%;
 }
 html[data-switch="toggle"][data-audience="streamer"]:not([data-switched]) .sw-toggle .sw-ghost {
-  left: 18%;
+  left: 16%;
 }
 @keyframes sw-toggle-knob {
   0%,
@@ -2132,7 +2133,7 @@ html[data-switch="toggle"][data-audience="streamer"]:not([data-switched]) .sw-to
     scale: 1.03;
   }
   36% {
-    scale: 1.12 0.94;
+    scale: 1.14 0.94;
   }
 }
 html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {

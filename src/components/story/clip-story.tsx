@@ -225,14 +225,14 @@ function GhostCursor() {
 }
 
 /**
- * "I'm a… [Clipper ●]": one iOS-style toggle in brand blue. Clipper is on (blue, knob right);
+ * "I'm a… [Clipper ●]": one iOS-style toggle in brand blue (royal, for the small white label). Clipper is on (blue, knob right);
  * Streamer is off (white, knob left). The ghost pointer taps the knob until it's been used.
  */
 function ToggleSwitch({ value, onChange }: SwitchProps) {
   const streamer = value === "streamer";
   return (
-    <div className="audience-switch sw-toggle-wrap hero-rise pointer-events-auto flex items-center gap-3 [animation-delay:60ms]">
-      <span aria-hidden="true" className="text-[19px] font-semibold tracking-[-0.01em] text-fg">
+    <div className="audience-switch sw-toggle-wrap hero-rise pointer-events-auto flex items-center gap-2.5 [animation-delay:60ms]">
+      <span aria-hidden="true" className="text-[15px] font-medium text-fg-muted">
         I&rsquo;m a&hellip;
       </span>
       <button
