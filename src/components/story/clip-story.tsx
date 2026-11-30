@@ -496,7 +496,9 @@ export function ClipStory() {
       };
     };
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!doc.startViewTransition || still) {
+    // A wipe already playing shows the live page, so a switch mid-wipe just applies in it
+    // (starting a second view transition on top of the first crashes the tab).
+    if (!doc.startViewTransition || still || wipeRef.current) {
       apply();
       replay();
     } else {
