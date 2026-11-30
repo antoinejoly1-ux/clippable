@@ -147,8 +147,7 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
 
   // Typing focuses the field of a text step as it arrives.
   useEffect(() => {
-    if (step === "channel" || step === "email")
-      window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+    if (step === "channel" || step === "email") inputRef.current?.focus({ preventScroll: true });
   }, [step]);
 
   // A–D picks the platform, Enter continues. Listened for on the whole overlay, since focus
