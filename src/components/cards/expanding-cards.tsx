@@ -45,7 +45,7 @@ export function ExpandingCards({
               key={c.index}
               tabIndex={0}
               aria-labelledby={`xcard-${c.index}`}
-              className={`xcard poster group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[34rem] lg:h-[36rem] ${
+              className={`xcard poster group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
                 dark
                   ? "border-white/10 bg-midnight text-white"
                   : "border-border bg-bg-subtle text-fg"

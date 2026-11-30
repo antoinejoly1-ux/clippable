@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { LazyVideo } from "@/components/lazy-video";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
@@ -97,9 +96,9 @@ export function GoLiveVisual() {
 /* ─────────────────────────────────────────────────────────────────── */
 
 const POSTS = [
-  { clip: 3, net: "tiktok", to: 248_000 },
-  { clip: 8, net: "youtube", to: 512_000 },
-  { clip: 12, net: "instagram", to: 96_000 },
+  { clip: 1, net: "tiktok", to: 248_000 },
+  { clip: 2, net: "youtube", to: 512_000 },
+  { clip: 3, net: "instagram", to: 96_000 },
 ] as const;
 
 const fmt = (v: number) =>
@@ -144,12 +143,17 @@ export function EverywhereVisual() {
             className="relative aspect-[9/16] overflow-hidden rounded-[10px] bg-midnight shadow-[0_18px_30px_-16px_rgb(1_8_43/0.6)]"
             style={{ translate: `0 ${i === 1 ? -10 : 0}px` }}
           >
-            <Image
-              src={`/media/steps/lacy-clip-${p.clip}.webp`}
-              alt=""
-              fill
-              sizes="96px"
-              className="object-cover"
+            {/* The clips themselves, playing (vertical cuts from the stream) */}
+            <LazyVideo
+              poster={`/media/steps/lacy-post-${p.clip}.webp`}
+              sources={[
+                {
+                  src: `/media/steps/lacy-post-${p.clip}.av1.mp4`,
+                  type: 'video/mp4; codecs="av01.0.04M.10"',
+                },
+                { src: `/media/steps/lacy-post-${p.clip}.h264.mp4`, type: "video/mp4" },
+              ]}
+              className="absolute inset-0 size-full object-cover"
             />
             <span className="absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-[6px] bg-white text-midnight shadow">
               <svg viewBox="0 0 24 24" className="size-3" fill="currentColor">

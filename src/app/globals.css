@@ -2337,6 +2337,39 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   contain-intrinsic-size: auto 900px;
 }
 
+/* Event posters, stacked: each card springs to its slot (--x, --r, --s set per card). */
+.events-card {
+  translate: calc(-50% + var(--x)) 0;
+  rotate: var(--r);
+  scale: var(--s);
+  transform-origin: 50% 85%;
+  box-shadow: 0 30px 60px -30px rgb(1 8 43 / 0.7);
+  transition:
+    translate 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    rotate 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    scale 720ms cubic-bezier(0.32, 1.15, 0.5, 1),
+    opacity 400ms ease,
+    filter 300ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.events-card:not([aria-current]) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .events-card:not([aria-current]):hover {
+    filter: brightness(1.08);
+    scale: calc(var(--s) + 0.02);
+  }
+}
+.events-card:active {
+  scale: calc(var(--s) - 0.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  .events-card {
+    transition-duration: 1ms;
+  }
+}
+
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
 .footer-pattern {
   opacity: 0.28;

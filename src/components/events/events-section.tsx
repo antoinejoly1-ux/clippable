@@ -1,8 +1,8 @@
-import Image from "next/image";
+import { EventsFan } from "@/components/events/events-fan";
 
 /*
- * Some of the hype events Clippable clips, as their posters. Hovering one lifts it a touch
- * while the others step back. Asked for by the team (Discord feedback, "Don't miss out on the
+ * Some of the hype events Clippable clips, as their posters, stacked in a fan you can turn
+ * (tap or swipe). Asked for by the team (Discord feedback, "Don't miss out on the
  * most hyped events"). TODO(client): confirm rights to the GTA VI art used in its poster.
  */
 const EVENTS = [
@@ -35,24 +35,10 @@ export function EventsSection() {
           Clipped in real time.
         </h2>
 
-        {/* Posters: one row of three on every screen, the headline event in the middle */}
-        <ul className="posters mt-10 grid grid-cols-3 gap-2 pt-2 pb-4 sm:mt-16 sm:gap-3 md:gap-5">
-          {EVENTS.map((e) => (
-            <li
-              key={e.id}
-              className="poster relative aspect-[1558/2481] overflow-hidden rounded-[10px] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)] sm:rounded-[var(--radius-card)]"
-            >
-              <Image
-                src={e.image}
-                alt={`${e.name} poster`}
-                fill
-                sizes="(min-width: 1200px) 370px, 33vw"
-                quality={90}
-                className="object-cover"
-              />
-            </li>
-          ))}
-        </ul>
+        {/* Posters: a stacked fan, the headline event in front */}
+        <div className="mt-10 sm:mt-16">
+          <EventsFan events={EVENTS} />
+        </div>
       </div>
     </section>
   );

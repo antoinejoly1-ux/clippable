@@ -510,7 +510,7 @@ export function DiscoverSection() {
           id="discovered-title"
           className="mx-auto text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg"
         >
-          <span className="block text-fg-muted">Not famous yet?</span>
+          <span className="block text-fg-muted">Let clippers find you.</span>
           Get discovered.
         </h2>
         <p className="mx-auto mt-5 max-w-[34rem] text-lg text-pretty text-fg-muted">
