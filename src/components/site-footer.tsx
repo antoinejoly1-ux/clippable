@@ -31,11 +31,12 @@ const columns = [
   },
 ];
 
-/* One small white logo mark per tile, every other row shifted half a tile (two layers). */
+/* One white logo mark per tile, every other row shifted half a tile (two layers), well spaced. */
+const TILE = { w: 236, h: 172 };
 const markSvg = (x: number, y: number) =>
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='179 303 642 394' x='${x}' y='${y}' width='42' height='26'><path fill='white' d='${GLYPH}'/></svg>`;
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='179 303 642 394' x='${x}' y='${y}' width='56' height='35'><path fill='white' d='${GLYPH}'/></svg>`;
 const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='132' height='96'>${markSvg(12, 11)}${markSvg(78, 59)}</svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' width='${TILE.w}' height='${TILE.h}'>${markSvg(31, 25)}${markSvg(149, 111)}</svg>`,
 )}")`;
 
 /* The page's content width; the footer and the wordmark behind it line up with every section. */
@@ -104,7 +105,7 @@ export function SiteFooter() {
         <div className="footer-pattern absolute inset-0 hidden overflow-hidden md:block">
           <div
             className="absolute -inset-[30%] rotate-[-14deg]"
-            style={{ backgroundImage: PATTERN, backgroundSize: "132px 96px" }}
+            style={{ backgroundImage: PATTERN, backgroundSize: `${TILE.w}px ${TILE.h}px` }}
           />
         </div>
         <div
