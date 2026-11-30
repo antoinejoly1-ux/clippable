@@ -13,9 +13,14 @@ const HEROES = [
   { id: "switch", label: "Switch, no CTA" },
 ];
 const SWITCHES = [
-  { id: "pill", label: "Pill" },
-  { id: "underline", label: "Underline" },
-  { id: "glow", label: "Glow" },
+  { id: "pill", label: "Black pill" },
+  { id: "nudge", label: "Itchy pill" },
+  { id: "sentence", label: "I'm a… roller" },
+  { id: "peek", label: "Live peek" },
+  { id: "rec", label: "REC toggle" },
+  { id: "scrub", label: "Scrubber" },
+  { id: "flip", label: "Flip card" },
+  { id: "ghost", label: "Ghost tap" },
 ];
 
 export function VariantPicker() {

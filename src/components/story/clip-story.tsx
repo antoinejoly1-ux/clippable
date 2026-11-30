@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Button } from "@/components/button";
 import { site } from "@/lib/site";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { storyClips, storyTiles } from "@/lib/story";
 import { TikTokChrome } from "@/components/story/tiktok-chrome";
@@ -85,48 +85,242 @@ const HERO: Record<
   },
 };
 
-/** Clipper / streamer switch: a sliding thumb inside a pill track. */
-function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Audience) => void }) {
-  const options: { id: Audience; label: string }[] = [
-    { id: "clipper", label: "Clipper" },
-    { id: "streamer", label: "Streamer" },
-  ];
+/* ── Clipper / streamer switch, and its variations (preview: ?switch=…) ─────────────────── */
+
+type SwitchProps = { value: Audience; onChange: (a: Audience) => void };
+const SWITCH_OPTIONS: { id: Audience; label: string; sub: string }[] = [
+  { id: "clipper", label: "Clipper", sub: "Earn per view" },
+  { id: "streamer", label: "Streamer", sub: "Get clipped" },
+];
+const noSubscribe = () => () => {};
+
+/** Arrow keys flip the side; focus follows. Shared by every variant. */
+const switchKeys =
+  (value: Audience, onChange: (a: Audience) => void) => (e: React.KeyboardEvent<HTMLElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const next = value === "clipper" ? "streamer" : "clipper";
+    onChange(next);
+    (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
+  };
+
+/** One radio per side. Variants only change what wraps and decorates them. */
+function SideRadio({
+  o,
+  value,
+  onChange,
+  className,
+  children,
+}: SwitchProps & {
+  o: (typeof SWITCH_OPTIONS)[number];
+  className: string;
+  children?: React.ReactNode;
+}) {
+  const on = value === o.id;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      tabIndex={on ? 0 : -1}
+      data-id={o.id}
+      onClick={() => onChange(o.id)}
+      className={`switch-label relative z-[1] select-none [-webkit-tap-highlight-color:transparent] ${className}`}
+    >
+      {children ?? o.label}
+    </button>
+  );
+}
+
+function AudienceSwitch(props: SwitchProps) {
+  const variant = useSyncExternalStore(
+    noSubscribe,
+    () => document.documentElement.dataset.switch ?? "pill",
+    () => "pill",
+  );
+  if (variant === "sentence") return <SentenceSwitch {...props} />;
+  if (variant === "rec" || variant === "scrub") return <TrackSwitch {...props} kind={variant} />;
+  if (variant === "flip") return <FlipSwitch {...props} />;
+  return <PillSwitch {...props} variant={variant} />;
+}
+
+/** The black pill (pill · nudge · peek · ghost). */
+function PillSwitch({ value, onChange, variant }: SwitchProps & { variant: string }) {
+  const faces = streamers.slice(0, 3);
   return (
     <div
       role="radiogroup"
       aria-label="Show Clippable for"
       className="audience-switch hero-rise pointer-events-auto relative grid grid-cols-2 rounded-[14px] border border-white/80 bg-white/55 p-1 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:60ms]"
-      onKeyDown={(e) => {
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-          e.preventDefault();
-          const next = value === "clipper" ? "streamer" : "clipper";
-          onChange(next);
-          (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
-        }
-      }}
+      onKeyDown={switchKeys(value, onChange)}
     >
-      {/* The thumb slides under the chosen option. */}
       <span
         aria-hidden="true"
         className="switch-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[10px] bg-midnight shadow-[0_6px_16px_-6px_rgb(1_8_43/0.6)]"
       />
-      {options.map((o) => {
-        const on = value === o.id;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            tabIndex={on ? 0 : -1}
-            data-id={o.id}
-            onClick={() => onChange(o.id)}
-            className={`relative z-[1] h-11 rounded-[10px] px-5 text-[15px] font-medium whitespace-nowrap transition-[color,scale] duration-300 select-none [-webkit-tap-highlight-color:transparent] active:scale-[0.96] sm:px-6 ${"switch-label"}`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+      {SWITCH_OPTIONS.map((o) => (
+        <SideRadio
+          key={o.id}
+          o={o}
+          value={value}
+          onChange={onChange}
+          className="flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[15px] font-medium whitespace-nowrap transition-[color,scale] duration-300 active:scale-[0.96] sm:px-6"
+        >
+          {o.label}
+          {variant === "peek" && (
+            // Who's on the other side: faces for streamers, clip frames for clippers.
+            <span aria-hidden="true" className="sw-peek">
+              {(o.id === "streamer"
+                ? faces.map((f) => f.avatar)
+                : [1, 3, 5].map((n) => `/media/clips/n3on-${n}.webp`)
+              ).map((src) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  className={o.id === "streamer" ? "sw-peek-face" : "sw-peek-clip"}
+                />
+              ))}
+              {o.id === "streamer" && <span className="sw-peek-live" />}
+            </span>
+          )}
+        </SideRadio>
+      ))}
+      {variant === "ghost" && (
+        <span aria-hidden="true" className="sw-ghost">
+          <svg viewBox="0 0 24 24" className="size-5 drop-shadow-[0_2px_4px_rgb(1_8_43/0.35)]">
+            <path
+              d="M5 3l14 7.5-6.3 1.7L10 18.5z"
+              fill="#fff"
+              stroke="#01082b"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="sw-ghost-tap" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** "I'm a [Clipper ⇅]": a sentence the visitor completes; the word rolls to tease the other. */
+function SentenceSwitch({ value, onChange }: SwitchProps) {
+  const other = value === "clipper" ? "streamer" : "clipper";
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Show Clippable for"
+      className="audience-switch sw-sentence hero-rise pointer-events-auto flex items-center gap-2.5 [animation-delay:60ms]"
+      onKeyDown={switchKeys(value, onChange)}
+    >
+      <span className="text-[17px] font-medium text-fg-muted">I&rsquo;m a</span>
+      <span className="sw-roll" onClick={() => onChange(other)}>
+        <span className="sw-roll-track">
+          {SWITCH_OPTIONS.map((o) => (
+            <SideRadio
+              key={o.id}
+              o={o}
+              value={value}
+              onChange={() => {}}
+              className="flex h-11 items-center px-4 text-[16px] font-semibold"
+            />
+          ))}
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="sw-roll-icon" fill="none">
+          <path
+            d="M5 6l3-3 3 3M5 10l3 3 3-3"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+/** Clipper [ control ] Streamer, where the control is a record toggle or a video scrubber. */
+function TrackSwitch({ value, onChange, kind }: SwitchProps & { kind: "rec" | "scrub" }) {
+  const other = value === "clipper" ? "streamer" : "clipper";
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Show Clippable for"
+      className={`audience-switch sw-track sw-${kind} hero-rise pointer-events-auto flex items-center gap-1 rounded-[16px] border border-white/80 bg-white/55 px-2 py-1.5 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:60ms]`}
+      onKeyDown={switchKeys(value, onChange)}
+    >
+      <SideRadio
+        o={SWITCH_OPTIONS[0]}
+        value={value}
+        onChange={onChange}
+        className="h-10 px-3 text-[15px] font-medium"
+      />
+      <span aria-hidden="true" className="sw-ctl" onClick={() => onChange(other)}>
+        <span className="sw-fill" />
+        <span className="sw-knob">
+          <span className="sw-knob-dot" />
+        </span>
+        {kind === "rec" && (
+          <>
+            <span className="sw-ctl-txt sw-ctl-clip">CLIP</span>
+            <span className="sw-ctl-txt sw-ctl-live">LIVE</span>
+          </>
+        )}
+      </span>
+      <SideRadio
+        o={SWITCH_OPTIONS[1]}
+        value={value}
+        onChange={onChange}
+        className="h-10 px-3 text-[15px] font-medium"
+      />
+    </div>
+  );
+}
+
+/** A two-sided card: tilts to show the other side's edge, flips over when tapped. */
+function FlipSwitch({ value, onChange }: SwitchProps) {
+  const other = value === "clipper" ? "streamer" : "clipper";
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Show Clippable for"
+      className="audience-switch sw-flip hero-rise pointer-events-auto [animation-delay:60ms]"
+      onKeyDown={switchKeys(value, onChange)}
+    >
+      <span className="sw-card" onClick={() => onChange(other)}>
+        {SWITCH_OPTIONS.map((o) => {
+          const alt = SWITCH_OPTIONS.find((x) => x.id !== o.id)!;
+          return (
+            <SideRadio
+              key={o.id}
+              o={o}
+              value={value}
+              onChange={() => {}}
+              className={`sw-face sw-face-${o.id} flex items-center justify-between gap-4 rounded-[14px] px-4`}
+            >
+              <span className="flex flex-col items-start leading-tight">
+                <span className="text-[15px] font-semibold">{o.label}</span>
+                <span className="text-[12px] opacity-70">{o.sub}</span>
+              </span>
+              <span aria-hidden="true" className="sw-face-hint">
+                {alt.label}
+                <svg viewBox="0 0 16 16" className="size-3.5" fill="none">
+                  <path
+                    d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </SideRadio>
+          );
+        })}
+      </span>
     </div>
   );
 }
@@ -188,6 +382,7 @@ export function ClipStory() {
 
   const switchAudience = (next: Audience) => {
     if (next === audience) return;
+    document.documentElement.dataset.switched = "true"; // the teasers stop once they've tried it
     try {
       localStorage.setItem("audience", next);
     } catch {}
