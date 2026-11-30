@@ -31,6 +31,13 @@ const columns = [
   },
 ];
 
+/* One small white logo mark per tile, every other row shifted half a tile (two layers). */
+const markSvg = (x: number, y: number) =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='179 303 642 394' x='${x}' y='${y}' width='42' height='26'><path fill='white' d='${GLYPH}'/></svg>`;
+const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='132' height='96'>${markSvg(12, 11)}${markSvg(78, 59)}</svg>`,
+)}")`;
+
 /* The page's content width; the footer and the wordmark behind it line up with every section. */
 const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 
@@ -93,8 +100,15 @@ export function SiteFooter() {
         className="footer-sky fixed inset-x-0 bottom-0 z-0 h-[min(900px,100svh)]"
       >
         <div className="grain absolute inset-0" />
+        {/* Tablet and desktop: a tilted pattern of small logo marks, fading out to the corners */}
+        <div className="footer-pattern absolute inset-0 hidden overflow-hidden md:block">
+          <div
+            className="absolute -inset-[30%] rotate-[-14deg]"
+            style={{ backgroundImage: PATTERN, backgroundSize: "132px 96px" }}
+          />
+        </div>
         <div
-          className={`${container} footer-mark absolute inset-x-0 bottom-0 h-[min(36vw,470px)] overflow-hidden`}
+          className={`${container} footer-mark absolute inset-x-0 bottom-0 h-[min(36vw,470px)] overflow-hidden md:hidden`}
         >
           {/* The logo mark, edge to edge, cropped at the bottom and fading out towards the top */}
           <svg
