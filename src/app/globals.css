@@ -1513,52 +1513,44 @@ html[data-hero="switch"] .hero-col > .audience-switch {
 }
 
 /*
- * Itchy pill: the thumb strains toward the other side, like it wants to go, then settles back.
- * It stretches from the edge it sits on (never leaves it), twice, the second tug smaller, and
- * the other label lights up while it pulls. First tug within a second, then every ~3s.
+ * Itchy pill: the whole thumb darts a little way toward the other side, quick but smooth, then
+ * glides back (no bounce). The other label lights up while it's over. First move within a
+ * second, then every ~3s. --lean sets the direction (toward Streamer, or back toward Clipper).
  */
 @keyframes sw-lean {
   0%,
   100% {
-    scale: 1 1;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   }
-  16% {
-    scale: 1.11 0.96;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  10%,
+  18% {
+    translate: calc(var(--lean, 1) * 18px) 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
   }
-  27% {
-    scale: 1.04 0.99;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-  }
-  38% {
-    scale: 1.08 0.97;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  60% {
-    scale: 1 1;
+  34% {
+    translate: 0 0;
   }
 }
 @keyframes sw-lean-label {
   0%,
-  60%,
+  34%,
   100% {
     color: var(--fg-muted);
   }
-  16%,
-  38% {
+  10%,
+  18% {
     color: var(--fg);
   }
 }
 html[data-switch="nudge"]:not([data-switched]) .switch-thumb {
-  transform-origin: left center;
-  animation: sw-lean 3.2s 0.7s infinite both;
+  animation: sw-lean 3s 0.7s infinite both;
 }
 html[data-switch="nudge"][data-audience="streamer"]:not([data-switched]) .switch-thumb {
-  transform-origin: 200% 50%; /* its visual right edge: scale applies after translateX(100%) */
+  --lean: -1;
 }
 html[data-switch="nudge"]:not([data-switched]) .switch-label[aria-checked="false"] {
-  animation: sw-lean-label 3.2s 0.7s infinite both;
+  animation: sw-lean-label 3s 0.7s infinite both;
 }
 html[data-switch="nudge"]:not([data-switched])
   .audience-switch:hover
