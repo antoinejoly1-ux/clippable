@@ -71,7 +71,7 @@ export function ExpandingCards({
                   />
                 </>
               )}
-              <div className="xcard-fade ui-light relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 pt-6 transition-[transform,opacity] duration-[var(--xdur)] ease-[var(--spring)] max-lg:py-8">
+              <div className="xcard-fade ui-light relative flex min-h-0 flex-1 items-center justify-center px-6 pt-6 transition-[transform,opacity] duration-[var(--xdur)] ease-[var(--spring)] max-lg:py-8">
                 {c.visual}
               </div>
               {/* Centred: a white "Step 1" chip, then the step in one line. */}
