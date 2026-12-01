@@ -7,6 +7,7 @@
  *
  * TODO(client): confirm the regular price and the founder price, and set on Vercel:
  * - STREAMER_CHECKOUT_URL  a Stripe Payment Link (or checkout URL) for the promo price
+ * - CLIPPER_CHECKOUT_URL   the same for clippers (/pricing)
  * - BOOKING_URL            a Cal.com or Calendly link for big channels (embedded on /apply/call)
  * Until they're set, both pages fall back to emailing the team, so nothing is a dead end.
  */
@@ -57,7 +58,18 @@ export function currentDeal(now?: number) {
   };
 }
 
+/** What clippers get with the same plan (shown on /pricing). */
+export const CLIPPER_FEATURES = [
+  "Unlimited clips: no limits, no credits",
+  "Every whitelisted streamer, clipped in real time",
+  "Live alerts the second they go live",
+  "Ready to post: cut, captioned, vertical",
+  "Join campaigns and earn on every 1,000 views",
+];
+
 export const checkoutUrl = safeUrl(process.env.STREAMER_CHECKOUT_URL);
+/** TODO(client): CLIPPER_CHECKOUT_URL on Vercel (Stripe link for clippers). */
+export const clipperCheckoutUrl = safeUrl(process.env.CLIPPER_CHECKOUT_URL);
 export const bookingUrl = safeUrl(process.env.BOOKING_URL);
 
 /** Only https links, so a typo in an env var can't become a javascript: link. */

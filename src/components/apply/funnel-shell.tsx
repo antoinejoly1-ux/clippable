@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 
 /** Calm frame for the steps after applying: the logo, a way back, and the page centred. */
-export function FunnelShell({ children }: { children: ReactNode }) {
+export function FunnelShell({
+  children,
+  backHref = "/?for=streamer",
+}: {
+  children: ReactNode;
+  backHref?: string;
+}) {
   return (
     <>
       <header className="border-b border-border bg-bg">
@@ -12,8 +18,7 @@ export function FunnelShell({ children }: { children: ReactNode }) {
           <a href="/" aria-label="Clippable home" className="text-xl text-fg">
             <Logo />
           </a>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/?for=streamer" className="text-[15px] text-fg-muted hover:text-fg">
+          <a href={backHref} className="text-[15px] text-fg-muted hover:text-fg">
             Back to the site
           </a>
         </div>

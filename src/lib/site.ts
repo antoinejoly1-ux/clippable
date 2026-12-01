@@ -33,6 +33,8 @@ export const site = {
   // TODO(client): point these at the app once accounts exist.
   signupUrl: "/signup",
   loginUrl: "/signup",
+  /** TODO(client): the Discord invite link (shown top right). */
+  discordUrl: "https://discord.com/",
   locale: "en_US",
   /**
    * Facts the Terms and Privacy Policy rely on. Kept here so both documents always agree.

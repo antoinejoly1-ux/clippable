@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { ExpandingCards } from "@/components/cards/expanding-cards";
 import { ClipVisual } from "@/components/steps/step-visuals";
 import { ApplyDialog } from "@/components/streamer-side/apply-dialog";
@@ -55,6 +56,9 @@ export function StreamerSections() {
                 },
               ]}
             />
+          </div>
+          <div className="mt-10 flex justify-center sm:mt-12">
+            <Button href="#apply">Apply as a streamer</Button>
           </div>
         </div>
       </section>

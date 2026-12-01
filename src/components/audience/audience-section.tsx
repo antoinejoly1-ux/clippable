@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CampaignFan } from "@/components/audience/campaign-fan";
 import { Button } from "@/components/button";
+import { EarningsCard } from "@/components/audience/earnings-card";
 import { site } from "@/lib/site";
 
 /*
@@ -15,6 +16,8 @@ const campaigns = [
     id: "gta",
     title: "GTA VI",
     tag: "Game launch",
+    cpm: "$0.50", // TODO(client): real rate
+    views: "4.8M",
 
     image: "/media/campaigns-gta6.webp",
   },
@@ -22,14 +25,16 @@ const campaigns = [
     id: "kaicenat",
     title: "Kai Cenat",
     tag: "Streamer",
-
+    cpm: "$0.40",
+    views: "2.1M",
     image: "/media/streamers/kaicenat-photo.webp",
   },
   {
     id: "n3on",
     title: "N3on",
     tag: "Streamer",
-
+    cpm: "$0.40",
+    views: "1.3M",
     image: "/media/streamers/n3on-photo.webp",
   },
 ] as const;
@@ -93,13 +98,24 @@ export function AudienceSection() {
                   sizes="(min-width: 1024px) 304px, (min-width: 640px) 240px, 200px"
                   className="object-cover"
                 />
+                {/* What it pays and how it's doing */}
+                <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-midnight tabular-nums shadow-[0_4px_12px_-4px_rgb(0_0_0/0.5)]">
+                    {c.cpm} <span className="font-medium text-fg-muted">/ 1K</span>
+                  </span>
+                  <span className="rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white tabular-nums backdrop-blur">
+                    ▶ {c.views}
+                  </span>
+                </div>
               </div>
             ))}
           </CampaignFan>
+          {/* A clipper's week: money and views */}
+          <EarningsCard className="absolute bottom-5 left-5 z-20 max-lg:origin-bottom-left max-lg:scale-[0.86] sm:bottom-8 sm:left-8 lg:right-[38%] lg:left-auto" />
           <ul className="sr-only">
             {campaigns.map((c) => (
               <li key={c.id}>
-                {c.title} ({c.tag})
+                {c.title} ({c.tag}): {c.cpm} per 1,000 views
               </li>
             ))}
           </ul>

@@ -1,14 +1,41 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /*
  * The event posters as a little pyramid: one in front, two tilted behind (12°). Tap a poster
  * behind to bring it forward, tap the front one to move on, or swipe left / right. Arrow keys
  * work too. Each move is a spring, so the stack turns rather than jumps.
  */
-export type EventPoster = { id: string; name: string; image: string };
+export type EventPoster = { id: string; name: string; image: string; video?: string };
+
+/** The front poster plays its moment (if it has a clip); the others hold still. */
+function FanVideo({ base, active }: { base: string; active: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (active) {
+      v.preload = "auto";
+      v.play().catch(() => {});
+    } else v.pause();
+  }, [active]);
+  return (
+    <video
+      ref={ref}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`}
+    >
+      <source src={`${base}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
+      <source src={`${base}.h264.mp4`} type="video/mp4" />
+    </video>
+  );
+}
 
 // Where each poster sits, by its place relative to the front one (0 front, 1 right, 2 left).
 const SLOTS = [
@@ -86,6 +113,7 @@ export function EventsFan({ events }: { events: EventPoster[] }) {
               quality={90}
               className="pointer-events-none object-cover"
             />
+            {e.video && <FanVideo base={e.video} active={rel === 0} />}
           </button>
         );
       })}

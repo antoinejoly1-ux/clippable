@@ -15,39 +15,38 @@ import { streamers, type Streamer } from "@/lib/streamers";
 
 const byId = (id: string) => streamers.find((s) => s.id === id)!;
 
-// Grid areas, in order: a–l. The first eight show on phones, the first nine on tablets.
+// Eleven tiles, all square-ish (the photos are 3:4 portraits, faces near the top): three big
+// squares and eight small ones around your 2 × 2 spot. Phones show 7, tablets 9.
 const TILES: { area: string; s: Streamer; photo2?: boolean }[] = [
   { area: "a", s: byId("n3on"), photo2: true },
   { area: "b", s: byId("lacy") },
-  { area: "c", s: byId("kaicenat"), photo2: true },
-  { area: "d", s: byId("ishowspeed") },
-  { area: "e", s: byId("plaqueboymax") },
-  { area: "f", s: byId("rakai"), photo2: true },
-  { area: "g", s: byId("clavicular"), photo2: true },
+  { area: "c", s: byId("ishowspeed") },
+  { area: "e", s: byId("rakai") },
+  { area: "f", s: byId("clavicular"), photo2: true },
   { area: "h", s: byId("ddg") },
   { area: "i", s: byId("cuffem") },
-  { area: "j", s: byId("bendadonnn") },
+  { area: "j", s: byId("bendadonnn"), photo2: true },
   { area: "k", s: byId("stableronaldo") },
-  { area: "l", s: byId("blueface") },
+  { area: "d", s: byId("kaicenat"), photo2: true },
+  { area: "g", s: byId("plaqueboymax") },
 ];
 
-/* Where each tile flies in from (outward from the centre), per area, as a fraction of a tile. */
+/* Where each tile flies in from (outward from the centre), as a fraction of its size. */
 const FROM: Record<string, [number, number]> = {
-  a: [-1, -1],
-  b: [-0.4, -1.2],
-  c: [0.4, -1.2],
-  d: [1, -1],
-  e: [-1.3, -0.3],
-  f: [-0.8, 0.2],
-  g: [0.8, -0.2],
-  h: [1.3, 0.3],
-  i: [-1, 1],
-  j: [-0.3, 1.3],
-  k: [0.3, 1.3],
-  l: [1, 1],
+  a: [-1, -0.8],
+  b: [-0.3, -1.3],
+  c: [0.3, -1.3],
+  d: [1, -0.8],
+  e: [-1.4, 0.3],
+  f: [-1, 0.5],
+  g: [1, 0.8],
+  h: [-1.2, 1],
+  i: [-0.5, 1.3],
+  j: [0, 1.4],
+  k: [0.5, 1.3],
 };
-// Order they land in: the ones nearest the centre first.
-const ORDER = "fgbcjkeahdil";
+// Order they land in: the ones nearest your spot first.
+const ORDER = "bcfjkeiadhg";
 
 function Tile({ s, area, photo2 }: { s: Streamer; area: string; photo2?: boolean }) {
   const [fx, fy] = FROM[area];
@@ -69,6 +68,7 @@ function Tile({ s, area, photo2 }: { s: Streamer; area: string; photo2?: boolean
         alt=""
         fill
         sizes="(min-width: 1024px) 400px, 50vw"
+        style={{ objectPosition: "50% 22%" }}
         className="bento-photo object-cover"
       />
       {/* The gradient from the top, under the name and platform */}
