@@ -22,6 +22,7 @@ export function StepsSection() {
         <div className="mt-12 sm:mt-16">
           <ExpandingCards
             sky
+            skyAt="top"
             label="How Clippable works, in three steps"
             cards={[
               {

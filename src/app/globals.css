@@ -449,6 +449,58 @@ html[data-audience="streamer"] .xcard.edge {
     0 10px 24px -10px rgb(1 8 43 / 0.6);
 }
 
+/* Blue chip, for cards whose copy sits on light: built like the primary button. */
+.step-chip.step-chip-blue {
+  background: linear-gradient(180deg, #3f80ff 0%, #1f55e0 55%, var(--color-royal) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(1 8 43 / 0.2),
+    0 1px 2px rgb(1 8 43 / 0.3),
+    0 10px 24px -10px rgb(0 97 255 / 0.75);
+}
+
+/* The sky flipped: the dome hangs from the top, behind the visuals; the copy sits on light. */
+.steps-sky.steps-sky-top {
+  background:
+    radial-gradient(40% 40% at 0% 0%, rgb(58 28 196 / 0.35), transparent 70%),
+    radial-gradient(40% 40% at 100% 0%, rgb(58 28 196 / 0.35), transparent 70%),
+    radial-gradient(
+      100% 78% at 50% -16%,
+      #000000 0%,
+      #01020f 14%,
+      #070a4a 27%,
+      #1630c8 40%,
+      #0b5cff 50%,
+      #4a93ff 60%,
+      #a3ccff 72%,
+      #e3efff 84%,
+      var(--bg-subtle) 96%
+    ),
+    var(--bg-subtle);
+}
+@media (max-width: 1023px) {
+  .steps-sky.steps-sky-top {
+    background:
+      radial-gradient(
+        170% 70% at 50% -8%,
+        #000000 0%,
+        #01020f 14%,
+        #070a4a 27%,
+        #1630c8 40%,
+        #0b5cff 50%,
+        #4a93ff 60%,
+        #a3ccff 72%,
+        #e3efff 84%,
+        var(--bg-subtle) 96%
+      ),
+      var(--bg-subtle);
+  }
+}
+.xcard.edge.sky-top {
+  --edge-top: rgb(255 255 255 / 0.3);
+  --edge-bottom: rgb(1 8 43 / 0.12);
+}
+
 /*
  * Step cards: three equal cards in a row on desktop, stacked on phones.
  */
