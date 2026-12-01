@@ -86,106 +86,70 @@ export function currentDeal(now?: number) {
 
 /** A line in the plan card: a short label, an optional tag and an optional explanation (the ⓘ). */
 export type Feature = { label: string; tag?: string; info?: string };
-export type FeatureGroup = { title: string; items: Feature[] };
+/** One side of the plan: who it's for, what it does for them in one line, and the list. */
+export type Audience = { title: string; intro: string; features: Feature[] };
 
-/** What streamers get (shown on /apply/plan). */
-export const STREAMER_FEATURES: FeatureGroup[] = [
-  {
-    title: "Clips",
-    items: [
-      {
-        label: "Clips from every stream",
-        tag: "Unlimited",
-        info: "No caps and no credits: every stream you do gets clipped.",
-      },
-      {
-        label: "Clipped while you're live",
-        info: "Moments are cut while the stream is still running, not the next day.",
-      },
-      { label: "Every big moment, the second it happens" },
-      { label: "Captions on every clip", info: "Captions built in, for people scrolling on mute." },
-    ],
-  },
-  {
-    title: "Reach",
-    items: [
-      {
-        label: "Whitelisted in the app",
-        info: "Clippers browse whitelisted streamers in Clippable and pick who to clip and post.",
-      },
-      { label: "Listed next to the biggest streamers" },
-      {
-        label: "Posted on TikTok, Shorts, Reels and X",
-        tag: "4 platforms",
-        info: "Clippers post your clips on their own accounts, so you reach new audiences.",
-      },
-    ],
-  },
-  {
-    title: "Setup",
-    items: [
-      { label: "Kick and Twitch", info: "Connect the channel you stream on. More platforms soon." },
-      {
-        label: "Nothing to install",
-        tag: "Just go live",
-        info: "No bot, no software, no overlay. Clippable watches your stream from the outside.",
-      },
-    ],
-  },
-];
+/** What clippers get. */
+export const FOR_CLIPPERS: Audience = {
+  title: "For clippers",
+  intro: "Clip any streamer on the list, as much as you want.",
+  features: [
+    {
+      label: "Unlimited clips",
+      tag: "No credits",
+      info: "Download as many clips as you want. Nothing is counted.",
+    },
+    {
+      label: "Every whitelisted streamer",
+      info: "Every streamer who signed up to be clipped, in one list.",
+    },
+    {
+      label: "Clipped the second it happens",
+      info: "Moments are cut while the stream is still live, so you post first.",
+    },
+    {
+      label: "Alerts when they go live",
+      info: "A ping the second a streamer you follow goes live.",
+    },
+    {
+      label: "Captions, vertical or landscape",
+      info: "Captions built in. Vertical 9:16 for TikTok, Shorts and Reels; landscape 16:9 for X and YouTube.",
+    },
+    {
+      label: "Earn on every 1,000 views",
+      info: "Join a campaign, post its clips, and get paid on every 1,000 views they get.",
+    },
+  ],
+};
 
-/** What clippers get with the same plan (shown on /pricing). */
-export const CLIPPER_FEATURES: FeatureGroup[] = [
-  {
-    title: "Clips",
-    items: [
-      {
-        label: "Clips, no limits, no credits",
-        tag: "Unlimited",
-        info: "Download as many clips as you want. Nothing is counted.",
-      },
-      {
-        label: "Clipped the second it happens",
-        info: "Moments are cut while the stream is still live, so you post first.",
-      },
-      { label: "Captions on every clip", info: "Captions built in, for people scrolling on mute." },
-      {
-        label: "Vertical and landscape",
-        tag: "9:16 · 16:9",
-        info: "Vertical for TikTok, Shorts and Reels; landscape for X and YouTube.",
-      },
-    ],
-  },
-  {
-    title: "Streamers",
-    items: [
-      {
-        label: "Every whitelisted streamer",
-        tag: "All of them",
-        info: "Every streamer who signed up to be clipped, in one list.",
-      },
-      { label: "Live alerts", info: "A ping the second a streamer you follow goes live." },
-      { label: "Kick and Twitch streams" },
-    ],
-  },
-  {
-    title: "Earn",
-    items: [
-      { label: "Ready for TikTok, Shorts, Reels and X" },
-      {
-        label: "Campaigns, paid per 1,000 views",
-        info: "Join a campaign, post its clips, and earn on every 1,000 views they get.",
-      },
-    ],
-  },
-];
+/** What streamers get. */
+export const FOR_STREAMERS: Audience = {
+  title: "For streamers",
+  intro: "Get clipped live and posted everywhere.",
+  features: [
+    {
+      label: "Every stream clipped live",
+      info: "No caps: every stream is clipped while you're still live, not the next day.",
+    },
+    {
+      label: "Clippers find you in the app",
+      info: "You're whitelisted, so clippers can browse you and pick your clips to post.",
+    },
+    {
+      label: "Posted on TikTok, Shorts, Reels, X",
+      info: "Clippers post your clips on their own accounts, so you reach new audiences.",
+    },
+    { label: "Listed next to the biggest streamers" },
+    { label: "Kick and Twitch", info: "Connect the channel you stream on. More platforms soon." },
+    {
+      label: "Nothing to install",
+      info: "No bot, no software, no overlay. Just go live.",
+    },
+  ],
+};
 
-/** Shown in the plan card's events box. TODO(client): confirm the line-up. */
-export const BIG_EVENTS = [
-  { name: "GTA VI launch", note: "Every stream, launch day" },
-  { name: "Streamer University", note: "Every speech and moment" },
-  { name: "Brand Risk", note: "The whole event, live" },
-];
+/** Shown under the features. TODO(client): confirm the line-up. */
+export const BIG_EVENTS = ["GTA VI launch", "Streamer University", "Brand Risk"];
 
 export const checkoutUrl = safeUrl(process.env.STREAMER_CHECKOUT_URL);
 /** TODO(client): CLIPPER_CHECKOUT_URL on Vercel (Stripe link for clippers). */
