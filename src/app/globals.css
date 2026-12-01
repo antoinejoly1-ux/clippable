@@ -1792,6 +1792,21 @@ html[data-audience="streamer"] .story-section {
   background: linear-gradient(180deg, #4a8bff 0%, var(--color-blue) 45%, var(--color-royal) 100%);
   box-shadow: 0 40px 90px -40px rgb(32 79 206 / 0.75);
 }
+/* The plan card's price and % off fade in when the billing switches. */
+.price-swap {
+  animation: price-swap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes price-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-swap {
+    animation: none;
+  }
+}
 .plan-inner {
   background:
     radial-gradient(70% 60% at 0% 0%, rgb(11 92 255 / 0.28), transparent 70%),

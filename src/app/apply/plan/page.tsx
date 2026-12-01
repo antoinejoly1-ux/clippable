@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppliedAs } from "@/components/apply/applicant";
 import { PlanCard } from "@/components/apply/plan-card";
 import { PricingShell } from "@/components/apply/pricing-shell";
-import { PLAN, checkoutUrl } from "@/lib/offer";
+import { STREAMER_FEATURES, checkoutUrl } from "@/lib/offer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,9 +24,10 @@ export default function PlanPage() {
         </h1>
         <AppliedAs />
       </div>
-      <div className="mt-10 sm:mt-12">
+      <div className="mt-8 sm:mt-10">
         <PlanCard
-          features={PLAN.features}
+          groups={STREAMER_FEATURES}
+          tagline="For streamers who want to be everywhere."
           highlight={{
             title: "Every stream, clipped live",
             body: "Clippers find you and post you everywhere.",

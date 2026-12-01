@@ -18,9 +18,10 @@ export default function PricingPage() {
       <h1 className="text-center text-[clamp(2.4rem,5vw,4rem)] leading-[1] font-medium tracking-[-0.045em] text-balance text-fg">
         One plan, <span className="text-fg-muted">unlimited clips.</span>
       </h1>
-      <div className="mt-10 sm:mt-12">
+      <div className="mt-8 sm:mt-10">
         <PlanCard
-          features={CLIPPER_FEATURES}
+          groups={CLIPPER_FEATURES}
+          tagline="For clippers who post every day."
           highlight={{
             title: "Every streamer, every clip",
             body: "No limits, no credits, nothing held back.",
