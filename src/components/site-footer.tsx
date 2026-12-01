@@ -55,7 +55,7 @@ export function SiteFooter() {
         <svg
           aria-hidden="true"
           viewBox="179 303 642 394"
-          className="footer-corner-mark pointer-events-none absolute -right-[12%] -bottom-[14%] -z-10 h-[86%] w-auto -translate-y-5"
+          className="footer-corner-mark pointer-events-none absolute right-[3%] -bottom-[14%] -z-10 h-[86%] w-auto -translate-y-5"
         >
           <path d={GLYPH} />
         </svg>
