@@ -109,7 +109,7 @@ export function PlanCardView({
               Everything, for clippers and streamers. Nothing counted.
             </p>
 
-            <div className="mt-8 lg:mt-auto lg:pt-10">
+            <div className="mt-8">
               <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
                 {struck && (
                   <s className="text-[1.75rem] leading-none font-semibold text-white/50 decoration-live decoration-[3px]">
@@ -166,7 +166,7 @@ export function PlanCardView({
           </div>
 
           {/* Right: what it does, for each side */}
-          <div className="flex flex-col gap-8 border-white/10 lg:border-l lg:pl-10">
+          <div className="flex flex-col gap-4 border-white/10 lg:border-l lg:pl-10">
             <div className="grid gap-4 sm:grid-cols-2">
               {audiences.map((a) => (
                 <AudienceColumn key={a.title} a={a} />
