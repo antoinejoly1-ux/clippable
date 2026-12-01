@@ -12,8 +12,8 @@ export type EventItem = {
 };
 
 /**
- * An event poster. Hover it and the poster dims while a small player (300px) opens over it,
- * playing the moment; the player follows the pointer (smoothly, its centre kept on the
+ * An event poster. Hover it and the poster dims while a small player (300px, just the video)
+ * opens over it, playing the moment; the player follows the pointer (smoothly, its centre kept on the
  * poster) and glides back to the middle as it closes. Nothing loads until the first hover.
  */
 export function EventCard({ e }: { e: EventItem }) {
@@ -105,14 +105,6 @@ export function EventCard({ e }: { e: EventItem }) {
               <source src={`${e.video}.h264.mp4`} type="video/mp4" />
             </video>
           </div>
-          <p className="flex items-center gap-2 px-3 py-2 text-[12px] font-medium text-white">
-            <span className="flex size-4 items-center justify-center rounded-full bg-white text-midnight">
-              <svg viewBox="0 0 12 12" className="size-2" fill="currentColor">
-                <path d="M3.5 2v8l6-4z" />
-              </svg>
-            </span>
-            {e.name}
-          </p>
         </div>
       )}
     </li>
