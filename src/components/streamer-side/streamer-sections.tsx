@@ -37,16 +37,19 @@ export function StreamerSections() {
                   step: 1,
                   visual: <GoLiveVisual />,
                   heading: "Go live as usual",
+                  body: "Stream as usual on Kick or Twitch.",
                 },
                 {
                   step: 2,
                   visual: <ClipVisual />,
                   heading: "Get clipped live",
+                  body: "Our software cuts every big moment, live.",
                 },
                 {
                   step: 3,
                   visual: <EverywhereVisual />,
                   heading: "Go viral everywhere",
+                  body: "Posted on TikTok, Shorts, Reels and X.",
                 },
               ]}
             />
