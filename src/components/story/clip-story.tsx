@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Button } from "@/components/button";
 import { site } from "@/lib/site";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { storyClips, storyTiles } from "@/lib/story";
 import { TikTokChrome } from "@/components/story/tiktok-chrome";
@@ -55,7 +55,10 @@ const HERO: Record<
   {
     title: string;
     lead: string;
-    tail: string;
+    /** Words after the player. On phones each group after the first starts a new line. */
+    tail: string[];
+    /** Phones: start a new line before the player (the lead fills the first line). */
+    breakBeforeSlot?: boolean;
     sub: React.ReactNode;
     cta: string;
     proof: [string, string];
@@ -64,7 +67,7 @@ const HERO: Record<
   clipper: {
     title: "Clips in real time.",
     lead: "Clips",
-    tail: "in real time",
+    tail: ["in", "real time"],
     sub: (
       <>
         Clippable turns Twitch and Kick streams into{" "}
@@ -78,7 +81,8 @@ const HERO: Record<
   streamer: {
     title: "Automatic clipping.",
     lead: "Automatic",
-    tail: "clipping",
+    tail: ["clipping"],
+    breakBeforeSlot: true,
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
     cta: "Apply as a streamer",
     proof: ["N3on and 100+ streamers", "already getting clipped"],
@@ -1217,22 +1221,52 @@ export function ClipStory() {
                         <Letters text={HERO[k].lead} delay={swapped ? 0 : 150} />
                       </span>
                     ))}
+                    {SIDES.map((k) =>
+                      HERO[k].breakBeforeSlot ? (
+                        <span
+                          key={k}
+                          data-side={k}
+                          aria-hidden="true"
+                          className="h-0 basis-full md:hidden"
+                        />
+                      ) : null,
+                    )}
                     <span
                       ref={slotRef}
                       aria-hidden="true"
                       className="hero-slot inline-block h-[0.8em] shrink-0 overflow-hidden rounded-[0.12em] bg-midnight"
                     />
                     <span aria-hidden="true" className="hero-gap hidden w-[0.26em]" />
-                    <span className="inline-flex items-baseline">
-                      {SIDES.map((k) => (
-                        <span key={k} data-side={k} className="contents">
-                          <Letters text={HERO[k].tail} delay={420} />
-                        </span>
-                      ))}
-                      <span aria-hidden="true" className="hero-dot inline-block">
-                        .
-                      </span>
-                    </span>
+                    {/* The words after the player, in groups: on phones a group after the first
+                        starts its own line ("Clips [player] in / real time."). The full stop
+                        rides on the last group. */}
+                    {SIDES.map((k) =>
+                      HERO[k].tail.map((words, j, all) => (
+                        <Fragment key={`${k}-${j}`}>
+                          {j > 0 && (
+                            <span
+                              data-side={k}
+                              aria-hidden="true"
+                              className="h-0 basis-full md:hidden"
+                            />
+                          )}
+                          <span
+                            data-side={k}
+                            className={`inline-flex items-baseline ${j > 0 ? "md:ml-[0.24em]" : ""}`}
+                          >
+                            <Letters
+                              text={words}
+                              delay={420 + all.slice(0, j).join(" ").length * 32}
+                            />
+                            {j === all.length - 1 && (
+                              <span aria-hidden="true" className="hero-dot inline-block">
+                                .
+                              </span>
+                            )}
+                          </span>
+                        </Fragment>
+                      )),
+                    )}
                   </span>
                   <span aria-hidden="true" className="hero-cover">
                     <span className="hero-cover-dot" />

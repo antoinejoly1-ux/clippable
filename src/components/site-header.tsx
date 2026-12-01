@@ -64,18 +64,30 @@ export function SiteHeader({ base = "" }: { base?: string }) {
           >
             Log in
           </a>
-          <Button
-            href={site.signupUrl}
-            variant="dark"
-            size="sm"
-            className="hdr-cta max-[359px]:px-3"
-          >
-            {/* Preview: hero version B (?hero=switch) puts the main CTA up here instead */}
-            <span className="hdr-cta-a">Create account</span>
-            <span className="hdr-cta-b">
-              Start clipping<span className="max-sm:hidden"> now</span>
-            </span>
-          </Button>
+          <span data-side="clipper" className="contents">
+            <Button
+              href={site.signupUrl}
+              variant="dark"
+              size="sm"
+              className="hdr-cta max-[359px]:px-3"
+            >
+              {/* Preview: hero version B (?hero=switch) puts the main CTA up here instead */}
+              <span className="hdr-cta-a">Create account</span>
+              <span className="hdr-cta-b">
+                Start clipping<span className="max-sm:hidden"> now</span>
+              </span>
+            </Button>
+          </span>
+          <span data-side="streamer" className="contents">
+            <Button
+              href={`${base}#apply`}
+              variant="dark"
+              size="sm"
+              className="hdr-cta max-[359px]:px-3"
+            >
+              Apply<span className="max-[379px]:hidden">&nbsp;as a streamer</span>
+            </Button>
+          </span>
           <a
             href={site.discordUrl}
             target="_blank"

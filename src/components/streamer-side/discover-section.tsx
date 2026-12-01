@@ -1,4 +1,3 @@
-import { Button } from "@/components/button";
 import { DiscoverBento } from "@/components/streamer-side/discover-bento";
 
 /*
@@ -27,10 +26,6 @@ export function DiscoverSection() {
 
       <div className="mt-12 sm:mt-16">
         <DiscoverBento />
-      </div>
-
-      <div className="mt-10 flex justify-center sm:mt-12">
-        <Button href="#apply">Get listed</Button>
       </div>
     </section>
   );
