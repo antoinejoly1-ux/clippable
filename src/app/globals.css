@@ -1768,23 +1768,38 @@ html[data-audience="streamer"] .story-section {
     linear-gradient(180deg, #2f6bff 0%, #1f4fe0 38%, #0d2a9e 72%, #050c3d 100%);
 }
 
-/* Event hover player: pops up over the poster, small, and goes again on leave. */
-.event-player {
+/*
+ * Event hover: the poster dims and a small player opens over it, following the pointer
+ * (--mx / --my, eased in JS), and goes again on leave.
+ */
+.event-dim {
+  background: linear-gradient(180deg, rgb(1 8 43 / 0.55), rgb(1 8 43 / 0.75));
   opacity: 0;
-  translate: -50% -42%;
+  transition: opacity 420ms ease;
+}
+.group:hover .event-dim {
+  opacity: 1;
+}
+.event-player {
+  --mx: 0px;
+  --my: 0px;
+  opacity: 0;
+  translate: calc(-50% + var(--mx)) calc(-42% + var(--my));
   scale: 0.9;
-  box-shadow: 0 30px 60px -20px rgb(1 8 43 / 0.8);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 30px 70px -18px rgb(0 0 0 / 0.85);
   transition:
-    opacity 220ms ease,
-    translate 420ms var(--ease-out-expo),
-    scale 420ms var(--ease-out-expo);
+    opacity 260ms ease,
+    scale 460ms var(--ease-out-expo);
 }
 .group:hover > .event-player {
   opacity: 1;
-  translate: -50% -50%;
+  translate: calc(-50% + var(--mx)) calc(-50% + var(--my));
   scale: 1;
 }
 @media (prefers-reduced-motion: reduce) {
+  .event-dim,
   .event-player {
     transition: opacity 1ms;
   }
