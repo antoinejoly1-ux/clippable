@@ -64,14 +64,26 @@ export function SiteHeader({ base = "" }: { base?: string }) {
           >
             Log in
           </a>
-          <Button
-            href={site.signupUrl}
-            variant="dark"
-            size="sm"
-            className="hdr-cta max-[359px]:px-3"
-          >
-            Create account
-          </Button>
+          <span data-side="clipper" className="contents">
+            <Button
+              href={site.signupUrl}
+              variant="dark"
+              size="sm"
+              className="hdr-cta max-[359px]:px-3"
+            >
+              Create account
+            </Button>
+          </span>
+          <span data-side="streamer" className="contents">
+            <Button
+              href={`${base}#apply`}
+              variant="dark"
+              size="sm"
+              className="hdr-cta max-[359px]:px-3"
+            >
+              Apply<span className="max-[379px]:hidden">&nbsp;as a streamer</span>
+            </Button>
+          </span>
           <a
             href={site.discordUrl}
             target="_blank"

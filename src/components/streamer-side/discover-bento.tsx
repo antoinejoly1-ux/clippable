@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Button } from "@/components/button";
 import { useEffect, useRef } from "react";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
 import { streamers, type Streamer } from "@/lib/streamers";
@@ -52,6 +53,7 @@ function Tile({ s, area, photo2 }: { s: Streamer; area: string; photo2?: boolean
   const [fx, fy] = FROM[area];
   return (
     <li
+      aria-hidden="true"
       data-area={area}
       className="bento-tile edge relative overflow-hidden rounded-[14px] bg-midnight"
       style={
@@ -120,14 +122,17 @@ export function DiscoverBento() {
       <p className="sr-only">
         Whitelisted streamers include {TILES.map((t) => t.s.name).join(", ")}, and a spot for you.
       </p>
-      <ul aria-hidden="true" className="bento-grid grid gap-2 sm:gap-3">
+      <ul className="bento-grid grid gap-2 sm:gap-3">
         {TILES.map((t) => (
           <Tile key={t.area} {...t} />
         ))}
         {/* Your spot: the open space in the middle */}
         <li className="bento-you relative flex flex-col items-center justify-center rounded-[14px] text-center [grid-area:y]">
           <span aria-hidden="true" className="bento-you-edge absolute inset-0 rounded-[14px]" />
-          <span className="bento-you-icon flex size-14 items-center justify-center rounded-full bg-royal text-white shadow-[0_12px_30px_-10px_rgb(32_79_206/0.9)] sm:size-16">
+          <span
+            aria-hidden="true"
+            className="bento-you-icon flex size-14 items-center justify-center rounded-full bg-royal text-white shadow-[0_12px_30px_-10px_rgb(32_79_206/0.9)] sm:size-16"
+          >
             <svg viewBox="0 0 24 24" className="size-7" fill="none" aria-hidden="true">
               <circle cx="12" cy="8.5" r="3.8" stroke="currentColor" strokeWidth="1.8" />
               <path
@@ -144,6 +149,9 @@ export function DiscoverBento() {
           <p className="bento-you-text mt-2.5 max-w-[20ch] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-snug font-medium tracking-[-0.02em] text-fg-muted">
             Next to the biggest names.
           </p>
+          <span className="bento-you-text mt-6">
+            <Button href="#apply">Apply as a streamer</Button>
+          </span>
         </li>
       </ul>
     </div>

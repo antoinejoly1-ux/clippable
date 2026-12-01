@@ -1630,7 +1630,7 @@ html[data-audience="streamer"] .story-section {
  * whole page (the theme lives on <html>), so this keeps a switch to what's actually visible.
  * The remembered size (auto) keeps the scrollbar and #anchor jumps steady.
  */
-[data-side] > *,
+#main > [data-side] > *,
 #main > section:not(.story-section) {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
@@ -1721,7 +1721,7 @@ html[data-audience="streamer"] .story-section {
     transition-delay: 0ms;
   }
   .bento[data-in] .bento-grid:has(.bento-tile:hover) .bento-tile:not(:hover) {
-    opacity: 0.55;
+    opacity: 0.78;
   }
   .bento[data-in] .bento-grid .bento-tile:hover {
     z-index: 3;
