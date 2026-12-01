@@ -69,16 +69,21 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             aria-label="Join the Clippable Discord"
             title="Join our Discord"
-            className="hdr-ink hidden size-11 items-center justify-center rounded-[10px] transition-[background-color,color,scale] duration-300 hover:bg-[#5865F2] hover:text-white active:scale-[0.94] min-[380px]:flex"
+            className="hdr-ink hidden size-11 items-center justify-center rounded-[10px] transition-[background-color,color,scale] duration-300 hover:bg-[#5865F2] hover:text-white active:scale-[0.94] sm:flex"
           >
             <svg viewBox="0 0 24 24" className="size-[22px]" fill="currentColor" aria-hidden="true">
               <path d={DISCORD} />
             </svg>
           </a>
-          <Button href={site.signupUrl} variant="dark" size="sm" className="hdr-cta">
+          <Button
+            href={site.signupUrl}
+            variant="dark"
+            size="sm"
+            className="hdr-cta max-[359px]:px-3"
+          >
             Create account
           </Button>
-          <MobileMenu links={links} loginUrl={site.loginUrl} />
+          <MobileMenu links={links} loginUrl={site.loginUrl} discordUrl={site.discordUrl} />
         </div>
       </div>
     </header>
