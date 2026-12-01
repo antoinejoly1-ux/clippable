@@ -1768,6 +1768,28 @@ html[data-audience="streamer"] .story-section {
     linear-gradient(180deg, #2f6bff 0%, #1f4fe0 38%, #0d2a9e 72%, #050c3d 100%);
 }
 
+/* Event hover player: pops up over the poster, small, and goes again on leave. */
+.event-player {
+  opacity: 0;
+  translate: -50% -42%;
+  scale: 0.9;
+  box-shadow: 0 30px 60px -20px rgb(1 8 43 / 0.8);
+  transition:
+    opacity 220ms ease,
+    translate 420ms var(--ease-out-expo),
+    scale 420ms var(--ease-out-expo);
+}
+.group:hover > .event-player {
+  opacity: 1;
+  translate: -50% -50%;
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-player {
+    transition: opacity 1ms;
+  }
+}
+
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
 .footer-pattern {
   opacity: 0.28;

@@ -63,6 +63,14 @@ export function SiteHeader() {
           >
             Log in
           </a>
+          <Button
+            href={site.signupUrl}
+            variant="dark"
+            size="sm"
+            className="hdr-cta max-[359px]:px-3"
+          >
+            Create account
+          </Button>
           <a
             href={site.discordUrl}
             target="_blank"
@@ -75,14 +83,6 @@ export function SiteHeader() {
               <path d={DISCORD} />
             </svg>
           </a>
-          <Button
-            href={site.signupUrl}
-            variant="dark"
-            size="sm"
-            className="hdr-cta max-[359px]:px-3"
-          >
-            Create account
-          </Button>
           <MobileMenu links={links} loginUrl={site.loginUrl} discordUrl={site.discordUrl} />
         </div>
       </div>
