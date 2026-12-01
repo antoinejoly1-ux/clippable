@@ -913,7 +913,7 @@ export function ClipStory() {
             />
             <h1
               id="hero-title"
-              className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(15vw,4.5rem)] [@media(max-height:520px)]:mt-3"
+              className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(calc((100vw_-_2rem)/5.4),6rem)] [@media(max-height:520px)]:mt-3"
             >
               {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
               {SIDES.map((k) => (
