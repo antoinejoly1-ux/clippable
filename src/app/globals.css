@@ -459,7 +459,18 @@ html[data-audience="streamer"] .xcard.edge {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    transition: flex-grow var(--xdur) var(--spring);
+    transition:
+      flex-grow var(--xdur) var(--spring),
+      scale 420ms var(--ease-out-expo),
+      opacity 320ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .xcards:has(.xcard:hover) .xcard:not(:hover) {
+      opacity: 0.82;
+    }
+    .xcards .xcard:hover {
+      scale: 1.01;
+    }
   }
   .xcard > .steps-sky,
   .xcard > .grain {
@@ -513,7 +524,9 @@ html[data-audience="streamer"] .xcard.edge {
 }
 .hero-slot {
   width: calc(0.8em * 4 / 3);
-  margin-inline: 0.13em; /* stays as the word space while the slot is closed */
+  /* Stays as the word space while the slot is closed. A little more on the left: the
+     headline's tight tracking pulls the slot towards the word before it. */
+  margin-inline: 0.19em 0.13em;
   animation: slot-open 800ms cubic-bezier(0.34, 1.4, 0.64, 1) 1300ms both;
 }
 @keyframes slot-open {
@@ -2456,10 +2469,23 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
 .bento[data-in] .bento-photo {
   scale: 1;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .bento[data-in] .bento-tile:hover .bento-photo {
-    scale: 1.04;
+    scale: 1.06;
     transition-delay: 0ms;
+  }
+  /* Quick and in step while the pointer is over the grid (the entrance stagger is for load). */
+  .bento[data-in] .bento-grid:hover .bento-tile {
+    transition-duration: 380ms;
+    transition-delay: 0ms;
+  }
+  .bento[data-in] .bento-grid:has(.bento-tile:hover) .bento-tile:not(:hover) {
+    opacity: 0.55;
+  }
+  .bento[data-in] .bento-grid .bento-tile:hover {
+    z-index: 3;
+    scale: 1.035;
+    box-shadow: 0 30px 60px -24px rgb(1 8 43 / 0.85);
   }
 }
 /* Your spot: the dashed edge opens from the centre, then the icon pops and the words rise. */
