@@ -31,7 +31,7 @@ export function PlanCard({
         <svg viewBox="0 0 20 20" className="size-[18px]" fill="currentColor" aria-hidden="true">
           <path d="M5.2 3h9.6l3.7 4.6L10 17.5 1.5 7.6zm1 1.6L3.9 7.3h3.2zm7.6 0-.9 2.7h3.2zM8.4 4.6 7.6 7.3h4.8l-.8-2.7zm-1 4.3 2.6 6 2.6-6z" />
         </svg>
-        {promo ? "Beta price" : "One plan"}
+        {promo ? promo.tab : "One plan"}
       </p>
 
       <div className="plan-inner grid gap-8 rounded-[23px] p-7 sm:p-9 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-12 md:p-11">

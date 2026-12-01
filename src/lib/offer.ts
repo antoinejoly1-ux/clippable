@@ -16,6 +16,8 @@ export type Promo = {
   active: boolean;
   /** Small label above the headline, e.g. "Founding streamers" or "Black Friday". */
   badge: string;
+  /** The tab on top of the plan card, e.g. "Beta price · Only 500 spots available". */
+  tab: string;
   /** The deal in one line, under the price. */
   terms: string;
   price: number;
@@ -30,8 +32,12 @@ export const PLAN = {
   features: [
     "Unlimited clips from every stream",
     "Clipped in real time, while you're live",
+    "Every big moment, the second it happens",
+    "Captions on every clip",
     "Whitelisted: clippers find you in the app",
+    "Listed next to the biggest streamers",
     "Clips posted to TikTok, Shorts, Reels and X",
+    "Kick and Twitch",
     "Nothing to install: just go live",
   ],
 };
@@ -39,6 +45,7 @@ export const PLAN = {
 export const PROMO: Promo = {
   active: true,
   badge: "Founding streamers · Beta",
+  tab: "Beta price · Only 500 spots available", // TODO(client): confirm the number of spots
   terms: "Beta price, locked in for as long as you stay subscribed.",
   price: 97, // TODO(client): confirm
 };
@@ -62,8 +69,13 @@ export function currentDeal(now?: number) {
 export const CLIPPER_FEATURES = [
   "Unlimited clips: no limits, no credits",
   "Every whitelisted streamer, clipped in real time",
+  "Clipped the second it happens",
   "Live alerts the second they go live",
-  "Ready to post: cut, captioned, vertical",
+  "Captions on every clip",
+  "Vertical 9:16 or landscape 16:9 downloads",
+  "Kick and Twitch streams",
+  "Big events clipped live",
+  "Ready to post on TikTok, Shorts, Reels and X",
   "Join campaigns and earn on every 1,000 views",
 ];
 
