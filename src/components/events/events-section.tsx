@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { EventCard, type EventItem } from "@/components/events/event-card";
 import { EventsFan } from "@/components/events/events-fan";
 
 /*
@@ -6,7 +6,13 @@ import { EventsFan } from "@/components/events/events-fan";
  * stacked fan to tap or swipe on phones and tablets. Asked for by the team (Discord feedback, "Don't miss out on the
  * most hyped events"). TODO(client): confirm rights to the GTA VI art used in its poster.
  */
-const EVENTS = [
+/*
+ * Hover clips: the moment itself. TODO(client): send the real clips (Jason and Lucia from the
+ * GTA VI trailer, Kai Cenat's speech at Streamer University, a Brand Risk fight). Until then,
+ * Streamer University plays a Kai Cenat stream clip we already have, as a stand-in.
+ * Streamer Awards card: add it here once there's a poster (IShowSpeed with the award).
+ */
+const EVENTS: EventItem[] = [
   {
     id: "brandrisk",
     name: "Brand Risk Promotions",
@@ -17,6 +23,7 @@ const EVENTS = [
     id: "streameruniversity",
     name: "Streamer University",
     image: "/media/events/poster-streamer-university-v3.webp",
+    video: "/media/cta-kai",
   },
 ];
 
@@ -41,21 +48,12 @@ export function EventsSection() {
           <EventsFan events={EVENTS} />
         </div>
         {/* Desktop: the three posters side by side; hovering one lifts it, the others step back */}
-        <ul className="posters mt-16 hidden grid-cols-3 gap-5 pt-2 pb-4 lg:grid">
+        <ul
+          className="posters mt-16 hidden gap-5 pt-2 pb-4 lg:grid"
+          style={{ gridTemplateColumns: `repeat(${EVENTS.length}, minmax(0, 1fr))` }}
+        >
           {EVENTS.map((e) => (
-            <li
-              key={e.id}
-              className="poster relative aspect-[1558/2481] overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)]"
-            >
-              <Image
-                src={e.image}
-                alt={`${e.name} poster`}
-                fill
-                sizes="370px"
-                quality={90}
-                className="object-cover"
-              />
-            </li>
+            <EventCard key={e.id} e={e} />
           ))}
         </ul>
       </div>

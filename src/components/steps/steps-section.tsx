@@ -1,5 +1,7 @@
 import { ExpandingCards } from "@/components/cards/expanding-cards";
+import { Button } from "@/components/button";
 import { ClipVisual, PostVisual, SetupVisual } from "@/components/steps/step-visuals";
+import { site } from "@/lib/site";
 
 export function StepsSection() {
   return (
@@ -45,6 +47,9 @@ export function StepsSection() {
               },
             ]}
           />
+        </div>
+        <div className="mt-10 flex justify-center sm:mt-12">
+          <Button href={site.signupUrl}>Start clipping now</Button>
         </div>
       </div>
     </section>

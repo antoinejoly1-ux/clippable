@@ -8,9 +8,9 @@ import { useEffect, useState } from "react";
  * the exact combination.
  */
 const HEROES = [
-  { id: "center", label: "Centred" },
+  { id: "center", label: "A: centred (live)" },
   { id: "split", label: "Two columns" },
-  { id: "switch", label: "Switch, no CTA" },
+  { id: "switch", label: "B: switch as CTA" },
 ];
 const SWITCHES = [
   { id: "nudge", label: "Itchy I'm a… (default)" },

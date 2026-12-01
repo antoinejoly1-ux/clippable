@@ -12,7 +12,7 @@ export function StreamerSection() {
           id="streamers-title"
           className="text-[clamp(2.1rem,3vw,2.75rem)] leading-tight font-medium tracking-[-0.035em] text-fg"
         >
-          Clip streamers like
+          Clips from top streamers
         </h2>
       </div>
       <div className="mt-8 sm:mt-10">

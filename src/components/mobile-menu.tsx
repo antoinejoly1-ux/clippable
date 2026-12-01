@@ -6,9 +6,11 @@ import { useEffect, useRef } from "react";
 export function MobileMenu({
   links,
   loginUrl,
+  discordUrl,
 }: {
   links: { label: string; href: string; side?: "clipper" | "streamer" }[];
   loginUrl: string;
+  discordUrl: string;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
 
@@ -68,6 +70,16 @@ export function MobileMenu({
               className="block rounded-[var(--radius-control)] px-3 py-2.5 transition-colors hover:bg-bg-subtle active:bg-border/60"
             >
               Log in
+            </a>
+          </li>
+          <li className="sm:hidden">
+            <a
+              href={discordUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-[var(--radius-control)] px-3 py-2.5 transition-colors hover:bg-bg-subtle active:bg-border/60"
+            >
+              Join our Discord
             </a>
           </li>
         </ul>

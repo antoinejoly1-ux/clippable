@@ -93,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Set the visitor's side before first paint, so streamers never see a white flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var q=new URLSearchParams(location.search),h=q.get("hero"),w=q.get("switch");if(h)document.documentElement.dataset.hero=h;if(w)document.documentElement.dataset.switch=w;var g=q.get("discover");if(g)document.documentElement.dataset.discover=g}catch(e){}try{var a=(location.pathname.indexOf("/signup")===0||location.pathname.indexOf("/apply/")===0)?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
+            __html: `try{var q=new URLSearchParams(location.search),h=q.get("hero"),w=q.get("switch");if(h)document.documentElement.dataset.hero=h;if(w)document.documentElement.dataset.switch=w;var g=q.get("discover");if(g)document.documentElement.dataset.discover=g}catch(e){}try{var a=(location.pathname.indexOf("/signup")===0||location.pathname.indexOf("/apply/")===0||location.pathname==="/pricing")?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
           }}
         />
       </head>

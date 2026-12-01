@@ -402,6 +402,20 @@
     var(--bg-subtle);
 }
 
+/* Step card glow: the brand blue, soft at the top of each card, fading into the card. */
+.card-sky {
+  background:
+    radial-gradient(90% 80% at 50% -10%, rgb(11 92 255 / 0.55), transparent 70%),
+    radial-gradient(60% 50% at 15% 0%, rgb(58 28 196 / 0.25), transparent 70%),
+    linear-gradient(180deg, #dbe8ff, var(--bg-subtle) 92%);
+}
+html[data-audience="streamer"] .card-sky {
+  background:
+    radial-gradient(90% 80% at 50% -10%, rgb(11 92 255 / 0.6), transparent 70%),
+    radial-gradient(60% 50% at 15% 0%, rgb(58 28 196 / 0.4), transparent 70%),
+    linear-gradient(180deg, #0a1660, var(--bg-subtle) 92%);
+}
+
 /*
  * Step cards: three equal cards in a row on desktop, stacked on phones.
  */
@@ -1490,6 +1504,17 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
   }
 }
 
+/* Version B: the switch takes the CTA's place, and "Start clipping now" sits top right. */
+.hdr-cta-b {
+  display: none;
+}
+html[data-hero="switch"] .hdr-cta-a {
+  display: none;
+}
+html[data-hero="switch"] .hdr-cta-b {
+  display: inline;
+}
+
 /* No CTA: the switch moves under the description and becomes the main control. */
 html[data-hero="switch"] .hero-cta {
   display: none;
@@ -2343,42 +2368,41 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
  */
 .bento-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 9.5rem;
-  grid-template-rows: 9.5rem 9.5rem 13rem 9.5rem 9.5rem; /* your spot gets room to breathe */
+  grid-template-rows: repeat(3, 10.5rem) 12.5rem repeat(2, 10.5rem);
   grid-template-areas:
-    "a b"
-    "c d"
+    "a a"
+    "a a"
+    "b c"
     "y y"
     "e f"
-    "g h";
+    "h i";
 }
-.bento-grid > :is([data-area="i"], [data-area="j"], [data-area="k"], [data-area="l"]) {
+.bento-grid > :is([data-area="d"], [data-area="g"], [data-area="j"], [data-area="k"]) {
   display: none;
 }
 @media (min-width: 640px) {
   .bento-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 10rem;
-    grid-template-rows: none;
+    grid-template-rows: repeat(4, 11rem);
     grid-template-areas:
       "a a b c"
-      "d y y e"
-      "f y y g"
-      "h h i i";
+      "a a e f"
+      "h y y i"
+      "j y y k";
   }
-  .bento-grid > [data-area="i"] {
+  .bento-grid > :is([data-area="j"], [data-area="k"]) {
     display: block;
   }
 }
 @media (min-width: 1024px) {
   .bento-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: 10.5rem;
+    grid-template-rows: repeat(4, 11.5rem);
     grid-template-areas:
       "a a b c d d"
-      "e f y y g h"
-      "e f y y g h"
-      "i i j k l l";
+      "a a y y d d"
+      "e f y y g g"
+      "h i j k g g";
   }
   .bento-grid > [data-area] {
     display: block;
@@ -2502,6 +2526,13 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   .events-card {
     transition-duration: 1ms;
   }
+}
+
+/* Footer brand panel: the blue of the original site, deep at the bottom. */
+.footer-panel {
+  background:
+    radial-gradient(80% 70% at 85% 110%, rgb(58 28 196 / 0.55), transparent 70%),
+    linear-gradient(180deg, #2f6bff 0%, #1f4fe0 38%, #0d2a9e 72%, #050c3d 100%);
 }
 
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
