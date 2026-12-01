@@ -402,20 +402,6 @@
     var(--bg-subtle);
 }
 
-/* Step card glow: the brand blue, soft at the top of each card, fading into the card. */
-.card-sky {
-  background:
-    radial-gradient(90% 80% at 50% -10%, rgb(11 92 255 / 0.55), transparent 70%),
-    radial-gradient(60% 50% at 15% 0%, rgb(58 28 196 / 0.25), transparent 70%),
-    linear-gradient(180deg, #dbe8ff, var(--bg-subtle) 92%);
-}
-html[data-audience="streamer"] .card-sky {
-  background:
-    radial-gradient(90% 80% at 50% -10%, rgb(11 92 255 / 0.6), transparent 70%),
-    radial-gradient(60% 50% at 15% 0%, rgb(58 28 196 / 0.4), transparent 70%),
-    linear-gradient(180deg, #0a1660, var(--bg-subtle) 92%);
-}
-
 /*
  * Step cards: three equal cards in a row on desktop, stacked on phones.
  */
@@ -1358,15 +1344,6 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
 }
 .story-msg[data-msg="b"] .story-msg-a {
   translate: 0 -0.35em;
-}
-
-/* The plan card: a hairline of the brand gradient around it, and a soft blue lift. */
-.plan-card {
-  background:
-    linear-gradient(var(--bg), var(--bg)) padding-box,
-    linear-gradient(160deg, #4a8bff, rgb(53 116 239 / 0.15) 45%, rgb(32 79 206 / 0.6)) border-box;
-  border: 1.5px solid transparent;
-  box-shadow: 0 40px 90px -46px rgb(32 79 206 / 0.6);
 }
 
 /* Apply flow: each question slides in (from below going forward, from above going back). */
@@ -2528,11 +2505,16 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   }
 }
 
-/* Footer brand panel: the blue of the original site, deep at the bottom. */
-.footer-panel {
-  background:
-    radial-gradient(80% 70% at 85% 110%, rgb(58 28 196 / 0.55), transparent 70%),
-    linear-gradient(180deg, #2f6bff 0%, #1f4fe0 38%, #0d2a9e 72%, #050c3d 100%);
+/* Footer: a soft blue tint rising to the bottom, and the faded logo mark in its corner. */
+.footer-tint {
+  background: linear-gradient(
+    180deg,
+    var(--bg) 35%,
+    color-mix(in oklab, var(--color-blue) 9%, var(--bg))
+  );
+}
+.footer-corner-mark {
+  fill: color-mix(in oklab, var(--color-blue) 22%, var(--bg));
 }
 
 /*
@@ -2570,6 +2552,18 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   .event-player {
     transition: opacity 1ms;
   }
+}
+
+/* Plan card (after Higgsfield's offer card): a brand-blue frame with a tab, a midnight card. */
+.plan-frame {
+  background: linear-gradient(180deg, #4a8bff 0%, var(--color-blue) 45%, var(--color-royal) 100%);
+  box-shadow: 0 40px 90px -40px rgb(32 79 206 / 0.75);
+}
+.plan-inner {
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(11 92 255 / 0.28), transparent 70%),
+    radial-gradient(60% 60% at 100% 100%, rgb(58 28 196 / 0.3), transparent 70%),
+    linear-gradient(180deg, #070b33, #02041a);
 }
 
 /* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */

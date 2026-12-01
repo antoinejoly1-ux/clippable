@@ -9,7 +9,7 @@ import { EventsFan } from "@/components/events/events-fan";
 /*
  * Hover clips: the moment itself. TODO(client): send the real clips (Jason and Lucia from the
  * GTA VI trailer, Kai Cenat's speech at Streamer University, a Brand Risk fight). Until then,
- * Streamer University plays a Kai Cenat stream clip we already have, as a stand-in.
+ * each poster plays a stream clip we already have, as a placeholder.
  * Streamer Awards card: add it here once there's a poster (IShowSpeed with the award).
  */
 const EVENTS: EventItem[] = [
@@ -17,13 +17,19 @@ const EVENTS: EventItem[] = [
     id: "brandrisk",
     name: "Brand Risk Promotions",
     image: "/media/events/poster-brandrisk-v2.webp",
+    video: "/media/hero-n3on2.m", // placeholder
   },
-  { id: "gta6", name: "GTA VI", image: "/media/events/poster-gta6-v3.webp" },
+  {
+    id: "gta6",
+    name: "GTA VI",
+    image: "/media/events/poster-gta6-v3.webp",
+    video: "/media/signup/pbm", // placeholder
+  },
   {
     id: "streameruniversity",
     name: "Streamer University",
     image: "/media/events/poster-streamer-university-v3.webp",
-    video: "/media/cta-kai",
+    video: "/media/cta-kai", // placeholder
   },
 ];
 
