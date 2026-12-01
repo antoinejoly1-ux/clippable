@@ -24,9 +24,24 @@ export function StepsSection() {
             sky
             label="How Clippable works, in three steps"
             cards={[
-              { step: 1, visual: <SetupVisual />, heading: "Pick your streamers" },
-              { step: 2, visual: <ClipVisual />, heading: "Get clips live" },
-              { step: 3, visual: <PostVisual />, heading: "Download and post" },
+              {
+                step: 1,
+                visual: <SetupVisual />,
+                heading: "Pick your streamers",
+                body: "Get their clips and live alerts.",
+              },
+              {
+                step: 2,
+                visual: <ClipVisual />,
+                heading: "Get clips live",
+                body: "Cut, captioned and ready to post.",
+              },
+              {
+                step: 3,
+                visual: <PostVisual />,
+                heading: "Download and post",
+                body: "Earn on every 1,000 views.",
+              },
             ]}
           />
         </div>

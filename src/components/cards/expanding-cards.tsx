@@ -5,8 +5,10 @@ export type ExpandingCard = {
   step: number;
   /** The visual in the middle of the card. */
   visual: ReactNode;
-  /** The one line under the chip, e.g. "Pick your streamers". */
+  /** The headline under the chip, e.g. "Pick your streamers". */
   heading: ReactNode;
+  /** One line under the headline. */
+  body: ReactNode;
   /** Optional full-bleed background behind the dot grid (image or video). */
   background?: ReactNode;
   tone?: "light" | "dark";
@@ -75,6 +77,11 @@ export function ExpandingCards({
                 >
                   {c.heading}
                 </h3>
+                <p
+                  className={`mt-2.5 max-w-[34ch] text-[clamp(0.95rem,1.1vw,1.05rem)] leading-snug text-pretty ${copyLight ? "text-white/75" : "text-fg-muted"}`}
+                >
+                  {c.body}
+                </p>
               </div>
             </li>
           );
