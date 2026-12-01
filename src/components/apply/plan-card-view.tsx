@@ -3,47 +3,44 @@
 import { useId, useState } from "react";
 import { Countdown } from "@/components/apply/applicant";
 import { Button } from "@/components/button";
-import type { BillingOption, Feature, FeatureGroup } from "@/lib/offer";
+import type { Audience, BillingOption, Feature } from "@/lib/offer";
 
 type Billing = "monthly" | "yearly";
 
 /**
  * The plan card (see plan-card.tsx). Above it, a Monthly / Annual switch with the annual
  * discount. Inside a blue frame with a tab on top: on the left the plan name with its % off,
- * the headline perk, the price (regular struck through, beta price in blue), the button and
- * what you save; on the right the features in groups, each with an optional tag and a little
- * ⓘ explanation, plus the big events box. Stacks on phones.
+ * the price (regular struck through, beta price in blue) and the button sitting on a tray that
+ * says what annual saves; on the right what the plan does, side by side for clippers and for
+ * streamers, each opened by one plain line, then the big events. Stacks on phones.
  */
 export function PlanCardView({
   name,
   tab,
-  tagline,
-  highlight,
   terms,
   endsAt,
   monthly,
   yearly,
-  groups,
+  audiences,
   events,
   ctaLabel,
   ctaHref,
 }: {
   name: string;
   tab: string;
-  tagline: string;
-  highlight: { title: string; body: string };
   terms?: string;
   endsAt?: string;
   monthly: BillingOption;
   yearly: BillingOption;
-  groups: FeatureGroup[];
-  events: { name: string; note: string }[];
+  audiences: Audience[];
+  events: string[];
   ctaLabel: string;
   ctaHref: string;
 }) {
   const [billing, setBilling] = useState<Billing>("yearly");
   const deal = billing === "yearly" ? yearly : monthly;
   const struck = deal.pctOff > 0;
+  const annualSaves = yearly.saveVsMonthly ?? 0;
 
   return (
     <div className="mx-auto w-full max-w-[72rem]">
@@ -92,7 +89,7 @@ export function PlanCardView({
           {tab}
         </p>
 
-        <div className="plan-inner grid gap-10 rounded-[23px] p-6 sm:p-9 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12 lg:p-10">
+        <div className="plan-inner grid gap-10 rounded-[23px] p-6 sm:p-9 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-12 lg:p-10">
           {/* Left: the plan and the price */}
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">
@@ -111,24 +108,11 @@ export function PlanCardView({
                 </span>
               )}
             </div>
-            <p className="mt-2 text-[15px] text-white/60">{tagline}</p>
+            <p className="mt-2 text-[15px] text-white/60">
+              Everything, for clippers and streamers. Nothing counted.
+            </p>
 
-            <div className="mt-6 rounded-[14px] bg-white/[0.06] p-4 ring-1 ring-white/10">
-              <p className="flex items-center gap-2.5 text-[16px] font-semibold">
-                <svg
-                  viewBox="0 0 20 20"
-                  className="size-5 shrink-0 text-sky"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M11.3 1.5 3.8 11h5l-1.1 7.5L16.2 9h-5z" />
-                </svg>
-                {highlight.title}
-              </p>
-              <p className="mt-1 pl-[30px] text-[14px] text-white/60">{highlight.body}</p>
-            </div>
-
-            <div className="mt-8">
+            <div className="mt-8 lg:mt-auto lg:pt-10">
               <p key={billing} className="price-swap flex flex-wrap items-end gap-x-3 gap-y-1">
                 {struck && (
                   <s className="text-[1.75rem] leading-none font-semibold text-white/50 decoration-live decoration-[3px]">
@@ -147,61 +131,56 @@ export function PlanCardView({
                 {terms}
               </p>
               {endsAt && <Countdown until={endsAt} />}
-              <Button href={ctaHref} size="lg" className="mt-6 w-full justify-center">
-                {ctaLabel}
-              </Button>
-              <p className="mt-3 text-center text-[14px] text-white/60">
-                {billing === "yearly" && deal.saveVsMonthly ? (
-                  <>
-                    Save <span className="font-semibold text-white">${deal.saveVsMonthly}</span>{" "}
-                    compared to monthly
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setBilling("yearly")}
-                    className="underline decoration-white/30 underline-offset-4 hover:text-white"
-                  >
-                    Save {yearly.pctOff}% with annual billing
-                  </button>
-                )}
-              </p>
+
+              {/* The button on its tray: what annual saves, like Higgsfield */}
+              <div className="mt-6 rounded-[18px] bg-white/[0.06] ring-1 ring-white/10">
+                <Button href={ctaHref} size="lg" className="w-full justify-center">
+                  {ctaLabel}
+                </Button>
+                <p className="px-4 py-3.5 text-center text-[15px] text-white/50">
+                  {billing === "yearly" ? (
+                    <>
+                      <span className="font-semibold text-white">Save ${annualSaves}</span> compared
+                      to monthly
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setBilling("yearly")}
+                      className="hover:text-white"
+                    >
+                      <span className="font-semibold text-white">Save ${annualSaves}</span> with
+                      annual billing
+                    </button>
+                  )}
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Right: what's included, in two stacks so a tall group doesn't leave gaps */}
-          <div className="grid gap-x-10 gap-y-8 border-white/10 sm:grid-cols-2 lg:border-l lg:pl-12">
-            <div className="flex flex-col gap-8">
-              {groups
-                .filter((_, i) => i % 2 === 0)
-                .map((g) => (
-                  <Group key={g.title} g={g} />
-                ))}
+          {/* Right: what it does, for each side */}
+          <div className="flex flex-col gap-8 border-white/10 lg:border-l lg:pl-12">
+            <div className="grid gap-8 sm:grid-cols-2">
+              {audiences.map((a) => (
+                <AudienceColumn key={a.title} a={a} />
+              ))}
             </div>
-            <div className="flex flex-col gap-8">
-              {groups
-                .filter((_, i) => i % 2 === 1)
-                .map((g) => (
-                  <Group key={g.title} g={g} />
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] bg-white/[0.06] px-4 py-3.5 ring-1 ring-white/10">
+              <p className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="size-2 animate-pulse rounded-full bg-live" aria-hidden="true" />
+                Big events, clipped live
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {events.map((e) => (
+                  <li
+                    key={e}
+                    className="rounded-[8px] bg-white/[0.08] px-2.5 py-1.5 text-[13px] text-white/85"
+                  >
+                    {e}
+                  </li>
                 ))}
-              {/* Big events */}
-              <div className="rounded-[14px] bg-white/[0.06] p-4 ring-1 ring-white/10">
-                <h3 className="flex items-center gap-2 text-[15px] font-semibold">
-                  <span className="size-2 animate-pulse rounded-full bg-live" aria-hidden="true" />
-                  Big events, clipped live
-                </h3>
-                <ul className="mt-3 flex flex-col gap-2.5">
-                  {events.map((e) => (
-                    <li key={e.name} className="flex items-center justify-between gap-3">
-                      <span className="min-w-0">
-                        <span className="block truncate text-[15px] text-white/90">{e.name}</span>
-                        <span className="block truncate text-[13px] text-white/50">{e.note}</span>
-                      </span>
-                      <Tag>Live clips</Tag>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </ul>
             </div>
           </div>
         </div>
@@ -210,26 +189,49 @@ export function PlanCardView({
   );
 }
 
-function Group({ g }: { g: FeatureGroup }) {
+/** One side of the plan: its name and what it does in a line, then the list. */
+function AudienceColumn({ a }: { a: Audience }) {
+  const clipper = a.title.toLowerCase().includes("clipper");
   return (
     <div>
-      <h3 className="text-[13px] font-semibold tracking-[0.08em] text-white/50 uppercase">
-        {g.title}
-      </h3>
-      <ul className="mt-4 flex flex-col gap-3.5">
-        {g.items.map((f) => (
+      <div className="flex items-start gap-3 rounded-[12px] bg-white/[0.06] p-3.5 ring-1 ring-white/10">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-sky/15 text-sky">
+          {clipper ? (
+            /* Scissors */
+            <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" aria-hidden="true">
+              <circle cx="5.5" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.7" />
+              <circle cx="5.5" cy="14.5" r="2.5" stroke="currentColor" strokeWidth="1.7" />
+              <path
+                d="M7.6 6.9 17 15M7.6 13.1 17 5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            /* Live broadcast */
+            <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="2" fill="currentColor" />
+              <path
+                d="M6.5 6.5a5 5 0 0 0 0 7M13.5 6.5a5 5 0 0 1 0 7M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+        </span>
+        <span>
+          <span className="block text-[16px] font-semibold">{a.title}</span>
+          <span className="block text-[14px] leading-snug text-white/60">{a.intro}</span>
+        </span>
+      </div>
+      <ul className="mt-5 flex flex-col gap-3.5 px-1">
+        {a.features.map((f) => (
           <FeatureRow key={f.label} f={f} />
         ))}
       </ul>
     </div>
-  );
-}
-
-function Tag({ children }: { children: string }) {
-  return (
-    <span className="shrink-0 rounded-[5px] bg-sky/15 px-1.5 py-1 text-[11px] leading-none font-bold tracking-[0.04em] whitespace-nowrap text-sky uppercase">
-      {children}
-    </span>
   );
 }
 
@@ -277,7 +279,11 @@ function FeatureRow({ f }: { f: Feature }) {
             </span>
           </>
         )}
-        {f.tag && <Tag>{f.tag}</Tag>}
+        {f.tag && (
+          <span className="rounded-[5px] bg-sky/15 px-1.5 py-1 text-[11px] leading-none font-bold tracking-[0.04em] whitespace-nowrap text-sky uppercase">
+            {f.tag}
+          </span>
+        )}
       </span>
     </li>
   );

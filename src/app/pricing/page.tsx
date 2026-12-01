@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PlanCard } from "@/components/apply/plan-card";
 import { PricingShell } from "@/components/apply/pricing-shell";
-import { CLIPPER_FEATURES, clipperCheckoutUrl } from "@/lib/offer";
+import { clipperCheckoutUrl } from "@/lib/offer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -20,12 +20,7 @@ export default function PricingPage() {
       </h1>
       <div className="mt-8 sm:mt-10">
         <PlanCard
-          groups={CLIPPER_FEATURES}
-          tagline="For clippers who post every day."
-          highlight={{
-            title: "Every streamer, every clip",
-            body: "No limits, no credits, nothing held back.",
-          }}
+          lead="clipper"
           ctaHref={clipperCheckoutUrl || site.signupUrl}
           ctaLabel="Start clipping now"
         />
