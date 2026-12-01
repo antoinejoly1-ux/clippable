@@ -74,7 +74,7 @@ export function EventCard({ e }: { e: EventItem }) {
       onPointerMove={e.video ? onMove : undefined}
       onPointerLeave={e.video ? onLeave : undefined}
     >
-      <div className="absolute inset-0 overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)]">
+      <div className="edge absolute inset-0 overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)]">
         <Image
           src={e.image}
           alt={`${e.name} poster`}

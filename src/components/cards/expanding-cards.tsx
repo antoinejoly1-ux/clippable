@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type ExpandingCard = {
   /** Muted lead in the big title, e.g. "01". */
@@ -26,16 +26,16 @@ export function ExpandingCards({
   cards: ExpandingCard[];
   label: string;
   /**
-   * One hero-style sky across the whole row. Each card is a window onto it (the layer is
-   * sized to the row, and clip-path trims it to the card), so the gradient reads as one
+   * One hero-style sky across the whole row. Each card is a window onto it (each card holds
+   * a row-wide layer shifted by its index, see .xcard > .steps-sky), so the gradient reads as one
    * piece even while the cards resize. Phones stack the cards, so each gets the full sky.
    */
   sky?: boolean;
 }) {
   return (
     <>
-      <ul className="xcards posters relative" aria-label={label}>
-        {cards.map((c) => {
+      <ul className="xcards relative" aria-label={label}>
+        {cards.map((c, i) => {
           const dark = c.tone === "dark";
           // The sky rises from the bottom: the step title and copy sit on the dark part of it.
           const copyLight = dark || sky;
@@ -43,11 +43,10 @@ export function ExpandingCards({
             <li
               key={c.index}
               tabIndex={0}
+              style={{ "--i": i } as CSSProperties}
               aria-labelledby={`xcard-${c.index}`}
-              className={`xcard poster group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
-                dark
-                  ? "border-white/10 bg-midnight text-white"
-                  : "border-border bg-bg-subtle text-fg"
+              className={`xcard edge group/x isolate flex flex-col rounded-[var(--radius-card)] outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
+                dark ? "bg-midnight text-white" : "bg-bg-subtle text-fg"
               }`}
             >
               {c.background}
@@ -69,7 +68,7 @@ export function ExpandingCards({
               </div>
               <div className="xcard-fade relative px-7 pb-7 transition-opacity duration-[var(--xdur)] ease-[var(--spring)]">
                 <p
-                  className={`xcard-title relative mb-4 text-[clamp(2.25rem,3.3vw,3.75rem)] leading-none font-medium tracking-[-0.045em] whitespace-nowrap ${copyLight ? "text-white" : "text-fg"}`}
+                  className={`xcard-title relative mb-4 text-[clamp(1.8rem,2.64vw,3rem)] leading-none font-medium tracking-[-0.045em] whitespace-nowrap ${copyLight ? "text-white" : "text-fg"}`}
                 >
                   <span className={copyLight ? "text-white/55" : "text-fg-subtle"}>{c.index}</span>{" "}
                   {c.title}

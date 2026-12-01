@@ -66,7 +66,7 @@ export function EventsFan({ events }: { events: EventPoster[] }) {
               if (rel === 0) turn(1);
               else setFront(i);
             }}
-            className="events-card absolute top-[4%] left-1/2 aspect-[1558/2481] w-[min(56%,22rem)] overflow-hidden rounded-[12px] bg-midnight sm:rounded-[var(--radius-card)]"
+            className="events-card edge absolute top-[4%] left-1/2 aspect-[1558/2481] w-[min(56%,22rem)] overflow-hidden rounded-[12px] bg-midnight sm:rounded-[var(--radius-card)]"
             style={
               {
                 "--x": slot.x,
