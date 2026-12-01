@@ -493,6 +493,12 @@ html[data-audience="streamer"] .xcard.edge {
  */
 .hero-letter {
   animation: letter-in 760ms var(--ease-out-expo) both;
+  /* Each letter animates on its own layer, and some browsers (Safari) clip a layer to its box.
+     The tight tracking makes every glyph wider than its box, so the last letter of a word lost
+     its right edge. Padding grows the box around the glyph; the negative margin keeps the
+     spacing exactly as it was. */
+  padding: 0.12em 0.1em;
+  margin: -0.12em -0.1em;
 }
 @keyframes letter-in {
   from {
@@ -502,6 +508,8 @@ html[data-audience="streamer"] .xcard.edge {
 }
 .hero-dot {
   animation: dot-in 560ms var(--ease-spring) both;
+  padding: 0.12em 0.1em;
+  margin: -0.12em -0.1em;
 }
 @keyframes dot-in {
   from {

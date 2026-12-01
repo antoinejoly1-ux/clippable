@@ -76,9 +76,9 @@ const HERO: Record<
     proof: ["100+ streamer campaigns", "on Kick and Twitch"],
   },
   streamer: {
-    title: "Automatic live clips.",
-    lead: "Automatic live",
-    tail: "clips",
+    title: "Automatic clipping.",
+    lead: "Automatic",
+    tail: "clipping",
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
     cta: "Apply as a streamer",
     proof: ["N3on and 100+ streamers", "already getting clipped"],
