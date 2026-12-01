@@ -22,6 +22,7 @@ export function ExpandingCards({
   cards,
   label,
   sky = false,
+  skyAt = "bottom",
 }: {
   cards: ExpandingCard[];
   label: string;
@@ -31,21 +32,28 @@ export function ExpandingCards({
    * piece even while the cards resize. Phones stack the cards, so each gets the full sky.
    */
   sky?: boolean;
+  /**
+   * Where the sky sits. "bottom" (default): it rises behind the copy, which is white.
+   * "top": it hangs behind the visuals, and the copy sits on the light part below in ink,
+   * with a blue Step chip.
+   */
+  skyAt?: "top" | "bottom";
 }) {
   return (
     <>
       <ul className="xcards relative" aria-label={label}>
         {cards.map((c, i) => {
           const dark = c.tone === "dark";
-          // The sky rises from the bottom: the step title and copy sit on the dark part of it.
-          const copyLight = dark || sky;
+          // A sky at the bottom puts the copy on its dark part; at the top the copy is on light.
+          const skyTop = sky && skyAt === "top";
+          const copyLight = dark || (sky && !skyTop);
           return (
             <li
               key={c.step}
               tabIndex={0}
               style={{ "--i": i } as CSSProperties}
               aria-labelledby={`xcard-${c.step}`}
-              className={`xcard edge group/x isolate flex flex-col rounded-[var(--radius-card)] outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
+              className={`xcard edge ${skyTop ? "sky-top" : ""} group/x isolate flex flex-col rounded-[var(--radius-card)] outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
                 dark ? "bg-midnight text-white" : "bg-bg-subtle text-fg"
               }`}
             >
@@ -55,7 +63,7 @@ export function ExpandingCards({
                 <>
                   <div
                     aria-hidden="true"
-                    className="steps-sky pointer-events-none absolute inset-0 -z-10"
+                    className={`steps-sky ${skyTop ? "steps-sky-top" : ""} pointer-events-none absolute inset-0 -z-10`}
                   />
                   <div
                     aria-hidden="true"
@@ -68,7 +76,9 @@ export function ExpandingCards({
               </div>
               {/* Centred: a white "Step 1" chip, then the step in one line. */}
               <div className="xcard-fade relative flex flex-col items-center px-7 pt-2 pb-9 text-center transition-opacity duration-[var(--xdur)] ease-[var(--spring)]">
-                <span className="step-chip inline-flex h-8 items-center rounded-[9px] px-3.5 text-[13px] font-semibold tracking-[-0.005em] text-midnight">
+                <span
+                  className={`step-chip ${skyTop ? "step-chip-blue text-white" : "text-midnight"} inline-flex h-8 items-center rounded-[9px] px-3.5 text-[13px] font-semibold tracking-[-0.005em]`}
+                >
                   Step {c.step}
                 </span>
                 <h3
