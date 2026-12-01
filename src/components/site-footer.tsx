@@ -55,7 +55,7 @@ export function SiteFooter() {
         <svg
           aria-hidden="true"
           viewBox="179 303 642 394"
-          className="footer-corner-mark pointer-events-none absolute -right-[10%] -bottom-[18%] -z-10 h-[115%] w-auto"
+          className="footer-corner-mark pointer-events-none absolute -right-[12%] -bottom-[14%] -z-10 h-[86%] w-auto -translate-y-5"
         >
           <path d={GLYPH} />
         </svg>
@@ -75,13 +75,13 @@ export function SiteFooter() {
             >
               {columns.map((col) => (
                 <div key={col.title}>
-                  <p className="mb-4 text-sm text-fg-muted">{col.title}</p>
-                  <ul className="flex flex-col gap-2.5">
+                  <p className="mb-3 text-sm text-fg-muted">{col.title}</p>
+                  <ul className="flex flex-col gap-1">
                     {col.links.map((l) => (
                       <li key={l.label}>
                         <a
                           href={l.href}
-                          className="relative inline-flex min-h-11 items-center text-[15px] text-fg underline decoration-transparent underline-offset-4 transition-[text-decoration-color] after:absolute after:-inset-x-2 after:-inset-y-[5px] after:content-[''] hover:decoration-current"
+                          className="relative inline-flex min-h-7 items-center text-[15px] text-fg underline decoration-transparent underline-offset-4 transition-[text-decoration-color] after:absolute after:-inset-x-2 after:-inset-y-[2px] after:content-[''] hover:decoration-current"
                         >
                           {l.label}
                         </a>
