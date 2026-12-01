@@ -2506,15 +2506,19 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
 }
 
 /* Footer: a soft blue tint rising to the bottom, and the faded logo mark in its corner. */
+/* The footer fades from white into a soft blue at the bottom; the corner mark sits in that blue
+   and dissolves upwards into the white. */
 .footer-tint {
   background: linear-gradient(
     180deg,
-    var(--bg) 35%,
-    color-mix(in oklab, var(--color-blue) 9%, var(--bg))
+    var(--bg) 15%,
+    color-mix(in oklab, var(--color-blue) 7%, var(--bg)) 55%,
+    color-mix(in oklab, var(--color-blue) 18%, var(--bg))
   );
 }
 .footer-corner-mark {
-  fill: color-mix(in oklab, var(--color-blue) 22%, var(--bg));
+  fill: color-mix(in oklab, var(--color-blue) 30%, var(--bg));
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.45) 40%, black 85%);
 }
 
 /*

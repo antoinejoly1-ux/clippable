@@ -89,7 +89,7 @@ export function PlanCardView({
           {tab}
         </p>
 
-        <div className="plan-inner grid gap-10 rounded-[23px] p-6 sm:p-9 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-12 lg:p-10">
+        <div className="plan-inner grid gap-10 rounded-[23px] p-6 sm:p-9 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-10 lg:p-10">
           {/* Left: the plan and the price */}
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">
@@ -100,11 +100,8 @@ export function PlanCardView({
                 {name}
               </h2>
               {struck && (
-                <span
-                  key={deal.pctOff}
-                  className="price-swap rounded-[6px] bg-sky px-2 py-1 text-[13px] leading-none font-extrabold text-midnight uppercase italic"
-                >
-                  {deal.pctOff}% off
+                <span className="rounded-[6px] bg-sky px-2 py-1 text-[13px] leading-none font-extrabold text-midnight uppercase italic">
+                  <RollingNumber value={deal.pctOff} />% off
                 </span>
               )}
             </div>
@@ -113,22 +110,32 @@ export function PlanCardView({
             </p>
 
             <div className="mt-8 lg:mt-auto lg:pt-10">
-              <p key={billing} className="price-swap flex flex-wrap items-end gap-x-3 gap-y-1">
+              <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
                 {struck && (
                   <s className="text-[1.75rem] leading-none font-semibold text-white/50 decoration-live decoration-[3px]">
                     <span className="sr-only">Regular price </span>${deal.was}
                   </s>
                 )}
                 <span className="text-[3.5rem] leading-[0.85] font-semibold tracking-[-0.04em] text-sky">
-                  ${deal.price}
+                  $<RollingNumber value={deal.price} />
                 </span>
                 <span className="pb-1 text-[16px] text-white/55">/ month</span>
               </p>
-              <p className="mt-3 text-[14px] text-white/60">
-                {billing === "yearly"
-                  ? `Billed $${(deal.total ?? 0).toLocaleString("en-US")} yearly.`
-                  : "Billed monthly. Cancel anytime."}{" "}
-                {terms}
+              <p className="mt-3 grid text-[14px] text-white/60">
+                {(["yearly", "monthly"] as const).map((b) => (
+                  <span
+                    key={b}
+                    aria-hidden={billing !== b}
+                    className={`col-start-1 row-start-1 transition duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${
+                      billing === b ? "opacity-100" : "translate-y-1 opacity-0"
+                    }`}
+                  >
+                    {b === "yearly"
+                      ? `Billed $${(yearly.total ?? 0).toLocaleString("en-US")} yearly.`
+                      : "Billed monthly. Cancel anytime."}{" "}
+                    {terms}
+                  </span>
+                ))}
               </p>
               {endsAt && <Countdown until={endsAt} />}
 
@@ -159,8 +166,8 @@ export function PlanCardView({
           </div>
 
           {/* Right: what it does, for each side */}
-          <div className="flex flex-col gap-8 border-white/10 lg:border-l lg:pl-12">
-            <div className="grid gap-8 sm:grid-cols-2">
+          <div className="flex flex-col gap-8 border-white/10 lg:border-l lg:pl-10">
+            <div className="grid gap-4 sm:grid-cols-2">
               {audiences.map((a) => (
                 <AudienceColumn key={a.title} a={a} />
               ))}
@@ -189,44 +196,38 @@ export function PlanCardView({
   );
 }
 
-/** One side of the plan: its name and what it does in a line, then the list. */
+/** One side of the plan, in its own box: a badge, its name and one line, then the list. */
 function AudienceColumn({ a }: { a: Audience }) {
   const clipper = a.title.toLowerCase().includes("clipper");
   return (
-    <div>
-      <div className="flex items-start gap-3 rounded-[12px] bg-white/[0.06] p-3.5 ring-1 ring-white/10">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-sky/15 text-sky">
-          {clipper ? (
-            /* Scissors */
-            <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" aria-hidden="true">
-              <circle cx="5.5" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.7" />
-              <circle cx="5.5" cy="14.5" r="2.5" stroke="currentColor" strokeWidth="1.7" />
-              <path
-                d="M7.6 6.9 17 15M7.6 13.1 17 5"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          ) : (
-            /* Live broadcast */
-            <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" aria-hidden="true">
-              <circle cx="10" cy="10" r="2" fill="currentColor" />
-              <path
-                d="M6.5 6.5a5 5 0 0 0 0 7M13.5 6.5a5 5 0 0 1 0 7M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          )}
+    <div className="rounded-[16px] bg-white/[0.045] p-5 ring-1 ring-white/10">
+      {clipper ? (
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-royal px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
+          {/* Scissors: blades up, handles down */}
+          <svg viewBox="0 0 16 16" className="size-[14px]" fill="none" aria-hidden="true">
+            <path
+              d="M5.6 10.3 11.6 1.8M10.4 10.3 4.4 1.8"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <circle cx="4.6" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="11.4" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+          CLIP
         </span>
-        <span>
-          <span className="block text-[16px] font-semibold">{a.title}</span>
-          <span className="block text-[14px] leading-snug text-white/60">{a.intro}</span>
+      ) : (
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-[color-mix(in_oklab,var(--color-live)_82%,black)] px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
+          <span className="relative flex size-2" aria-hidden="true">
+            <span className="absolute inset-0 animate-ping rounded-full bg-white/70 motion-reduce:animate-none" />
+            <span className="relative size-2 rounded-full bg-white" />
+          </span>
+          LIVE
         </span>
-      </div>
-      <ul className="mt-5 flex flex-col gap-3.5 px-1">
+      )}
+      <h3 className="mt-3.5 text-[18px] font-semibold tracking-[-0.01em]">{a.title}</h3>
+      <p className="mt-1 text-[14px] leading-snug text-white/60">{a.intro}</p>
+      <ul className="mt-5 flex flex-col gap-3.5 border-t border-white/10 pt-5">
         {a.features.map((f) => (
           <FeatureRow key={f.label} f={f} />
         ))}
@@ -235,9 +236,46 @@ function AudienceColumn({ a }: { a: Audience }) {
   );
 }
 
+/**
+ * A number whose digits roll to the new value (like an odometer) when it changes. Each digit
+ * is a 0-9 strip that slides; screen readers get the plain number.
+ */
+function RollingNumber({ value }: { value: number }) {
+  const digits = String(value).split("");
+  return (
+    <span className="relative inline-flex tabular-nums">
+      <span className="sr-only">{value}</span>
+      {digits.map((d, i) => (
+        <span
+          key={digits.length - i}
+          aria-hidden="true"
+          className="relative inline-block h-[1em] overflow-hidden leading-none"
+        >
+          <span className="invisible">0</span>
+          <span
+            className="absolute inset-x-0 top-0 flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{
+              transform: `translateY(-${Number(d) * 10}%)`,
+              transitionDelay: `${(digits.length - 1 - i) * 60}ms`,
+            }}
+          >
+            {"0123456789".split("").map((n) => (
+              <span key={n} className="h-[1em] leading-none">
+                {n}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** A feature with its tag and, if it has one, a ⓘ that explains it (hover, tap or focus). */
 function FeatureRow({ f }: { f: Feature }) {
   const id = useId();
+  // The last word travels with the ⓘ, so the icon never wraps onto a line of its own.
+  const cut = f.label.lastIndexOf(" ") + 1;
   return (
     <li className="relative flex items-start gap-3 text-[15px] text-white/90">
       <svg
@@ -254,33 +292,41 @@ function FeatureRow({ f }: { f: Feature }) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {f.label}
-        {f.info && (
-          <>
-            <button
-              type="button"
-              aria-label={`About: ${f.label}`}
-              aria-describedby={id}
-              className="peer -m-1.5 flex size-7 items-center justify-center rounded-full text-white/40 hover:text-white focus-visible:text-white"
-            >
-              <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true">
-                <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M10 9v4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <circle cx="10" cy="6.4" r="1" fill="currentColor" />
-              </svg>
-            </button>
-            <span
-              id={id}
-              role="tooltip"
-              className="pointer-events-none invisible absolute bottom-full left-8 z-10 mb-2 max-w-[17rem] translate-y-1 rounded-[10px] bg-white px-3 py-2 text-[13px] leading-snug text-midnight opacity-0 shadow-[0_12px_30px_-10px_rgb(1_8_43/0.6)] transition duration-150 peer-hover:visible peer-hover:translate-y-0 peer-hover:opacity-100 peer-focus:visible peer-focus:translate-y-0 peer-focus:opacity-100"
-            >
-              {f.info}
-            </span>
-          </>
-        )}
+      <span className="leading-snug">
+        {f.label.slice(0, cut)}
+        <span className="whitespace-nowrap">
+          {f.label.slice(cut)}
+          {f.info && (
+            <>
+              <button
+                type="button"
+                aria-label={`About: ${f.label}`}
+                aria-describedby={id}
+                className="peer -my-1.5 ml-0.5 inline-flex size-7 items-center justify-center rounded-full align-middle text-white/40 hover:text-white focus-visible:text-white"
+              >
+                <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
+                  <path
+                    d="M10 9v4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="10" cy="6.4" r="1" fill="currentColor" />
+                </svg>
+              </button>
+              <span
+                id={id}
+                role="tooltip"
+                className="pointer-events-none invisible absolute bottom-full left-8 z-10 mb-2 w-max max-w-[17rem] translate-y-1 rounded-[10px] bg-white px-3 py-2 text-[13px] leading-snug whitespace-normal text-midnight opacity-0 shadow-[0_12px_30px_-10px_rgb(1_8_43/0.6)] transition duration-150 peer-hover:visible peer-hover:translate-y-0 peer-hover:opacity-100 peer-focus:visible peer-focus:translate-y-0 peer-focus:opacity-100"
+              >
+                {f.info}
+              </span>
+            </>
+          )}
+        </span>
         {f.tag && (
-          <span className="rounded-[5px] bg-sky/15 px-1.5 py-1 text-[11px] leading-none font-bold tracking-[0.04em] whitespace-nowrap text-sky uppercase">
+          <span className="ml-1.5 inline-block rounded-[5px] bg-sky/15 px-1.5 py-1 align-[1px] text-[11px] leading-none font-bold tracking-[0.04em] whitespace-nowrap text-sky uppercase">
             {f.tag}
           </span>
         )}
