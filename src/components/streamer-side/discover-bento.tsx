@@ -53,7 +53,7 @@ function Tile({ s, area, photo2 }: { s: Streamer; area: string; photo2?: boolean
   return (
     <li
       data-area={area}
-      className="bento-tile relative overflow-hidden rounded-[14px] bg-midnight"
+      className="bento-tile edge relative overflow-hidden rounded-[14px] bg-midnight"
       style={
         {
           gridArea: area,
@@ -139,10 +139,10 @@ export function DiscoverBento() {
             </svg>
           </span>
           <p className="bento-you-text mt-4 text-[clamp(1.6rem,3vw,2.4rem)] leading-none font-semibold tracking-[-0.04em] text-fg">
-            You
+            Your name
           </p>
-          <p className="bento-you-text mt-2 max-w-[18ch] text-[14px] text-fg-muted sm:text-[15px]">
-            Your spot, next to the biggest names.
+          <p className="bento-you-text mt-2.5 max-w-[20ch] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-snug font-medium tracking-[-0.02em] text-fg-muted">
+            Next to the biggest names.
           </p>
         </li>
       </ul>

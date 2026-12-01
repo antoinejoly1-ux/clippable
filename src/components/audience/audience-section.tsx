@@ -55,7 +55,7 @@ export function AudienceSection() {
           Pick one, get paid.
         </h2>
 
-        <div className="campaign-card relative isolate mt-12 overflow-hidden rounded-[20px] text-white sm:mt-16 sm:rounded-[28px]">
+        <div className="campaign-card edge relative isolate mt-12 overflow-hidden rounded-[20px] text-white sm:mt-16 sm:rounded-[28px]">
           <div aria-hidden="true" className="grain pointer-events-none absolute inset-0 -z-10" />
           <div aria-hidden="true" className="night-lift -z-10" />
 
@@ -88,7 +88,7 @@ export function AudienceSection() {
             {campaigns.map((c, i) => (
               <div
                 key={c.id}
-                className="campaign-tile absolute h-full w-[12.5rem] overflow-hidden rounded-[20px] bg-midnight shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-white/15 sm:w-[13.5rem] lg:w-[15.5rem]"
+                className="campaign-tile edge absolute h-full w-[12.5rem] overflow-hidden rounded-[20px] bg-midnight shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] sm:w-[13.5rem] lg:w-[15.5rem]"
                 style={{ "--i": i } as React.CSSProperties}
               >
                 <Image

@@ -60,7 +60,7 @@ export function StreamerShowcase() {
   // Left: the streamer's photo, nothing on top of it.
   const photoSide = (
     <div aria-hidden="true" className="relative hidden h-[min(40rem,72svh)] lg:block">
-      <div className="absolute top-[4%] right-[4%] aspect-[3/4] w-[82%] overflow-hidden rounded-[14px] bg-bg-subtle shadow-[0_30px_60px_-30px_rgb(1_8_43/0.55)]">
+      <div className="edge absolute top-[4%] right-[4%] aspect-[3/4] w-[82%] overflow-hidden rounded-[14px] bg-bg-subtle shadow-[0_30px_60px_-30px_rgb(1_8_43/0.55)]">
         {streamers.map((st, s) =>
           !near(s) ? null : (
             <div key={st.id} className={`absolute inset-0 ${swap(s)}`}>
@@ -81,7 +81,7 @@ export function StreamerShowcase() {
   // Right: a second photo, full-bleed. Falls back to the channel banner, then a blurred avatar.
   const secondSide = (
     <div aria-hidden="true" className="relative hidden h-[min(40rem,72svh)] lg:block">
-      <div className="absolute bottom-[4%] left-[4%] aspect-[4/5] w-[78%] overflow-hidden rounded-[14px] bg-bg-subtle shadow-[0_30px_60px_-30px_rgb(1_8_43/0.45)]">
+      <div className="edge absolute bottom-[4%] left-[4%] aspect-[4/5] w-[78%] overflow-hidden rounded-[14px] bg-bg-subtle shadow-[0_30px_60px_-30px_rgb(1_8_43/0.45)]">
         {streamers.map((st, s) => {
           if (!near(s)) return null;
           const src = st.photo2 ?? st.banner;
@@ -144,7 +144,7 @@ export function StreamerShowcase() {
         <div
           key={side.key}
           aria-hidden="true"
-          className={`pointer-events-none absolute aspect-[3/4] w-[30%] max-w-[11rem] overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden ${side.cls}`}
+          className={`edge pointer-events-none absolute aspect-[3/4] w-[30%] max-w-[11rem] overflow-hidden rounded-[var(--radius-card)] bg-bg-subtle shadow-[0_20px_40px_-20px_rgb(1_8_43/0.5)] lg:hidden ${side.cls}`}
         >
           {streamers.map((st, s) =>
             !near(s) ? null : (

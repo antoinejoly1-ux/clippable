@@ -403,6 +403,42 @@
 }
 
 /*
+ * Card edge: a 1px outline brightest at the top, fading out towards the bottom. Put .edge on
+ * any positioned, rounded card. Light cards get a soft ink hairline instead of white.
+ */
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--edge-top, rgb(255 255 255 / 0.38)),
+    var(--edge-bottom, rgb(255 255 255 / 0.06))
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* Clipper step cards are light at the top and deep blue at the bottom. */
+.xcard.edge {
+  --edge-top: rgb(1 8 43 / 0.14);
+  --edge-bottom: rgb(255 255 255 / 0.14);
+}
+html[data-audience="streamer"] .xcard.edge {
+  --edge-top: rgb(255 255 255 / 0.36);
+  --edge-bottom: rgb(255 255 255 / 0.05);
+}
+
+/*
  * Step cards: three equal cards in a row on desktop, stacked on phones.
  */
 .xcards {
@@ -420,9 +456,16 @@
   }
   /* Three equal cards; they hold still (no hover growth: calmer, and most visitors are on phones). */
   .xcard {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
     transition: flex-grow var(--xdur) var(--spring);
+  }
+  .xcard > .steps-sky,
+  .xcard > .grain {
+    right: auto;
+    left: calc(var(--i) * (-100% - var(--gap)));
+    width: calc(300% + 2 * var(--gap));
   }
   /* Titles: the open card's title grows a touch, the others ease back. */
   .xcard-title {
