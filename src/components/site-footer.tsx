@@ -50,65 +50,50 @@ const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 export function SiteFooter() {
   return (
     <>
-      <footer className="page-lift relative z-[1] mb-[32vw] rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px] md:mb-[min(16vw,192px)]">
-        <div className={`${container} pt-6 pb-8 sm:pt-8`}>
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-12">
-            {/* Left: the brand panel, as on the original site: the blue gradient, the marks, the logo */}
-            <div className="footer-panel relative isolate flex min-h-[19rem] flex-col justify-between overflow-hidden rounded-[20px] p-7 text-white sm:min-h-[22rem] sm:p-9">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-[40%] -z-10 rotate-[-14deg] opacity-25"
-                style={{ backgroundImage: PATTERN, backgroundSize: `${TILE.w}px ${TILE.h}px` }}
-              />
-              <div aria-hidden="true" className="grain absolute inset-0 -z-10" />
-              <svg
-                aria-hidden="true"
-                viewBox="179 303 642 394"
-                className="absolute -right-[8%] -bottom-[14%] -z-10 w-[72%] fill-white opacity-20"
-              >
-                <path d={GLYPH} />
-              </svg>
-              <a href="#top" aria-label="Clippable, back to top" className="w-fit text-2xl">
-                <span className="[--logo-mark:white]">
-                  <Logo />
-                </span>
-              </a>
-              <p className="max-w-[16ch] text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.02] font-medium tracking-[-0.045em]">
-                Every live stream, <span className="text-white/65">clipped in real time.</span>
+      <footer className="footer-tint page-lift relative isolate z-[1] mb-[32vw] overflow-hidden rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px] md:mb-[min(16vw,192px)]">
+        {/* As on the original site: the logo mark, big and faded, in the right corner */}
+        <svg
+          aria-hidden="true"
+          viewBox="179 303 642 394"
+          className="footer-corner-mark pointer-events-none absolute -right-[10%] -bottom-[18%] -z-10 h-[115%] w-auto"
+        >
+          <path d={GLYPH} />
+        </svg>
+        <div className={`${container} pt-16 pb-8 md:pt-24`}>
+          <div className="flex flex-col gap-14 md:flex-row md:justify-between">
+            <div>
+              <p className="text-[clamp(2rem,3.6vw,3.25rem)] leading-[1] font-medium tracking-[-0.045em] text-fg">
+                Every live stream, <br />
+                <span className="text-fg-muted">clipped in real time.</span>
               </p>
+              <SocialLinks className="mt-8" />
             </div>
 
-            {/* Right: where to go next */}
-            <div className="flex flex-col justify-between gap-10 md:py-4">
-              <nav
-                aria-label="Footer"
-                className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 sm:gap-x-[min(5rem,6vw)]"
-              >
-                {columns.map((col) => (
-                  <div key={col.title}>
-                    <p className="mb-4 text-[13px] font-medium tracking-[0.08em] text-fg-muted uppercase">
-                      {col.title}
-                    </p>
-                    <ul className="flex flex-col gap-2.5">
-                      {col.links.map((l) => (
-                        <li key={l.label}>
-                          <a
-                            href={l.href}
-                            className="relative inline-flex min-h-11 items-center text-[15px] text-fg underline decoration-transparent underline-offset-4 transition-[text-decoration-color] after:absolute after:-inset-x-2 after:-inset-y-[5px] after:content-[''] hover:decoration-current"
-                          >
-                            {l.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </nav>
-              <SocialLinks />
-            </div>
+            <nav
+              aria-label="Footer"
+              className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[min(8rem,9vw)]"
+            >
+              {columns.map((col) => (
+                <div key={col.title}>
+                  <p className="mb-4 text-sm text-fg-muted">{col.title}</p>
+                  <ul className="flex flex-col gap-2.5">
+                    {col.links.map((l) => (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          className="relative inline-flex min-h-11 items-center text-[15px] text-fg underline decoration-transparent underline-offset-4 transition-[text-decoration-color] after:absolute after:-inset-x-2 after:-inset-y-[5px] after:content-[''] hover:decoration-current"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
           </div>
 
-          <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-16 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between md:mt-24">
             <a href="#top" aria-label="Clippable, back to top" className="text-lg">
               <Logo />
             </a>

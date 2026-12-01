@@ -1,65 +1,95 @@
 import type { ReactNode } from "react";
 
 export type ExpandingCard = {
-  /** "01", "02"…: shown as "Step 1". */
+  /** Muted lead in the big title, e.g. "01". */
   index: string;
-  /** Short name of the step (kept for screen readers). */
+  /** Strong part of the big title, e.g. "Set up". */
   title: string;
-  /** The visual at the top of the card. */
+  /** The visual in the middle of the card. */
   visual: ReactNode;
   heading: ReactNode;
   body: ReactNode;
-  /** Optional full-bleed background behind the visual (image or video). */
+  /** Optional full-bleed background behind the dot grid (image or video). */
   background?: ReactNode;
   tone?: "light" | "dark";
 };
 
 /**
- * Step cards, simple: the visual on top (on a soft brand glow), then a "Step 1" pill, the
- * step in a few words and one line under it, centred. Three in a row on desktop, stacked on
- * phones. (Layout after the Content Rewards example the team liked.)
+ * Three cards at a third each. Hover or focus one and it takes 40% of the row while the
+ * others take 30% each. Stacks on small screens.
  */
 export function ExpandingCards({
   cards,
   label,
+  sky = false,
 }: {
   cards: ExpandingCard[];
   label: string;
-  /** Kept for compatibility; every card now carries its own glow. */
+  /**
+   * One hero-style sky across the whole row. Each card is a window onto it (the layer is
+   * sized to the row, and clip-path trims it to the card), so the gradient reads as one
+   * piece even while the cards resize. Phones stack the cards, so each gets the full sky.
+   */
   sky?: boolean;
 }) {
   return (
-    <ul className="xcards posters relative" aria-label={label}>
-      {cards.map((c) => (
-        <li
-          key={c.index}
-          tabIndex={0}
-          aria-labelledby={`xcard-${c.index}`}
-          className="xcard poster group/x isolate flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-bg-subtle text-fg outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset"
-        >
-          {c.background}
-          <div className="card-sky ui-light relative flex h-[19rem] items-center justify-center overflow-hidden px-6 sm:h-[20rem]">
-            {c.visual}
-          </div>
-          <div className="relative flex flex-1 flex-col items-center px-6 pt-6 pb-7 text-center">
-            <span className="flex items-center gap-2.5 text-[12px] font-semibold text-white">
-              <span aria-hidden="true" className="h-px w-6 bg-border" />
-              <span className="rounded-[6px] bg-royal px-2 py-1 leading-none">
-                Step {Number(c.index)}
-              </span>
-              <span aria-hidden="true" className="h-px w-6 bg-border" />
-            </span>
-            <h3
-              id={`xcard-${c.index}`}
-              className="mt-4 text-[19px] font-medium tracking-[-0.02em] text-balance text-fg"
+    <>
+      <ul className="xcards posters relative" aria-label={label}>
+        {cards.map((c) => {
+          const dark = c.tone === "dark";
+          // The sky rises from the bottom: the step title and copy sit on the dark part of it.
+          const copyLight = dark || sky;
+          return (
+            <li
+              key={c.index}
+              tabIndex={0}
+              aria-labelledby={`xcard-${c.index}`}
+              className={`xcard poster group/x isolate flex flex-col rounded-[var(--radius-card)] border outline-none [clip-path:inset(0_round_var(--radius-card))] focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset max-lg:relative max-lg:h-auto max-lg:min-h-[31rem] lg:h-[33.5rem] ${
+                dark
+                  ? "border-white/10 bg-midnight text-white"
+                  : "border-border bg-bg-subtle text-fg"
+              }`}
             >
-              <span className="sr-only">{c.title}: </span>
-              {c.heading}
-            </h3>
-            <p className="mt-1.5 text-[15px] text-pretty text-fg-muted">{c.body}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+              {c.background}
+              <div aria-hidden="true" className="night-lift -z-10" />
+              {sky && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="steps-sky pointer-events-none absolute inset-0 -z-10"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="grain pointer-events-none absolute inset-0 -z-10"
+                  />
+                </>
+              )}
+              <div className="xcard-fade ui-light relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 pt-6 transition-[transform,opacity] duration-[var(--xdur)] ease-[var(--spring)] max-lg:py-8">
+                {c.visual}
+              </div>
+              <div className="xcard-fade relative px-7 pb-7 transition-opacity duration-[var(--xdur)] ease-[var(--spring)]">
+                <p
+                  className={`xcard-title relative mb-4 text-[clamp(2.25rem,3.3vw,3.75rem)] leading-none font-medium tracking-[-0.045em] whitespace-nowrap ${copyLight ? "text-white" : "text-fg"}`}
+                >
+                  <span className={copyLight ? "text-white/55" : "text-fg-subtle"}>{c.index}</span>{" "}
+                  {c.title}
+                </p>
+                <h3
+                  id={`xcard-${c.index}`}
+                  className={`text-xl font-medium tracking-[-0.02em] ${copyLight ? "text-white" : "text-fg"}`}
+                >
+                  {c.heading}
+                </h3>
+                <div
+                  className={`mt-2 max-w-[46ch] text-[0.95rem] leading-relaxed ${copyLight ? "text-white" : "text-fg-muted"}`}
+                >
+                  {c.body}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

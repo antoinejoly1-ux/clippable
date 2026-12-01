@@ -39,7 +39,7 @@ export const PLAN = {
 export const PROMO: Promo = {
   active: true,
   badge: "Founding streamers · Beta",
-  terms: "Founder price, locked in for as long as you stay subscribed.",
+  terms: "Beta price, locked in for as long as you stay subscribed.",
   price: 97, // TODO(client): confirm
 };
 
