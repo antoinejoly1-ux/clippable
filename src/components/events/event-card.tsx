@@ -12,8 +12,9 @@ export type EventItem = {
 };
 
 /**
- * An event poster that, on hover, plays the moment itself: the poster fades into the clip
- * and back out when the pointer leaves. Nothing loads until the first hover.
+ * An event poster. The poster never changes; hovering it opens a small player (300px wide)
+ * over it, playing the moment itself, and it closes again when the pointer leaves. Nothing
+ * loads until the first hover.
  */
 export function EventCard({ e }: { e: EventItem }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -26,39 +27,47 @@ export function EventCard({ e }: { e: EventItem }) {
   const stop = () => ref.current?.pause();
   return (
     <li
-      className="poster group relative aspect-[1558/2481] overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)]"
+      className="poster group relative aspect-[1558/2481]"
       onPointerEnter={e.video ? play : undefined}
       onPointerLeave={e.video ? stop : undefined}
     >
-      <Image
-        src={e.image}
-        alt={`${e.name} poster`}
-        fill
-        sizes="370px"
-        quality={90}
-        className="object-cover"
-      />
+      <div className="absolute inset-0 overflow-hidden rounded-[var(--radius-card)] bg-midnight shadow-[0_24px_48px_-30px_rgb(1_8_43/0.65)]">
+        <Image
+          src={e.image}
+          alt={`${e.name} poster`}
+          fill
+          sizes="370px"
+          quality={90}
+          className="object-cover"
+        />
+      </div>
       {e.video && (
-        <>
-          <video
-            ref={ref}
-            muted
-            loop
-            playsInline
-            preload="none"
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          >
-            <source src={`${e.video}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
-            <source src={`${e.video}.h264.mp4`} type="video/mp4" />
-          </video>
-          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur transition-opacity duration-300 group-hover:opacity-0">
-            <svg viewBox="0 0 12 12" className="size-2.5" fill="currentColor" aria-hidden="true">
-              <path d="M3 1.8v8.4L10 6z" />
-            </svg>
-            Hover to watch
-          </span>
-        </>
+        <div
+          aria-hidden="true"
+          className="event-player pointer-events-none absolute top-1/2 left-1/2 z-10 w-[300px] max-w-[92%] overflow-hidden rounded-[12px] bg-midnight ring-1 ring-white/15"
+        >
+          <div className="relative aspect-video">
+            <video
+              ref={ref}
+              muted
+              loop
+              playsInline
+              preload="none"
+              className="absolute inset-0 size-full object-cover"
+            >
+              <source src={`${e.video}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
+              <source src={`${e.video}.h264.mp4`} type="video/mp4" />
+            </video>
+          </div>
+          <p className="flex items-center gap-2 px-3 py-2 text-[12px] font-medium text-white">
+            <span className="flex size-4 items-center justify-center rounded-full bg-white text-midnight">
+              <svg viewBox="0 0 12 12" className="size-2" fill="currentColor">
+                <path d="M3.5 2v8l6-4z" />
+              </svg>
+            </span>
+            {e.name}
+          </p>
+        </div>
       )}
     </li>
   );
