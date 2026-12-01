@@ -34,25 +34,19 @@ export function StreamerSections() {
               label="How Clippable works for streamers, in three steps"
               cards={[
                 {
-                  index: "01",
-                  title: "Go live",
+                  step: 1,
                   visual: <GoLiveVisual />,
-                  heading: "Stream as usual",
-                  body: "Kick or Twitch. Nothing to install.",
+                  heading: "Go live as usual",
                 },
                 {
-                  index: "02",
-                  title: "Get clips",
+                  step: 2,
                   visual: <ClipVisual />,
-                  heading: "Clipped automatically",
-                  body: "Our software cuts every big moment, live.",
+                  heading: "Get clipped live",
                 },
                 {
-                  index: "03",
-                  title: "Go viral",
+                  step: 3,
                   visual: <EverywhereVisual />,
-                  heading: "Posted everywhere",
-                  body: "On TikTok, Shorts, Reels and X.",
+                  heading: "Go viral everywhere",
                 },
               ]}
             />
