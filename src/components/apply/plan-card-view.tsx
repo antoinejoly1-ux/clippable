@@ -12,7 +12,7 @@ type Billing = "monthly" | "yearly";
  * discount. Inside a blue frame with a tab on top: on the left the plan name with its % off,
  * the price (regular struck through, beta price in blue) and the button sitting on a tray that
  * says what annual saves; on the right what the plan does, side by side for clippers and for
- * streamers, each opened by one plain line, then the big events. Stacks on phones.
+ * streamers, each opened by one plain line. Stacks on phones.
  */
 export function PlanCardView({
   name,
@@ -22,7 +22,6 @@ export function PlanCardView({
   monthly,
   yearly,
   audiences,
-  events,
   ctaLabel,
   ctaHref,
 }: {
@@ -33,7 +32,6 @@ export function PlanCardView({
   monthly: BillingOption;
   yearly: BillingOption;
   audiences: Audience[];
-  events: string[];
   ctaLabel: string;
   ctaHref: string;
 }) {
@@ -166,28 +164,11 @@ export function PlanCardView({
           </div>
 
           {/* Right: what it does, for each side */}
-          <div className="flex flex-col gap-4 border-white/10 lg:border-l lg:pl-10">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <div className="border-white/10 lg:border-l lg:pl-10">
+            <div className="grid h-full gap-4 sm:grid-cols-2">
               {audiences.map((a) => (
                 <AudienceColumn key={a.title} a={a} />
               ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] bg-white/[0.06] px-4 py-3.5 ring-1 ring-white/10">
-              <p className="flex items-center gap-2 text-[15px] font-semibold">
-                <span className="size-2 animate-pulse rounded-full bg-live" aria-hidden="true" />
-                Big events, clipped live
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {events.map((e) => (
-                  <li
-                    key={e}
-                    className="rounded-[8px] bg-white/[0.08] px-2.5 py-1.5 text-[13px] text-white/85"
-                  >
-                    {e}
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
         </div>

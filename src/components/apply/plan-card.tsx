@@ -1,5 +1,5 @@
 import { PlanCardView } from "@/components/apply/plan-card-view";
-import { BIG_EVENTS, FOR_CLIPPERS, FOR_STREAMERS, PLAN, currentDeal } from "@/lib/offer";
+import { FOR_CLIPPERS, FOR_STREAMERS, PLAN, currentDeal } from "@/lib/offer";
 
 /**
  * The one plan, after Higgsfield's pricing card, made wide and on-brand. The server works out
@@ -26,7 +26,6 @@ export function PlanCard({
       monthly={monthly}
       yearly={yearly}
       audiences={lead === "clipper" ? [FOR_CLIPPERS, FOR_STREAMERS] : [FOR_STREAMERS, FOR_CLIPPERS]}
-      events={BIG_EVENTS}
       ctaLabel={ctaLabel}
       ctaHref={ctaHref}
     />

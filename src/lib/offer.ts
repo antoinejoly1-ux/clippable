@@ -92,7 +92,7 @@ export type Audience = { title: string; intro: string; features: Feature[] };
 /** What clippers get. */
 export const FOR_CLIPPERS: Audience = {
   title: "For clippers",
-  intro: "Clip any streamer on the list, as much as you want.",
+  intro: "Clip any streamer, as much as you want.",
   features: [
     {
       label: "Unlimited clips",
@@ -136,8 +136,8 @@ export const FOR_STREAMERS: Audience = {
       info: "You're whitelisted, so clippers can browse you and pick your clips to post.",
     },
     {
-      label: "Posted on TikTok, Shorts, Reels, X",
-      info: "Clippers post your clips on their own accounts, so you reach new audiences.",
+      label: "Posted on every platform",
+      info: "TikTok, YouTube Shorts, Instagram Reels and X. Clippers post on their own accounts, so you reach new audiences.",
     },
     { label: "Listed next to the biggest streamers" },
     { label: "Kick and Twitch", info: "Connect the channel you stream on. More platforms soon." },
@@ -147,9 +147,6 @@ export const FOR_STREAMERS: Audience = {
     },
   ],
 };
-
-/** Shown under the features. TODO(client): confirm the line-up. */
-export const BIG_EVENTS = ["GTA VI launch", "Streamer University", "Brand Risk"];
 
 export const checkoutUrl = safeUrl(process.env.STREAMER_CHECKOUT_URL);
 /** TODO(client): CLIPPER_CHECKOUT_URL on Vercel (Stripe link for clippers). */
