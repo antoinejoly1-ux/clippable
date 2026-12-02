@@ -4,6 +4,7 @@
  */
 const PENDING = "Shared with the first early-access wave.";
 
+/** The clipper page's questions. */
 export const faq: { q: string; a: string }[] = [
   {
     q: "What is Clippable?",
@@ -36,5 +37,36 @@ export const faq: { q: string; a: string }[] = [
   {
     q: "I stream. How do I get clipped?",
     a: "Start a campaign: set your rate per 1,000 views and clippers start posting your best moments. Email us to set one up during early access.",
+  },
+];
+
+/**
+ * The streamer page's questions: plain language, for someone deciding whether to apply.
+ * TODO(client): confirm the platforms and prices here match the launch.
+ */
+export const streamerFaq: { q: string; a: string }[] = [
+  {
+    q: "What does Clippable do for me?",
+    a: "We clip your streams while you're live, and clippers post the best moments on TikTok, YouTube Shorts, Instagram Reels and X. More clips out there means more people finding you.",
+  },
+  {
+    q: "Do I need to install anything?",
+    a: "No. Go live on Kick or Twitch like you always do. Nothing to download, no bot in your chat, no overlay.",
+  },
+  {
+    q: "Who posts my clips?",
+    a: "Clippers. Once you're whitelisted, you show up in the Clippable app, and clippers pick your moments to post on their own accounts.",
+  },
+  {
+    q: "How much does it cost?",
+    a: "One plan, Unlimited. During the beta it's $97 a month instead of $149, and that price stays as long as you're subscribed. Big channels can book a call with us instead.",
+  },
+  {
+    q: "Where do you clip from?",
+    a: "Kick and Twitch today. Your clips get posted on TikTok, YouTube Shorts, Instagram Reels and X.",
+  },
+  {
+    q: "How do I get started?",
+    a: 'Hit "Apply as a streamer", tell us where you stream and roughly how big your channel is, then create your account with your email. It takes about a minute.',
   },
 ];

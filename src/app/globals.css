@@ -1524,6 +1524,20 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
     opacity 320ms ease,
     box-shadow 420ms var(--ease-out-expo);
 }
+/* An event poster's player can reach past its poster, so the hovered poster rises above its
+   neighbours at once, and only drops back after the player has closed. */
+.event-poster {
+  z-index: 0;
+  transition:
+    scale 420ms var(--ease-out-expo),
+    opacity 320ms ease,
+    box-shadow 420ms var(--ease-out-expo),
+    z-index 0s linear 450ms;
+}
+.event-poster:hover {
+  z-index: 20;
+  transition-delay: 0s;
+}
 @media (hover: hover) and (pointer: fine) {
   .posters:has(.poster:hover) .poster:not(:hover) {
     opacity: 0.85;

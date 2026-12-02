@@ -429,7 +429,7 @@ function Letters({ text, delay }: { text: string; delay: number }) {
 
 /** The stream and clips each side's story is told with. */
 const STORY_MEDIA = {
-  clipper: { hero: "/media/hero-n3on2", poster: "/media/hero-n3on-poster.webp", clips: "n3on" },
+  clipper: { hero: "/media/hero-n3on3", poster: "/media/hero-n3on3-poster.webp", clips: "n3on" },
   streamer: { hero: "/media/cta-kai", poster: "/media/cta-kai-poster.webp", clips: "kai" },
 } as const;
 
@@ -1098,7 +1098,7 @@ export function ClipStory() {
                   src={`${media.hero}.m.h264.mp4`}
                   type="video/mp4"
                 />
-                <source src={`${media.hero}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.10"' />
+                <source src={`${media.hero}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
                 <source src={`${media.hero}.h264.mp4`} type="video/mp4" />
               </video>
               <p aria-hidden="true" className="hero-live">

@@ -69,7 +69,7 @@ export function EventCard({ e }: { e: EventItem }) {
   return (
     <li
       ref={rootRef}
-      className="poster group relative aspect-[1558/2481]"
+      className="poster event-poster group relative aspect-[1558/2481]"
       onPointerEnter={e.video ? onEnter : undefined}
       onPointerMove={e.video ? onMove : undefined}
       onPointerLeave={e.video ? onLeave : undefined}
