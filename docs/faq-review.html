@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clippable FAQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        font-family:
+          Geist,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Clipper page: white. Streamer page: black. Colours are the site's own. */
+      .light {
+        --bg: #ffffff;
+        --card: #f4f6fb;
+        --fg: #1a191e;
+        --muted: #5b5f6e;
+        --line: #e4e8f2;
+        --shadow: 0 18px 40px -30px rgb(1 8 43 / 0.45);
+        --x-bg: #1a191e;
+        --x-fg: #ffffff;
+      }
+      .dark {
+        --bg: #000000;
+        --card: #0b0d14;
+        --fg: #ffffff;
+        --muted: #a3abc2;
+        --line: rgb(255 255 255 / 0.1);
+        --shadow: none;
+        --x-bg: #ffffff;
+        --x-fg: #000000;
+      }
+
+      section {
+        background: var(--bg);
+        color: var(--fg);
+        padding: 96px 16px 112px;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 8px;
+      }
+      h2 {
+        margin: 0;
+        text-align: center;
+        font-weight: 500;
+        font-size: clamp(2.9rem, 5.5vw, 4.5rem);
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+
+      .grid {
+        margin-top: 56px;
+        display: grid;
+        gap: 8px;
+        align-items: start;
+      }
+      @media (min-width: 1024px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      li {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 20px;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .x {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: var(--x-bg);
+        color: var(--x-fg);
+        transform: rotate(45deg);
+      }
+      .x svg {
+        width: 14px;
+        height: 14px;
+      }
+      li p {
+        margin: 0;
+        max-width: 62ch;
+        padding: 0 20px 24px;
+        font-size: 16px;
+        line-height: 1.625;
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="light">
+      <div class="wrap">
+        <h2>Clipper Questions</h2>
+        <div class="grid">
+          <ul>
+            <li>
+              <h3>
+                What is Clippable?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Clippable watches Kick and Twitch streams for you and cuts them into vertical clips
+                while the stream is still live, ready to post to TikTok, YouTube Shorts, Instagram
+                and X.
+              </p>
+            </li>
+            <li>
+              <h3>
+                How do clippers earn?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Streamers run campaigns that pay per 1,000 views on the clips you post. Current
+                campaigns pay between $0.10 and $0.75 per 1,000 views.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Is Clippable free?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>Early access is free to request. Shared with the first early-access wave.</p>
+            </li>
+            <li>
+              <h3>
+                How do I get paid?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>Shared with the first early-access wave.</p>
+            </li>
+          </ul>
+          <ul>
+            <li>
+              <h3>
+                Do I need followers to start?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>Shared with the first early-access wave.</p>
+            </li>
+            <li>
+              <h3>
+                Can I clip more than one streamer?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Yes. Follow as many streamers as you like, and Clippable clips each of them whenever
+                they go live.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Which platforms can I post to?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                TikTok, YouTube Shorts, Instagram Reels and X. Clips are cut vertical (9:16) for all
+                of them.
+              </p>
+            </li>
+            <li>
+              <h3>
+                I stream. How do I get clipped?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Start a campaign: set your rate per 1,000 views and clippers start posting your best
+                moments. Email us to set one up during early access.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark">
+      <div class="wrap">
+        <h2>Streamer Questions</h2>
+        <div class="grid">
+          <ul>
+            <li>
+              <h3>
+                What does Clippable do for me?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                We clip your streams while you're live, and clippers post the best moments on
+                TikTok, YouTube Shorts, Instagram Reels and X. More clips out there means more
+                people finding you.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Do I need to install anything?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                No. Go live on Kick or Twitch like you always do. Nothing to download, no bot in
+                your chat, no overlay.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Who posts my clips?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Clippers. Once you're whitelisted, you show up in the Clippable app, and clippers
+                pick your moments to post on their own accounts.
+              </p>
+            </li>
+          </ul>
+          <ul>
+            <li>
+              <h3>
+                How much does it cost?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                One plan, Unlimited. During the beta it's $97 a month instead of $149, and that
+                price stays as long as you're subscribed. Big channels can book a call with us
+                instead.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Where do you clip from?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Kick and Twitch today. Your clips get posted on TikTok, YouTube Shorts, Instagram
+                Reels and X.
+              </p>
+            </li>
+            <li>
+              <h3>
+                How do I get started?<span class="x" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    /></svg
+                ></span>
+              </h3>
+              <p>
+                Hit "Apply as a streamer", tell us where you stream and roughly how big your channel
+                is, then create your account with your email. It takes about a minute.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
