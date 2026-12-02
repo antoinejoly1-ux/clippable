@@ -38,12 +38,12 @@ export function ApplyDialog({ connectDemo = false }: { connectDemo?: boolean }) 
       aria-labelledby="apply-title"
       className="apply-dialog ui-light m-auto w-[min(40rem,calc(100vw-1.5rem))] rounded-[24px] bg-bg p-0 text-fg shadow-[0_40px_100px_-30px_rgb(1_8_43/0.6)] backdrop:bg-midnight/60 backdrop:backdrop-blur-sm"
     >
-      <div className="relative max-h-[calc(100svh-2rem)] overflow-y-auto p-6 sm:p-8">
+      <div className="relative max-h-[calc(100svh-2rem)] overflow-y-auto p-6 sm:p-8 sm:[&>button:first-child]:top-8 sm:[&>button:first-child]:right-8">
         <button
           type="button"
           aria-label="Close"
           onClick={() => ref.current?.close()}
-          className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:text-fg"
+          className="absolute top-6 right-6 z-10 flex size-9 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:text-fg"
         >
           <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
             <path
@@ -54,10 +54,10 @@ export function ApplyDialog({ connectDemo = false }: { connectDemo?: boolean }) 
             />
           </svg>
         </button>
-        <h2 id="apply-title" className="pr-12 text-[14px] font-medium text-fg-muted">
+        <h2 id="apply-title" className="sr-only">
           Apply as a streamer
         </h2>
-        <div className="mt-4 pr-0">
+        <div>
           <ApplyFlow connectDemo={connectDemo} />
         </div>
       </div>

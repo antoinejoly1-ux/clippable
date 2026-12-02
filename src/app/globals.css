@@ -459,46 +459,24 @@ html[data-audience="streamer"] .xcard.edge {
     0 10px 24px -10px rgb(0 97 255 / 0.75);
 }
 
-/* The sky flipped: the dome hangs from the top, behind the visuals; the copy sits on light. */
+/* Each card's own soft sky at the top (as in the 1 Dec version), a touch fainter: a blue glow
+   hanging over the visual that fades into the card well before the copy. */
 .steps-sky.steps-sky-top {
   background:
-    radial-gradient(40% 40% at 0% 0%, rgb(58 28 196 / 0.35), transparent 70%),
-    radial-gradient(40% 40% at 100% 0%, rgb(58 28 196 / 0.35), transparent 70%),
-    radial-gradient(
-      100% 78% at 50% -16%,
-      #000000 0%,
-      #01020f 14%,
-      #070a4a 27%,
-      #1630c8 40%,
-      #0b5cff 50%,
-      #4a93ff 60%,
-      #a3ccff 72%,
-      #e3efff 84%,
-      var(--bg-subtle) 96%
-    ),
-    var(--bg-subtle);
+    radial-gradient(90% 46% at 50% -6%, rgb(11 92 255 / 0.34), transparent 70%),
+    radial-gradient(60% 30% at 15% 0%, rgb(58 28 196 / 0.14), transparent 70%),
+    linear-gradient(180deg, #e8f0ff, var(--bg-subtle) 55%);
 }
-@media (max-width: 1023px) {
-  .steps-sky.steps-sky-top {
-    background:
-      radial-gradient(
-        170% 70% at 50% -8%,
-        #000000 0%,
-        #01020f 14%,
-        #070a4a 27%,
-        #1630c8 40%,
-        #0b5cff 50%,
-        #4a93ff 60%,
-        #a3ccff 72%,
-        #e3efff 84%,
-        var(--bg-subtle) 96%
-      ),
-      var(--bg-subtle);
+@media (min-width: 1024px) {
+  /* Per card, not one row-wide sky. */
+  .xcard > .steps-sky.steps-sky-top {
+    left: 0;
+    width: 100%;
   }
 }
 .xcard.edge.sky-top {
-  --edge-top: rgb(255 255 255 / 0.3);
-  --edge-bottom: rgb(1 8 43 / 0.12);
+  --edge-top: rgb(11 92 255 / 0.22);
+  --edge-bottom: rgb(1 8 43 / 0.1);
 }
 
 /*
