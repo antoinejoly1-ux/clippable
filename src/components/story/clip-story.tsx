@@ -782,7 +782,7 @@ export function ClipStory() {
               className="absolute top-0 left-0 overflow-hidden bg-midnight opacity-0 will-change-transform"
             >
               <Image
-                src="/media/hero-n3on-poster.webp"
+                src="/media/hero-n3on3-poster.webp"
                 alt=""
                 fill
                 preload
@@ -799,21 +799,21 @@ export function ClipStory() {
                 aria-hidden="true"
                 className="absolute inset-0 size-full object-cover object-[64%_50%] opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100 md:object-center"
               >
-                {/* Phones get a 640×360 cut; desktop 960×540. AV1 first, H.264 fallback.
-                    Both stream progressively (faststart), so playback starts long before the
-                    file finishes downloading. */}
+                {/* Phones get a 960×540 cut, desktop 1280×720 (24 fps, silent, ~2.5 and
+                    ~3.3 MB in AV1). AV1 first, H.264 fallback. Both stream progressively
+                    (faststart), so playback starts long before the file finishes. */}
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on2.m.av1.mp4"
+                  src="/media/hero-n3on3.m.av1.mp4"
                   type='video/mp4; codecs="av01.0.05M.10"'
                 />
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on2.m.h264.mp4"
+                  src="/media/hero-n3on3.m.h264.mp4"
                   type="video/mp4"
                 />
-                <source src="/media/hero-n3on2.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
-                <source src="/media/hero-n3on2.h264.mp4" type="video/mp4" />
+                <source src="/media/hero-n3on3.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"' />
+                <source src="/media/hero-n3on3.h264.mp4" type="video/mp4" />
               </video>
               <p aria-hidden="true" className="hero-live">
                 <span className="hero-live-dot" />

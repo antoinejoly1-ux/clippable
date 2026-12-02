@@ -1,6 +1,6 @@
 import { FaqList } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
-import { faq } from "@/lib/faq";
+import { faq, streamerFaq } from "@/lib/faq";
 
 export function FaqSection() {
   return (
@@ -13,7 +13,13 @@ export function FaqSection() {
           Questions, answered.
         </h2>
         <div className="mt-12 sm:mt-14">
-          <FaqList items={faq} />
+          {/* Each side gets its own questions. */}
+          <div data-side="clipper">
+            <FaqList items={faq} />
+          </div>
+          <div data-side="streamer">
+            <FaqList items={streamerFaq} />
+          </div>
         </div>
       </div>
       <JsonLd
