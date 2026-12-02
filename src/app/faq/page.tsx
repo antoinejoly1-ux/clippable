@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PricingShell } from "@/components/apply/pricing-shell";
+import { FaqList } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
 import { faq, streamerFaq } from "@/lib/faq";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 type Item = { q: string; a: string };
 
-/* Every question on one page, every answer open: clippers first, then streamers on night. */
+/* Every question on one page, every answer open (each can be closed): clippers, then streamers on night. */
 export default function FaqPage() {
   return (
     <PricingShell>
@@ -36,9 +37,6 @@ export default function FaqPage() {
 }
 
 function FaqBlock({ id, title, items }: { id: string; title: string; items: Item[] }) {
-  // Two columns on wide screens, each its own stack (as on the homepage).
-  const half = Math.ceil(items.length / 2);
-  const columns = [items.slice(0, half), items.slice(half)];
   const Heading = id === "clippers" ? "h1" : "h2";
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
@@ -48,24 +46,8 @@ function FaqBlock({ id, title, items }: { id: string; title: string; items: Item
       >
         {title}
       </Heading>
-      <div className="mt-12 grid items-start gap-2 sm:mt-14 lg:grid-cols-2 lg:gap-4">
-        {columns.map((col, c) => (
-          <ul key={c} className="flex flex-col gap-2">
-            {col.map((f) => (
-              <li
-                key={f.q}
-                className="faq-card rounded-[var(--radius-card)] border border-border bg-bg-subtle"
-              >
-                <h3 className="px-5 pt-5 pb-3 text-[17px] font-medium tracking-[-0.01em] text-fg">
-                  {f.q}
-                </h3>
-                <p className="max-w-[62ch] px-5 pb-6 text-base leading-relaxed text-pretty text-fg-muted">
-                  {f.a}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ))}
+      <div className="mt-12 sm:mt-14">
+        <FaqList items={items} allOpen />
       </div>
     </section>
   );

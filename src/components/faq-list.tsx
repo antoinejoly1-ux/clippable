@@ -5,9 +5,25 @@ import { useId, useState } from "react";
 /**
  * FAQ accordion. Rows highlight on hover; opening one animates its height (grid 0fr → 1fr)
  * and closes the others. Answers stay in the DOM, so crawlers and in-page search see them.
+ * With allOpen (the /faq page), every answer starts open and each opens and closes on its own.
  */
-export function FaqList({ items }: { items: { q: string; a: string }[] }) {
-  const [open, setOpen] = useState<number | null>(null);
+export function FaqList({
+  items,
+  allOpen = false,
+}: {
+  items: { q: string; a: string }[];
+  allOpen?: boolean;
+}) {
+  const [open, setOpen] = useState<Set<number>>(
+    () => new Set(allOpen ? items.map((_, i) => i) : []),
+  );
+  const toggle = (i: number) =>
+    setOpen((prev) => {
+      const next = new Set(allOpen ? prev : []);
+      if (prev.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
   const id = useId();
 
   // Two columns on wide screens, each its own stack, so opening one never stretches its neighbour.
@@ -20,7 +36,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
         <ul key={c} className="flex flex-col gap-2">
           {col.map((item, j) => {
             const i = c * half + j;
-            const on = open === i;
+            const on = open.has(i);
             return (
               <li
                 key={item.q}
@@ -36,7 +52,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
                     aria-expanded={on}
                     id={`${id}-q${i}`}
                     aria-controls={`${id}-${i}`}
-                    onClick={() => setOpen(on ? null : i)}
+                    onClick={() => toggle(i)}
                     className="group/q flex w-full cursor-pointer items-center justify-between gap-6 rounded-[var(--radius-card)] px-5 py-5 text-left text-[17px] font-medium tracking-[-0.01em] text-fg select-none [-webkit-tap-highlight-color:transparent]"
                   >
                     {item.q}

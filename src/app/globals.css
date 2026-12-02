@@ -2701,12 +2701,6 @@ html[data-audience="streamer"] .footer-corner-mark {
   --fg-muted: #a3abc2;
   --border: rgb(255 255 255 / 0.1);
 }
-.faq-card {
-  box-shadow: 0 18px 40px -30px rgb(1 8 43 / 0.45);
-}
-.faq-night .faq-card {
-  box-shadow: none;
-}
 
 /* The plan card's price and % off fade in when the billing switches. */
 .price-swap {
