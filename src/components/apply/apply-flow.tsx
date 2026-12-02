@@ -202,7 +202,7 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
     );
   } else if (step === "platform") {
     body = (
-      <Question n={1} title="Where do you stream?" hint="Pick one">
+      <Question title="Where do you stream?" hint="Pick one">
         <div role="radiogroup" aria-label="Where do you stream?" className="mt-6 grid gap-2.5">
           {OPTIONS.map((o, i) => {
             const on = a.platform === o.id;
@@ -236,7 +236,7 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
     );
   } else if (step === "connect") {
     body = (
-      <Question n={2} title="Here's what we found." hint="Read from your channel (demo)">
+      <Question title="Here's what we found." hint="Read from your channel (demo)">
         <div className="mt-6 grid grid-cols-2 gap-2.5">
           <Stat label="Followers" value={a.followers} />
           <Stat label="Average viewers" value={a.viewers} />
@@ -250,8 +250,26 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
     const prefix = a.platform ? CHANNEL_PREFIX[a.platform] : "";
     body = (
       <Question
-        n={2}
-        title="What's your channel?"
+        title={
+          a.platform && a.platform !== "other" ? (
+            <>
+              What&rsquo;s your{" "}
+              <span
+                className="relative -top-[0.08em] mx-[0.08em] inline-flex size-[1.05em] items-center justify-center rounded-[0.24em] align-middle"
+                style={{ backgroundColor: platforms[a.platform].color }}
+              >
+                <PlatformIcon
+                  platform={a.platform}
+                  className={`size-[0.6em] ${a.platform === "kick" ? "text-black" : "text-white"}`}
+                />
+                <span className="sr-only">{platforms[a.platform].title}</span>
+              </span>{" "}
+              channel?
+            </>
+          ) : (
+            "What's your channel?"
+          )
+        }
         hint={prefix ? "Your username is enough" : "Paste the link"}
       >
         <label className="tf-line mt-8 flex items-baseline gap-1 border-b-2 border-border pb-2 transition-colors focus-within:border-royal">
@@ -287,7 +305,7 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
       if (nextA.followers && nextA.viewers) soon(() => go("email"));
     };
     body = (
-      <Question n={3} title="How big is your channel?" hint="Roughly is fine">
+      <Question title="How big is your channel?" hint="Roughly is fine">
         <Chips
           label="Followers"
           options={FOLLOWERS}
@@ -304,11 +322,7 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
     );
   } else {
     body = (
-      <Question
-        n={path.length}
-        title="Last one. Where can we reach you?"
-        hint="We'll only use it about your application"
-      >
+      <Question title="Last one: your email." hint="We'll create your Clippable account with it.">
         <label className="tf-line mt-8 flex border-b-2 border-border pb-2 transition-colors focus-within:border-royal">
           <input
             ref={inputRef}
@@ -330,35 +344,18 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
   const textStep = step === "channel" || step === "email";
   return (
     <div ref={rootRef} className="flex min-h-[min(34rem,calc(100svh-6rem))] flex-col">
-      {/* Progress, back, and where you are */}
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={back}
-          disabled={at === 0 && !(connectDemo && manual)}
-          aria-label="Back"
-          className="flex size-9 items-center justify-center rounded-full border border-border text-fg-muted transition-[opacity,color] hover:text-fg disabled:pointer-events-none disabled:opacity-0"
-        >
-          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
-            <path
-              d="M10 3 5 8l5 5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+      {/* Progress: the whole top row (the dialog's close button sits at its right end) */}
+      <div className="flex h-9 items-center pr-12">
         <div
           role="progressbar"
           aria-label="Application progress"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
-          className="h-1 flex-1 overflow-hidden rounded-full bg-bg-subtle"
+          className="h-2 flex-1 overflow-hidden rounded-full bg-bg-subtle"
         >
           <div
-            className="h-full rounded-full bg-royal transition-[width] duration-500 ease-[var(--ease-out-expo)]"
+            className="h-full rounded-full bg-[linear-gradient(90deg,var(--color-sky),var(--color-blue)_55%,var(--color-royal))] transition-[width] duration-500 ease-[var(--ease-out-expo)]"
             style={{ width: `${Math.max(6, progress * 100)}%` }}
           />
         </div>
@@ -376,48 +373,63 @@ export function ApplyFlow({ connectDemo = false }: { connectDemo?: boolean }) {
             {error}
           </p>
         )}
-        {(textStep || step === "connect") && (
-          <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
+          {(at > 0 || (connectDemo && manual)) && (
             <button
               type="button"
-              onClick={next}
-              disabled={busy}
-              className="h-12 rounded-[12px] bg-royal px-6 text-[16px] font-medium text-white shadow-[0_10px_24px_-12px_rgb(32_79_206/0.8)] transition-[filter,scale] hover:brightness-110 active:scale-[0.97] disabled:opacity-70"
+              onClick={back}
+              aria-label="Back"
+              className="flex size-12 shrink-0 items-center justify-center rounded-[12px] border border-border text-fg-muted transition-colors hover:text-fg"
             >
-              {step === "email" ? (busy ? "Sending…" : "Submit application") : "OK"}
+              <svg viewBox="0 0 16 16" className="size-4" fill="none" aria-hidden="true">
+                <path
+                  d="M10 3 5 8l5 5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
-            <span className="hidden text-[13px] text-fg-subtle sm:inline">
-              press <span className="font-medium text-fg-muted">Enter ↵</span>
-            </span>
-          </div>
-        )}
+          )}
+          {(textStep || step === "connect") && (
+            <>
+              <button
+                type="button"
+                onClick={next}
+                disabled={busy}
+                className="h-12 rounded-[12px] bg-royal px-6 text-[16px] font-medium text-white shadow-[0_10px_24px_-12px_rgb(32_79_206/0.8)] transition-[filter,scale] hover:brightness-110 active:scale-[0.97] disabled:opacity-70"
+              >
+                {step === "email" ? (busy ? "Sending…" : "Submit application") : "OK"}
+              </button>
+              <span className="hidden text-[13px] text-fg-subtle sm:inline">
+                press <span className="font-medium text-fg-muted">Enter ↵</span>
+              </span>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 function Question({
-  n,
   title,
   hint,
   children,
 }: {
-  n: number;
-  title: string;
+  title: ReactNode;
   hint?: string;
   children: ReactNode;
 }) {
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="contents">
-        <span className="flex items-baseline gap-3">
-          <span className="text-[15px] font-semibold text-royal tabular-nums">{n}→</span>
-          <span className="text-[clamp(1.6rem,4.6vw,2.1rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance text-fg">
-            {title}
-          </span>
+        <span className="block text-[clamp(1.6rem,4.6vw,2.1rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance text-fg">
+          {title}
         </span>
       </legend>
-      {hint && <p className="mt-2 pl-8 text-[15px] text-fg-muted">{hint}</p>}
+      {hint && <p className="mt-2 text-[15px] text-fg-muted">{hint}</p>}
       {children}
     </fieldset>
   );
@@ -426,7 +438,7 @@ function Question({
 function PlatformTile({ id }: { id: StreamPlatform }) {
   if (id === "other")
     return (
-      <span className="flex size-10 items-center justify-center rounded-[10px] bg-bg-subtle text-fg-muted">
+      <span className="flex size-10 items-center justify-center rounded-[10px] bg-royal text-white">
         <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
           <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" />
           <path

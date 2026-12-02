@@ -18,7 +18,7 @@ export function PricingShell({ children }: { children: ReactNode }) {
           <div className="hero-sky absolute inset-0" />
           <div className="hero-grain absolute inset-0" />
         </div>
-        <div className="mx-auto max-w-[1200px] px-4 pt-[clamp(10rem,22vh,13rem)] pb-24 sm:px-6 sm:pb-32">
+        <div className="mx-auto max-w-[1200px] px-4 pt-[calc(clamp(10rem,22vh,13rem)-1.25rem)] pb-24 sm:px-6 sm:pb-32">
           {children}
         </div>
       </main>
