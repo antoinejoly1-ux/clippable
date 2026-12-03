@@ -2,25 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** The clips the final banner cycles through. Add a clip here to put it in the rotation. */
-const REEL = [
+/** The clips the final banner cycles through, in this order. Add a line to add a clip. */
+const REEL: { base: string; poster?: string }[] = [
   { base: "/media/cta-kai", poster: "/media/cta-kai-poster.webp" },
   { base: "/media/signup/lacy", poster: "/media/signup/lacy.webp" },
   { base: "/media/signup/pbm", poster: "/media/signup/pbm.webp" },
+  { base: "/media/hero-n3on3.m", poster: "/media/hero-n3on3-poster.webp" },
+  { base: "/media/events/clip-gta6" },
+  { base: "/media/events/clip-streamer-university" },
+  { base: "/media/events/clip-brandrisk" },
 ];
-const SHOW_MS = 7000; // each clip stays this long, then the next fades in
+const SHOW_MS = 2600; // each clip stays this long, then the next fades in
 
 /**
- * Background videos for the final banner: they switch between each other on their own, in a
- * random order, with a crossfade. Only the playing clip and the next one load, and only once
- * the banner is near the screen; everything pauses off screen.
+ * Background videos for the final banner: a quick reel, one clip after another in REEL's order,
+ * with a short crossfade. Only the playing clip and the next two load, and only once the
+ * banner is near the screen; everything pauses off screen.
  */
 export function CtaReel({ className = "" }: { className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const vids = useRef<(HTMLVideoElement | null)[]>([]);
   const [on, setOn] = useState(false); // near the screen
   const [cur, setCur] = useState(0);
-  const [loaded, setLoaded] = useState<Set<number>>(() => new Set([0]));
+  // Clips with sources attached: the current one, the next two, and the one fading out.
+  const near = (k: number) => {
+    const d = (k - cur + REEL.length) % REEL.length;
+    return d <= 2 || d === REEL.length - 1;
+  };
 
   // Start (and pause) with visibility.
   useEffect(() => {
@@ -30,13 +38,6 @@ export function CtaReel({ className = "" }: { className?: string }) {
     io.observe(rootRef.current!);
     return () => io.disconnect();
   }, []);
-
-  // Pick a random next clip (never the same one twice in a row) and preload it.
-  const nextOf = (i: number) => {
-    const others = REEL.map((_, k) => k).filter((k) => k !== i);
-    return others[Math.floor(Math.random() * others.length)];
-  };
-  const next = useRef(1);
 
   useEffect(() => {
     const v = vids.current[cur];
@@ -50,9 +51,7 @@ export function CtaReel({ className = "" }: { className?: string }) {
       v.currentTime = 0;
       v.play().catch(() => {});
     }
-    next.current = nextOf(cur);
-    setLoaded((s) => (s.has(next.current) ? s : new Set(s).add(next.current)));
-    const t = window.setTimeout(() => setCur(next.current), SHOW_MS);
+    const t = window.setTimeout(() => setCur((cur + 1) % REEL.length), SHOW_MS);
     return () => window.clearTimeout(t);
   }, [cur, on]);
 
@@ -62,7 +61,7 @@ export function CtaReel({ className = "" }: { className?: string }) {
       vids.current.forEach((x, k) => {
         if (k !== cur) x?.pause();
       });
-    }, 1200);
+    }, 600);
     return () => window.clearTimeout(t);
   }, [cur]);
 
@@ -77,13 +76,13 @@ export function CtaReel({ className = "" }: { className?: string }) {
           muted
           loop
           playsInline
-          preload={loaded.has(k) && on ? "auto" : "none"}
-          poster={k === 0 || loaded.has(k) ? c.poster : undefined}
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out ${
+          preload={near(k) && on ? "auto" : "none"}
+          poster={near(k) ? c.poster : undefined}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ease-in-out ${
             k === cur ? "opacity-100" : "opacity-0"
           }`}
         >
-          {loaded.has(k) && (
+          {near(k) && (
             <>
               <source src={`${c.base}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
               <source src={`${c.base}.h264.mp4`} type="video/mp4" />
