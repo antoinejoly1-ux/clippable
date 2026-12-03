@@ -2392,6 +2392,30 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   }
 }
 .discover-you {
+  animation: discover-halo 2.8s ease-in-out infinite;
+}
+@keyframes discover-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--color-blue),
+      0 0 0 0 rgb(53 116 239 / 0.35),
+      0 18px 40px -14px rgb(1 8 43 / 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--color-blue),
+      0 0 0 10px rgb(53 116 239 / 0),
+      0 18px 40px -14px rgb(1 8 43 / 0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-track,
+  .discover-caret,
+  .discover-you {
+    animation: none;
+  }
+}
 
 /*
  * Get discovered, orbit (staging): the rings' centre sits low (desktop: a sunrise, top half
