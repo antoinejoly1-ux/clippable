@@ -32,7 +32,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: "Which platforms can I post to?",
-    a: "TikTok, YouTube Shorts, Instagram Reels and X. Clips are cut vertical (9:16) for all of them.",
+    a: "TikTok, YouTube Shorts, Instagram Reels and X. Clips can be cut to any aspect ratio, so they fit every platform.",
   },
   {
     q: "I stream. How do I get clipped?",

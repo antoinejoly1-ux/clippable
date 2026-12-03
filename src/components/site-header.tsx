@@ -58,12 +58,6 @@ export function SiteHeader({ base = "" }: { base?: string }) {
           ))}
         </nav>
         <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
-          <a
-            href={site.loginUrl}
-            className="hdr-ink hidden h-11 items-center rounded-[10px] px-4 text-[15px] font-medium whitespace-nowrap transition-[background-color,scale] duration-300 select-none hover:bg-[rgb(128_140_170/0.16)] active:scale-[0.96] sm:inline-flex"
-          >
-            Log in
-          </a>
           <span data-side="clipper" className="contents">
             <Button
               href={site.signupUrl}
@@ -71,7 +65,7 @@ export function SiteHeader({ base = "" }: { base?: string }) {
               size="sm"
               className="hdr-cta max-[359px]:px-3"
             >
-              Create account
+              Start clipping<span className="max-[379px]:hidden">&nbsp;now</span>
             </Button>
           </span>
           <span data-side="streamer" className="contents">
