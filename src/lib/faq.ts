@@ -12,7 +12,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: "How do clippers earn?",
-    a: "Streamers run campaigns that pay per 1,000 views on the clips you post. Current campaigns pay between $0.10 and $0.75 per 1,000 views.",
+    a: "Top streamers can pay up to $75 per 100K views through their campaigns, plus creator earnings from X, YouTube, TikTok and Facebook.",
   },
   {
     q: "Is Clippable free?",
