@@ -1,15 +1,16 @@
-import { DiscoverBento } from "@/components/streamer-side/discover-bento";
+import { DiscoverOrbit } from "@/components/streamer-side/discover-orbit";
 
 /*
  * Get discovered: once you're whitelisted, clippers find you in the app, right next to the
- * biggest names. Shown as a bento of whitelisted streamers with your spot in the middle.
+ * biggest names. Shown as an orbit: you at the centre, the biggest names around you.
  */
 export function DiscoverSection() {
   return (
     <section
       id="discovered"
+      data-pause-offscreen
       aria-labelledby="discovered-title"
-      className="scroll-mt-16 bg-bg pb-24 sm:pb-32"
+      className="scroll-mt-16 overflow-x-clip bg-bg pb-24 sm:pb-32"
     >
       <div className="mx-auto max-w-6xl px-5 text-center sm:px-10">
         <h2
@@ -24,8 +25,8 @@ export function DiscoverSection() {
         </p>
       </div>
 
-      <div className="mt-12 sm:mt-16">
-        <DiscoverBento />
+      <div className="mt-4 sm:mt-6">
+        <DiscoverOrbit />
       </div>
     </section>
   );

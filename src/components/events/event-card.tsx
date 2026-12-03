@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export type EventItem = {
   id: string;
@@ -14,10 +14,27 @@ export type EventItem = {
 /**
  * An event poster. Hover it and the whole card turns into the moment itself: the clip fades in
  * over the poster, masked so the poster's own title (top) and bottom art stay where they are.
- * Nothing loads until the first hover.
+ * On mouse devices the clip starts loading as the section nears the screen, so the hover
+ * plays at once; touch devices never load it.
  */
 export function EventCard({ e }: { e: EventItem }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const io = new IntersectionObserver(
+      ([en]) => {
+        if (!en.isIntersecting) return;
+        v.preload = "auto";
+        v.load();
+        io.disconnect();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
 
   const onEnter = () => {
     const v = videoRef.current;

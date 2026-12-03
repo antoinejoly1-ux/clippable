@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 /** The clips the final banner cycles through, in this order. Add a line to add a clip. */
 const REEL: { base: string; poster?: string }[] = [
-  { base: "/media/cta-kai", poster: "/media/cta-kai-poster.webp" },
   { base: "/media/signup/lacy", poster: "/media/signup/lacy.webp" },
   { base: "/media/signup/pbm", poster: "/media/signup/pbm.webp" },
   { base: "/media/hero-n3on3.m", poster: "/media/hero-n3on3-poster.webp" },
