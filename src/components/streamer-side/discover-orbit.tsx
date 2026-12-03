@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/button";
 import { PlatformIcon, platforms } from "@/components/platform-icons";
-import { streamers, type Streamer } from "@/lib/streamers";
+import { INNER, MIDDLE, orbitFaces, type OrbitFace } from "@/lib/orbit-faces";
 
 /*
  * Get discovered, as an orbit (the client's pick from the preview variants): you at the centre,
@@ -11,44 +11,14 @@ import { streamers, type Streamer } from "@/lib/streamers";
  * fills the screen, rising from the left edge. Rings turn slowly; faces stay upright.
  */
 
-const byId = (id: string) => streamers.find((s) => s.id === id)!;
-/** Live right now (a red dot). */
-const LIVE = new Set(["n3on", "kaicenat", "lacy", "plaqueboymax"]);
-
-// Each ring is a full circle, so the 12 whitelisted streamers appear twice, never side by side.
-const RINGS: { ids: string[]; r: string; size: string; dur: number }[] = [
-  {
-    ids: ["n3on", "kaicenat", "ishowspeed", "lacy", "plaqueboymax", "rakai"],
-    r: "var(--r1)",
-    size: "var(--a1)",
-    dur: 70,
-  },
-  {
-    ids: ["clavicular", "ddg", "cuffem", "n3on", "bendadonnn", "kaicenat", "stableronaldo", "lacy"],
-    r: "var(--r2)",
-    size: "var(--a2)",
-    dur: 95,
-  },
-  {
-    ids: [
-      "ishowspeed",
-      "blueface",
-      "plaqueboymax",
-      "ddg",
-      "rakai",
-      "clavicular",
-      "stableronaldo",
-      "cuffem",
-      "bendadonnn",
-      "blueface",
-    ],
-    r: "var(--r3)",
-    size: "var(--a3)",
-    dur: 130,
-  },
+// Who's in the orbit, and in which order, lives in src/lib/orbit-faces.ts (with how to change it).
+const RINGS = [
+  { faces: orbitFaces.slice(0, INNER), r: "var(--r1)", size: "var(--a1)", dur: 70 },
+  { faces: orbitFaces.slice(INNER, INNER + MIDDLE), r: "var(--r2)", size: "var(--a2)", dur: 95 },
+  { faces: orbitFaces.slice(INNER + MIDDLE), r: "var(--r3)", size: "var(--a3)", dur: 130 },
 ];
 
-function Face({ s }: { s: Streamer }) {
+function Face({ s }: { s: OrbitFace }) {
   return (
     <span className="relative block size-full">
       <Image
@@ -59,7 +29,7 @@ function Face({ s }: { s: Streamer }) {
         sizes="96px"
         className="block size-full rounded-full object-cover ring-2 ring-white/90"
       />
-      {LIVE.has(s.id) && (
+      {s.live && (
         <span className="absolute right-[4%] bottom-[4%] size-[22%] rounded-full bg-live ring-2 ring-black" />
       )}
       {s.platform && (
@@ -81,7 +51,8 @@ export function DiscoverOrbit() {
   return (
     <div className="relative">
       <p className="sr-only">
-        Whitelisted streamers include {streamers.map((s) => s.name).join(", ")}, and a spot for you.
+        Streamers on Clippable include {orbitFaces.map((s) => s.name).join(", ")}, and a spot for
+        you.
       </p>
 
       <div aria-hidden="true" className="orbit-stage relative overflow-hidden">
@@ -99,11 +70,11 @@ export function DiscoverOrbit() {
                 } as CSSProperties
               }
             >
-              {ring.ids.map((id, i) => {
-                const a = (360 / ring.ids.length) * i;
+              {ring.faces.map((f, i) => {
+                const a = (360 / ring.faces.length) * i;
                 return (
                   <span
-                    key={`${id}-${i}`}
+                    key={f.id}
                     className="absolute top-1/2 left-1/2"
                     style={{
                       transform: `rotate(${a}deg) translateY(calc(-1 * ${ring.r})) rotate(${-a}deg)`,
@@ -119,7 +90,7 @@ export function DiscoverOrbit() {
                         } as CSSProperties
                       }
                     >
-                      <Face s={byId(id)} />
+                      <Face s={f} />
                     </span>
                   </span>
                 );
