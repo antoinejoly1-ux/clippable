@@ -1648,6 +1648,102 @@ html[data-audience="streamer"] .story-section {
   }
 }
 
+/*
+ * Get discovered, orbit (staging): the rings' centre sits low (desktop: a sunrise, top half
+ * showing) or at the left edge (phones: sideways, full screen). --r* ring radii, --a* face sizes.
+ */
+.orbit-stage {
+  --cx: 50%;
+  --cy: calc(100% - 7rem);
+  --r1: min(11rem, 22vw);
+  --r2: min(19rem, 36vw);
+  --r3: min(28rem, 50vw);
+  --a1: 76px;
+  --a2: 64px;
+  --a3: 54px;
+  --you: 88px;
+  height: min(34rem, 62vw);
+}
+@media (max-width: 639px) {
+  .orbit-stage {
+    --cx: 3.75rem;
+    --cy: 50%;
+    --r1: 8.25rem;
+    --r2: 13.5rem;
+    --r3: 19rem;
+    --a1: 60px;
+    --a2: 52px;
+    --a3: 44px;
+    --you: 64px;
+    height: min(42rem, 92svh);
+  }
+}
+.orbit-ring {
+  left: var(--cx);
+  top: var(--cy);
+  translate: -50% -50%;
+  animation: disc-spin linear infinite;
+  box-shadow:
+    0 0 40px -6px rgb(74 147 255 / 0.25),
+    inset 0 0 40px -6px rgb(74 147 255 / 0.2);
+}
+.orbit-upright {
+  animation: disc-spin linear infinite reverse;
+}
+@keyframes disc-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.orbit-you {
+  left: var(--cx);
+  top: var(--cy);
+  translate: -50% calc(-50% + 1.1rem);
+}
+@media (max-width: 639px) {
+  .orbit-you {
+    translate: -50% -50%;
+  }
+}
+/* The glow the rings rise from: deep blue at the centre, fading into the page. */
+.orbit-glow {
+  /* Fades out top and bottom, so there are no edges: it melts into the page. */
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 72%, transparent);
+  background:
+    radial-gradient(22rem 16rem at var(--cx) var(--cy), rgb(163 204 255 / 0.55), transparent 70%),
+    radial-gradient(48rem 30rem at var(--cx) var(--cy), rgb(11 92 255 / 0.75), transparent 72%),
+    radial-gradient(80rem 44rem at var(--cx) var(--cy), rgb(58 28 196 / 0.4), transparent 75%);
+}
+/* Faces fade out as they sink below the horizon (desktop) or behind the left edge (phones). */
+.orbit-rings {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 10%,
+    black 58%,
+    transparent calc(100% - 2rem)
+  );
+}
+@media (max-width: 639px) {
+  .orbit-rings {
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+  }
+}
+@media (max-width: 639px) {
+  .orbit-glow {
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+  }
+  .orbit-you-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .orbit-upright {
+    animation: none;
+  }
+}
+
 /* Get discovered: your row (third in the list) breathes a soft blue halo. */
 .disc-you {
   animation: discover-halo 2.8s ease-in-out infinite;
