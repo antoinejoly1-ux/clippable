@@ -52,7 +52,8 @@ export const streamers: Streamer[] = [
     id: "plaqueboymax",
     name: "PlaqueBoyMax",
     platform: "twitch",
-    avatar: m("plaqueboymax.webp"),
+    // A photo of him: his Twitch picture isn't recognisable (client).
+    avatar: m("plaqueboymax-face.webp"),
     photo: m("plaqueboymax-photo-v2.webp"),
     photo2: m("plaqueboymax-photo-2-v2.webp"),
     handle: "plaqueboymax",
