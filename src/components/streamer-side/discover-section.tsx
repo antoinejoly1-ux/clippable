@@ -2,7 +2,7 @@ import { DiscoverOrbit } from "@/components/streamer-side/discover-orbit";
 
 /*
  * Get discovered: once you're whitelisted, clippers find you in the app, right next to the
- * biggest names. Staging: shown as an orbit, you at the centre (main shows the bento).
+ * biggest names. Shown as an orbit: you at the centre, the biggest names around you.
  */
 export function DiscoverSection() {
   return (

@@ -3,7 +3,7 @@ import { streamers } from "@/lib/streamers";
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────────────────
- *  FACES IN THE "GET DISCOVERED" ORBIT (streamer page, staging)
+ *  FACES IN THE "GET DISCOVERED" ORBIT (streamer page)
  * ─────────────────────────────────────────────────────────────────────────────────────────
  *
  *  One list, most important first. Every face appears exactly once.
