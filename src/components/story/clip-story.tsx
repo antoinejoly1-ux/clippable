@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "@/components/button";
-import { site } from "@/lib/site";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { storyClips, storyTiles } from "@/lib/story";
@@ -1288,21 +1286,9 @@ export function ClipStory() {
                 ))}
               </div>
 
-              {/* The CTA spans the proof row below it, so the two read as one block. */}
+              {/* No CTA here (client): the header's button is the one call to action. */}
               <div className="hero-cta mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
-                <Button
-                  href={audience === "streamer" ? "#apply" : site.signupUrl}
-                  size="xl"
-                  className="hero-rise pointer-events-auto [animation-delay:1050ms]"
-                >
-                  {SIDES.map((k) => (
-                    <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
-                      {HERO[k].cta}
-                    </span>
-                  ))}
-                </Button>
-
-                <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
+                <div className="hero-rise flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                   <span aria-hidden="true" className="flex -space-x-2">
                     {streamers.slice(0, 5).map((st) => (
                       <Image

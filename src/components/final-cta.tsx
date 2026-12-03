@@ -1,5 +1,5 @@
 import { Button } from "@/components/button";
-import { LazyVideo } from "@/components/lazy-video";
+import { CtaReel } from "@/components/cta-reel";
 import { site } from "@/lib/site";
 
 export function FinalCta() {
@@ -10,20 +10,8 @@ export function FinalCta() {
       className="mx-auto max-w-[1200px] scroll-mt-4 bg-bg px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24"
     >
       <div className="edge relative isolate flex h-[max(42svh,360px)] items-center justify-center overflow-hidden rounded-[20px] bg-midnight px-6 text-center text-white sm:rounded-[28px]">
-        <LazyVideo
-          poster="/media/cta-kai-poster.webp"
-          sources={[
-            {
-              src: "/media/cta-kai.m.av1.mp4",
-              type: 'video/mp4; codecs="av01.0.04M.10"',
-              media: "(max-width: 767px)",
-            },
-            { src: "/media/cta-kai.m.h264.mp4", type: "video/mp4", media: "(max-width: 767px)" },
-            { src: "/media/cta-kai.av1.mp4", type: 'video/mp4; codecs="av01.0.05M.10"' },
-            { src: "/media/cta-kai.h264.mp4", type: "video/mp4" },
-          ]}
-          className="absolute inset-0 -z-10 size-full object-cover"
-        />
+        {/* Several clips, switching on their own (client) */}
+        <CtaReel className="absolute inset-0 -z-10" />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(1_8_43/0.55),rgb(1_8_43/0.25)_70%)]"

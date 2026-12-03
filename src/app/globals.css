@@ -349,6 +349,36 @@
     transform: scale(0.82);
   }
 }
+/* Step 2: a new clip slides in at the top of the list. */
+@keyframes clip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+/* Step 2: "Clipping live" bar, a light sweeping across. */
+.clip-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--color-electric, #0b5cff), transparent);
+  animation: clip-scan 1.6s linear infinite;
+}
+@keyframes clip-scan {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 260% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip-scan::after {
+    animation: none;
+  }
+}
 @keyframes clip-pop {
   from {
     scale: 0.6;
@@ -2631,8 +2661,27 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
 }
 
 /* Footer: a soft blue tint rising to the bottom, and the faded logo mark in its corner. */
-/* The footer fades from white into a soft blue at the bottom; the corner mark sits in that blue
-   and dissolves upwards into the white. */
+
+/* Event hover: the clip fills the card, fading in between the poster's title and its bottom. */
+.event-video {
+  opacity: 0;
+  scale: 1.04;
+  mask-image: linear-gradient(to bottom, transparent 20%, black 42%, black 70%, transparent 90%);
+  transition:
+    opacity 600ms ease,
+    scale 900ms var(--ease-out-expo);
+}
+.group:hover .event-video {
+  opacity: 1;
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-video {
+    transition: opacity 1ms;
+  }
+}
+
+/* The footer fades from white into a soft blue at the bottom. */
 .footer-tint {
   background: linear-gradient(
     180deg,
@@ -2640,52 +2689,6 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
     color-mix(in oklab, var(--color-blue) 7%, var(--bg)) 55%,
     color-mix(in oklab, var(--color-blue) 18%, var(--bg))
   );
-}
-.footer-corner-mark {
-  fill: color-mix(in oklab, var(--color-blue) 30%, var(--bg));
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.45) 40%, black 85%);
-}
-/* On the black streamer page the mark needs more blue to read. */
-html[data-audience="streamer"] .footer-corner-mark {
-  fill: color-mix(in oklab, var(--color-blue) 62%, var(--bg));
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.7) 40%, black 80%);
-}
-
-/*
- * Event hover: the poster dims and a small player opens over it, following the pointer
- * (--mx / --my, eased in JS), and goes again on leave.
- */
-.event-dim {
-  background: linear-gradient(180deg, rgb(1 8 43 / 0.55), rgb(1 8 43 / 0.75));
-  opacity: 0;
-  transition: opacity 420ms ease;
-}
-.group:hover .event-dim {
-  opacity: 1;
-}
-.event-player {
-  --mx: 0px;
-  --my: 0px;
-  opacity: 0;
-  translate: calc(-50% + var(--mx)) calc(-42% + var(--my));
-  scale: 0.9;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.08),
-    0 30px 70px -18px rgb(0 0 0 / 0.85);
-  transition:
-    opacity 260ms ease,
-    scale 460ms var(--ease-out-expo);
-}
-.group:hover > .event-player {
-  opacity: 1;
-  translate: calc(-50% + var(--mx)) calc(-50% + var(--my));
-  scale: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .event-dim,
-  .event-player {
-    transition: opacity 1ms;
-  }
 }
 
 /* Plan card (after Higgsfield's offer card): a brand-blue frame with a tab, a midnight card. */
@@ -2724,14 +2727,6 @@ html[data-audience="streamer"] .footer-corner-mark {
     linear-gradient(180deg, #070b33, #02041a);
 }
 
-/* Footer pattern: soft white marks, strongest low in the middle, fading into the corners and up. */
-.footer-pattern {
-  opacity: 0.28;
-  mask-image:
-    radial-gradient(120% 90% at 50% 100%, black 0%, rgb(0 0 0 / 0.6) 40%, transparent 75%),
-    linear-gradient(to top, black, transparent 70%);
-  mask-composite: intersect;
-}
 /* The sentence variant has no track of its own (also on the night side). */
 html .audience-switch.sw-sentence {
   background: none;

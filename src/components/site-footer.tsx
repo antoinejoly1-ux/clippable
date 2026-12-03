@@ -32,14 +32,6 @@ const columns = [
   },
 ];
 
-/* One white logo mark per tile, every other row shifted half a tile (two layers), well spaced. */
-const TILE = { w: 334, h: 244 };
-const markSvg = (x: number, y: number) =>
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='179 303 642 394' x='${x}' y='${y}' width='112' height='70'><path fill='white' d='${GLYPH}'/></svg>`;
-const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='${TILE.w}' height='${TILE.h}'>${markSvg(28, 28)}${markSvg(195, 150)}</svg>`,
-)}")`;
-
 /* The page's content width; the footer and the wordmark behind it line up with every section. */
 const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 
@@ -50,15 +42,7 @@ const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
 export function SiteFooter() {
   return (
     <>
-      <footer className="footer-tint page-lift relative isolate z-[1] mb-[32vw] overflow-hidden rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px] md:mb-[min(16vw,192px)]">
-        {/* As on the original site: the logo mark, big and faded, in the right corner */}
-        <svg
-          aria-hidden="true"
-          viewBox="179 303 642 394"
-          className="footer-corner-mark pointer-events-none absolute right-0 -bottom-[14%] -z-10 h-[86%] w-auto -translate-y-5"
-        >
-          <path d={GLYPH} />
-        </svg>
+      <footer className="footer-tint page-lift relative isolate z-[1] mb-[32vw] overflow-hidden rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px] md:mb-[min(22vw,300px)]">
         <div className={`${container} pt-16 pb-8 md:pt-24`}>
           <div className="flex flex-col gap-14 md:flex-row md:justify-between">
             <div>
@@ -110,17 +94,10 @@ export function SiteFooter() {
         className="footer-sky fixed inset-x-0 bottom-0 z-0 h-[min(900px,100svh)]"
       >
         <div className="grain absolute inset-0" />
-        {/* Tablet and desktop: a tilted pattern of small logo marks, fading out to the corners */}
-        <div className="footer-pattern absolute inset-0 hidden overflow-hidden md:block">
-          <div
-            className="absolute -inset-[30%] rotate-[-14deg]"
-            style={{ backgroundImage: PATTERN, backgroundSize: `${TILE.w}px ${TILE.h}px` }}
-          />
-        </div>
         <div
-          className={`${container} footer-mark absolute inset-x-0 bottom-0 h-[min(36vw,470px)] overflow-hidden md:hidden`}
+          className={`${container} footer-mark absolute inset-x-0 bottom-0 h-[min(36vw,470px)] overflow-hidden md:h-[min(24vw,330px)]`}
         >
-          {/* The logo mark, edge to edge, cropped at the bottom and fading out towards the top */}
+          {/* One logo mark, edge to edge (all sizes), cropped at the bottom and fading out towards the top */}
           <svg
             viewBox="179 303 642 394"
             className="block w-full [mask-image:linear-gradient(to_top,black_35%,rgb(0_0_0/0.25))] fill-white"
