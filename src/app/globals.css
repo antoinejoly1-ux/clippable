@@ -1314,7 +1314,7 @@ html:not([data-audience="streamer"]) .switch-label[data-id="clipper"] {
   color: white;
 }
 html[data-audience="streamer"] .switch-label[data-id="streamer"] {
-  color: var(--color-midnight);
+  color: white;
 }
 
 /* Night header: the nav, Log in and logo sit on dark glass so they read over the bright crown. */
@@ -1331,13 +1331,10 @@ html[data-audience="streamer"] .hdr-cta:hover {
   background: var(--color-sky) !important;
 }
 
-/* Night switch: glass track, white thumb, dark active label. */
+/* Night switch: glass track; the thumb stays brand blue with a white label. */
 html[data-audience="streamer"] .audience-switch {
   background: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.16);
-}
-html[data-audience="streamer"] .switch-thumb {
-  background: #fff;
 }
 
 /* Night surfaces: every card keeps an edge; light product windows get a hairline + depth. */

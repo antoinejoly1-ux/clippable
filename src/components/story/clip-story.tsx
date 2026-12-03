@@ -107,7 +107,7 @@ function AudienceSwitch({
       // Like a toggle: a click anywhere on the switch (either label, or its edge) goes to the
       // other side, even on the side that's already chosen.
       onClick={onToggle}
-      className="audience-switch hero-rise pointer-events-auto relative grid grid-cols-2 rounded-[14px] border border-white/80 bg-white/55 p-1 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:60ms]"
+      className="audience-switch hero-rise pointer-events-auto relative grid grid-cols-2 rounded-[14px] border border-white/80 bg-white/55 p-1 shadow-[0_10px_30px_-18px_rgb(1_8_43/0.4)] backdrop-blur-md [animation-delay:1000ms]"
       onKeyDown={(e) => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           e.preventDefault();
@@ -120,7 +120,7 @@ function AudienceSwitch({
       {/* The thumb slides under the chosen option. */}
       <span
         aria-hidden="true"
-        className="switch-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[10px] bg-midnight shadow-[0_6px_16px_-6px_rgb(1_8_43/0.6)]"
+        className="switch-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[10px] bg-[linear-gradient(180deg,#3f80ff_0%,#1f55e0_55%,var(--color-royal)_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_20px_-8px_rgb(0_97_255/0.8)]"
       />
       {options.map((o) => {
         const on = value === o.id;
@@ -902,13 +902,9 @@ export function ClipStory() {
             }}
             className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pt-20 text-center [@media(max-height:520px)]:pt-14"
           >
-            <AudienceSwitch
-              value={audience}
-              onToggle={() => switchAudience(target.current === "clipper" ? "streamer" : "clipper")}
-            />
             <h1
               id="hero-title"
-              className="mt-7 text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(calc((100vw_-_2rem)/5.4),6rem)] [@media(max-height:520px)]:mt-3"
+              className="text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(calc((100vw_-_2rem)/5.4),6rem)] [@media(max-height:520px)]:mt-3"
             >
               {/* Real text for crawlers and screen readers; the animated letters are aria-hidden. */}
               {SIDES.map((k) => (
@@ -995,9 +991,15 @@ export function ClipStory() {
               ))}
             </div>
 
-            {/* No CTA here (client): the header's button is the one call to action. */}
-            <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
-              <div className="hero-rise flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
+            {/* The switch sits here (client): no CTA in the hero, the header's button is the one. */}
+            <div className="mt-8 inline-flex flex-col items-center [@media(max-height:520px)]:mt-5">
+              <AudienceSwitch
+                value={audience}
+                onToggle={() =>
+                  switchAudience(target.current === "clipper" ? "streamer" : "clipper")
+                }
+              />
+              <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                 <span aria-hidden="true" className="flex -space-x-2">
                   {streamers.slice(0, 5).map((st) => (
                     <Image
