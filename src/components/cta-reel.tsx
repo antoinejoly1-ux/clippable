@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 /** The clips the final banner cycles through, in this order. Add a line to add a clip. */
 const REEL: { base: string; poster?: string }[] = [
   { base: "/media/signup/lacy", poster: "/media/signup/lacy.webp" },
-  { base: "/media/signup/pbm", poster: "/media/signup/pbm.webp" },
+  // Cropped above its burned-in captions, so the banner stays clean (client).
+  { base: "/media/signup/pbm-clean", poster: "/media/signup/pbm-clean.webp" },
   { base: "/media/hero-n3on3.m", poster: "/media/hero-n3on3-poster.webp" },
   { base: "/media/events/clip-gta6" },
   { base: "/media/events/clip-streamer-university" },
