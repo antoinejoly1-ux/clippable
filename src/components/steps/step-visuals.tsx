@@ -286,99 +286,128 @@ export function SetupVisual() {
 /* 02 · Clip it: clips are made one by one into a grid                  */
 /* ─────────────────────────────────────────────────────────────────── */
 
-const GRID = 15; // clips shown; a 16th "+" tile says there are more
-const GRID_MS = 180;
+const CLIP_TITLES = [
+  "Lacy reacts to the new drop",
+  "Chat loses it after the clutch",
+  "Calls out the whole lobby",
+  "Unboxing goes wrong live",
+  "The 1v3 nobody expected",
+  "Reacts to the trailer",
+  "Rage quit, then the comeback",
+  "Hits the impossible shot",
+];
+const SHOWN = 4; // cards in the list at once
+const NEXT_MS = 1700; // a new clip lands this often
 
 export function ClipVisual() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [made, setMade] = useState(0);
+  // How many clips have landed so far; the list shows the newest SHOWN of them.
+  const [count, setCount] = useState(SHOWN - 1);
 
   useWhileVisible(rootRef, () => {
-    if (reducedMotion()) {
-      const t = window.setTimeout(() => setMade(GRID), 0);
-      return () => window.clearTimeout(t);
-    }
-    let n = 0;
-    let timer: number;
-    const tick = () => {
-      if (n >= GRID) {
-        timer = window.setTimeout(() => {
-          n = 0;
-          setMade(0);
-          timer = window.setTimeout(tick, 500);
-        }, 1800);
-        return;
-      }
-      n += 1;
-      setMade(n);
-      timer = window.setTimeout(tick, GRID_MS);
-    };
-    timer = window.setTimeout(tick, 300);
-    return () => window.clearTimeout(timer);
+    if (reducedMotion()) return () => {};
+    const timer = window.setInterval(() => setCount((c) => c + 1), NEXT_MS);
+    return () => window.clearInterval(timer);
   });
+
+  const cards = Array.from({ length: SHOWN }, (_, k) => count - k).filter((n) => n >= 0);
 
   return (
     <div
       ref={rootRef}
-      className="flex w-[min(17rem,100%)] flex-col items-center"
+      className="ui-window w-[min(24rem,100%)] overflow-hidden rounded-[12px] border border-border bg-bg shadow-[0_24px_48px_-28px_rgb(1_8_43/0.45)]"
       aria-hidden="true"
     >
-      {/* The stream being watched */}
-      <div className="relative aspect-video w-[62%] overflow-hidden rounded-[10px] bg-midnight shadow-[0_18px_36px_-22px_rgb(1_8_43/0.55)]">
-        <LazyVideo
-          poster="/media/steps/lacy-stream.webp"
-          sources={[
-            { src: "/media/steps/lacy-stream.av1.mp4", type: 'video/mp4; codecs="av01.0.04M.10"' },
-            { src: "/media/steps/lacy-stream.h264.mp4", type: "video/mp4" },
-          ]}
-          className="absolute inset-0 size-full object-cover"
+      {/* The streamer's page in the portal, as in Live Streams */}
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <Image
+          src={pick("lacy").avatar}
+          alt=""
+          width={22}
+          height={22}
+          className="size-[22px] rounded-full object-cover"
         />
-        <p className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-[3px] bg-midnight/70 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.08em] text-white uppercase backdrop-blur">
-          <span className="size-1 animate-live rounded-full bg-live" />
-          Live
-        </p>
+        <span className="text-[12px] font-semibold text-fg">Lacy</span>
+        <span className="flex items-center gap-1 text-[10px] font-medium text-live">
+          <span className="size-1.5 animate-live rounded-full bg-live" />
+          Live now
+        </span>
+        <span className="ml-auto rounded-[6px] bg-[color-mix(in_oklab,var(--color-blue)_12%,white)] px-2 py-0.5 text-[10px] font-semibold text-royal">
+          ✓ Following
+        </span>
       </div>
 
-      {/* Content flowing from the stream into the clipper */}
-      <div className="relative flex h-10 w-4 flex-col items-center">
-        <span className="feed-line w-[2px] flex-1 rounded-full" />
-        <svg viewBox="0 0 10 6" className="-mt-px h-1.5 w-2.5 text-electric">
-          <path d="M0 0h10L5 6Z" fill="currentColor" />
-        </svg>
-      </div>
-
-      <div className="ui-window w-full rounded-[12px] border border-border bg-bg p-2.5 shadow-[0_24px_48px_-28px_rgb(1_8_43/0.45)]">
-        <div className="mb-2 flex items-center justify-between px-0.5 text-[11px]">
-          <span className="font-medium text-fg">Making clips</span>
-          <span className="font-mono text-fg-muted tabular-nums">{made}</span>
-        </div>
-        <ul className="grid grid-cols-8 gap-1">
-          {Array.from({ length: GRID }, (_, k) => (
-            <li
-              key={k}
-              className="relative aspect-[9/16] overflow-hidden rounded-[3px] border border-dashed border-border"
-            >
-              {k < made && (
-                <span className="absolute inset-0 animate-[clip-pop_300ms_var(--ease-out-expo)_both]">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-2.5 p-2.5">
+        {/* Left: clips arriving in real time, newest on top */}
+        <div className="flex min-w-0 flex-col">
+          <p className="mb-1.5 flex items-center justify-between px-0.5 text-[10px] text-fg-muted">
+            <span className="font-medium text-fg">New clips</span>
+            <span className="font-mono tabular-nums">{count + 1}</span>
+          </p>
+          <ul className="relative flex h-[12.5rem] flex-col gap-1.5 overflow-hidden">
+            {cards.map((n, k) => (
+              <li
+                key={n}
+                className={`flex shrink-0 items-center gap-2 rounded-[7px] border border-border bg-bg-subtle p-1.5 ${
+                  k === 0 ? "animate-[clip-in_520ms_var(--ease-out-expo)_both]" : ""
+                }`}
+              >
+                <span className="relative aspect-[9/16] w-7 shrink-0 overflow-hidden rounded-[4px] bg-midnight">
                   <Image
-                    src={`/media/steps/lacy-clip-${(k % 15) + 1}.webp`}
+                    src={`/media/steps/lacy-clip-${(n % 15) + 1}.webp`}
                     alt=""
                     fill
-                    sizes="32px"
+                    sizes="28px"
                     className="object-cover"
                   />
                 </span>
-              )}
-            </li>
-          ))}
-          <li
-            className={`flex aspect-[9/16] items-center justify-center rounded-[3px] bg-bg-subtle text-[13px] font-semibold text-fg-muted transition-opacity duration-300 ${
-              made >= GRID ? "opacity-100" : "opacity-40"
-            }`}
-          >
-            +
-          </li>
-        </ul>
+                <span className="min-w-0">
+                  <span className="block truncate text-[10px] leading-tight font-medium text-fg">
+                    {CLIP_TITLES[n % CLIP_TITLES.length]}
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1 text-[9px] text-fg-muted">
+                    {k === 0 ? (
+                      <span className="rounded-[3px] bg-live px-1 font-semibold text-white">
+                        just now
+                      </span>
+                    ) : (
+                      <span>{k * 2} min ago</span>
+                    )}
+                    <span>· 0:{String(12 + ((n * 7) % 40)).padStart(2, "0")}</span>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Right: the stream itself */}
+        <div className="flex min-w-0 flex-col">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] bg-midnight">
+            <LazyVideo
+              poster="/media/steps/lacy-stream.webp"
+              sources={[
+                {
+                  src: "/media/steps/lacy-stream.av1.mp4",
+                  type: 'video/mp4; codecs="av01.0.04M.10"',
+                },
+                { src: "/media/steps/lacy-stream.h264.mp4", type: "video/mp4" },
+              ]}
+              className="absolute inset-0 size-full object-cover"
+            />
+            <p className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-[3px] bg-live px-1.5 py-0.5 font-mono text-[8px] font-semibold tracking-[0.08em] text-white uppercase">
+              <span className="size-1 animate-live rounded-full bg-white" />
+              Live
+            </p>
+            <p className="absolute top-1.5 right-1.5 rounded-[3px] bg-midnight/70 px-1.5 py-0.5 font-mono text-[8px] text-white tabular-nums backdrop-blur">
+              22.4K
+            </p>
+          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-[10px] text-fg-muted">
+            <span className="clip-scan relative h-1 flex-1 overflow-hidden rounded-full bg-bg-subtle" />
+            Clipping live
+          </p>
+        </div>
       </div>
     </div>
   );

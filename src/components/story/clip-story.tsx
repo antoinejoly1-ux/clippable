@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "@/components/button";
-import { site } from "@/lib/site";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { storyClips, storyTiles } from "@/lib/story";
@@ -60,7 +58,6 @@ const HERO: Record<
     /** Phones: start a new line before the player (the lead fills the first line). */
     breakBeforeSlot?: boolean;
     sub: React.ReactNode;
-    cta: string;
     proof: [string, string];
   }
 > = {
@@ -75,7 +72,6 @@ const HERO: Record<
         time. No limits, no credits, no restrictions.
       </>
     ),
-    cta: "Start clipping now",
     proof: ["100+ streamer campaigns", "on Kick and Twitch"],
   },
   streamer: {
@@ -84,7 +80,6 @@ const HERO: Record<
     tail: ["clipping"],
     breakBeforeSlot: true,
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
-    cta: "Apply as a streamer",
     proof: ["N3on and 100+ streamers", "already getting clipped"],
   },
 };
@@ -1000,21 +995,9 @@ export function ClipStory() {
               ))}
             </div>
 
-            {/* The CTA spans the proof row below it, so the two read as one block. */}
+            {/* No CTA here (client): the header's button is the one call to action. */}
             <div className="mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
-              <Button
-                href={audience === "streamer" ? "#apply" : site.signupUrl}
-                size="xl"
-                className="hero-rise pointer-events-auto [animation-delay:1050ms]"
-              >
-                {SIDES.map((k) => (
-                  <span key={k} data-side={k} className={swapped ? "swap-in" : ""}>
-                    {HERO[k].cta}
-                  </span>
-                ))}
-              </Button>
-
-              <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
+              <div className="hero-rise flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                 <span aria-hidden="true" className="flex -space-x-2">
                   {streamers.slice(0, 5).map((st) => (
                     <Image
