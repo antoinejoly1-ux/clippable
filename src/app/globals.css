@@ -2114,3 +2114,12 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
     radial-gradient(60% 60% at 100% 100%, rgb(58 28 196 / 0.3), transparent 70%),
     linear-gradient(180deg, #070b33, #02041a);
 }
+
+/* Footer social badges: the steps cards' soft blue fade (client). */
+.social-badge {
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg) 15%,
+    color-mix(in oklab, var(--color-electric) 16%, var(--color-bg))
+  );
+}

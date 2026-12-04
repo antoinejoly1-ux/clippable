@@ -11,6 +11,8 @@ const LINKS: NavLink[] = [
   { label: "How it works", href: "#steps", side: "clipper" },
   { label: "Events", href: "#events", side: "clipper" },
   { label: "Pricing", href: "/pricing", side: "clipper" },
+  // Streamer side: the way back to the clipper side (client).
+  { label: "Clippers", href: "/?for=clipper", side: "streamer" },
   { label: "How it works", href: "#streamer-how", side: "streamer" },
   { label: "Get discovered", href: "#discovered", side: "streamer" },
   { label: "Apply", href: "#apply", side: "streamer" },
