@@ -69,7 +69,7 @@ export function EventCard({ e }: { e: EventItem }) {
             loop
             playsInline
             preload="none"
-            className="event-video absolute inset-x-0 bottom-0 w-full object-cover"
+            className="event-video absolute inset-0 size-full object-cover"
             style={
               (e.videoTop
                 ? { top: e.videoTop, height: "auto", "--fade-top": "0%" }
