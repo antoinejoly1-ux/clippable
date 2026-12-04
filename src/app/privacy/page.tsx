@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
-import { site } from "@/lib/site";
+import { site, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How Clippable collects, uses and protects personal data, including sign-in with Google, Instagram and TikTok, payouts, and your privacy rights.",
-  alternates: { canonical: "/privacy" },
+  ...pageMeta({
+    title: "Privacy Policy",
+    description:
+      "How Clippable collects, uses and protects personal data, including sign-in with Google, Instagram and TikTok, payouts, and your privacy rights.",
+    path: "/privacy",
+  }),
 };
 
 const L = site.legal;

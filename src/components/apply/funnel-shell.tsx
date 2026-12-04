@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 /** Calm frame for the steps after applying: the logo, a way back, and the page centred. */
 export function FunnelShell({
   children,
-  backHref = "/?for=streamer",
+  backHref = "/streamers",
 }: {
   children: ReactNode;
   backHref?: string;

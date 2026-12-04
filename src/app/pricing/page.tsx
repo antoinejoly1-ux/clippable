@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { PlanCard } from "@/components/apply/plan-card";
 import { PricingShell } from "@/components/apply/pricing-shell";
 import { clipperCheckoutUrl } from "@/lib/offer";
-import { site } from "@/lib/site";
+import { site, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Pricing",
-  description:
-    "One plan for clippers: unlimited clips from every whitelisted streamer, in real time, ready to post. Beta pricing while in beta.",
-  alternates: { canonical: "/pricing" },
+  ...pageMeta({
+    title: "Pricing",
+    description:
+      "One plan for clippers: unlimited clips from every whitelisted streamer, in real time, ready to post. Beta pricing while in beta.",
+    path: "/pricing",
+  }),
 };
 
 /* Pricing for clippers: one line, then the one plan. */
