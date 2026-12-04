@@ -35,7 +35,7 @@ const campaigns = [
     tag: "Streamer",
     cpm: "$0.40",
     views: "1.3M",
-    image: "/media/streamers/n3on-campaign-v2.webp",
+    image: "/media/streamers/n3on-campaign-v3.webp",
   },
 ] as const;
 
