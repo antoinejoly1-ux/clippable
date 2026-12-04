@@ -102,9 +102,15 @@ const HERO: Record<
     tail: ["clipping"],
     breakBeforeSlot: true,
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
-    proof: ["N3on and 100+ streamers", "already getting clipped"],
+    proof: ["Kai Cenat and 100+ streamers", "already getting clipped"],
   },
 };
+
+/** The faces beside the hero's proof line: Kai first (the streamer side names him), then the rest. */
+const PROOF_FACES = [
+  ...streamers.filter((x) => x.id === "kaicenat"),
+  ...streamers.filter((x) => x.id !== "kaicenat"),
+].slice(0, 5);
 
 /**
  * "I'm a clipper / I'm a streamer": a sliding thumb inside a pill track. Until the visitor
@@ -1322,7 +1328,7 @@ export function ClipStory() {
               />
               <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                 <span aria-hidden="true" className="flex -space-x-2">
-                  {streamers.slice(0, 5).map((st) => (
+                  {PROOF_FACES.map((st) => (
                     <Image
                       key={st.id}
                       src={st.avatar}

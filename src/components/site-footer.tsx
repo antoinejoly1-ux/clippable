@@ -1,4 +1,3 @@
-import { Logo } from "@/components/logo";
 import { SocialLinks } from "@/components/social-links";
 import { site } from "@/lib/site";
 
@@ -77,10 +76,8 @@ export function SiteFooter() {
             </nav>
           </div>
 
-          <div className="mt-16 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between md:mt-24">
-            <a href="#top" aria-label="Clippable, back to top" className="text-lg">
-              <Logo />
-            </a>
+          {/* No second logo here: the big wordmark below is the footer's one logo (client). */}
+          <div className="mt-16 border-t border-border pt-6 md:mt-24">
             <p className="text-sm text-fg-muted">
               © <CopyrightYear /> Clippable. Built for clippers and streamers.
             </p>
