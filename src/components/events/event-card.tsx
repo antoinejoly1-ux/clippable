@@ -9,8 +9,8 @@ export type EventItem = {
   image: string;
   /** Optional clip of the moment itself (path without extension: .av1.mp4 / .h264.mp4). */
   video?: string;
-  /** Where the clip starts fading in from the top, so a tall poster title stays clear (default 12%). */
-  fadeTop?: string;
+  /** Where the clip starts, so the poster\'s logo above it stays visible. */
+  videoTop?: string;
 };
 
 /**
@@ -69,8 +69,12 @@ export function EventCard({ e }: { e: EventItem }) {
             loop
             playsInline
             preload="none"
-            className="event-video absolute inset-0 size-full object-cover"
-            style={e.fadeTop ? ({ "--fade-top": e.fadeTop } as CSSProperties) : undefined}
+            className="event-video absolute inset-x-0 bottom-0 w-full object-cover"
+            style={
+              (e.videoTop
+                ? { top: e.videoTop, height: "auto", "--fade-top": "0%" }
+                : {}) as CSSProperties
+            }
           >
             <source src={`${e.video}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
             <source src={`${e.video}.h264.mp4`} type="video/mp4" />
