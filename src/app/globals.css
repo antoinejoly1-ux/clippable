@@ -2918,3 +2918,12 @@ html .audience-switch.sw-sentence {
   box-shadow: none;
   backdrop-filter: none;
 }
+
+/* Footer social badges: the steps cards' soft blue fade (client). */
+.social-badge {
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg) 15%,
+    color-mix(in oklab, var(--color-electric) 16%, var(--color-bg))
+  );
+}
