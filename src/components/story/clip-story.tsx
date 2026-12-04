@@ -28,8 +28,6 @@ const T = {
   // Streamer side: the full-screen stream docks into the portal's Live Streams view…
   dock: [0.27, 0.42],
   panel: [0.3, 0.4],
-  // …and clips come through on the left, one after another.
-  feed: [0.44, 0.84],
 } as const;
 
 /** Streamer side: clips that arrive in the portal's Recent clips list (newest on top). */
@@ -46,7 +44,8 @@ const PORTAL_CHIPS = ["kaicenat", "n3on", "plaqueboymax", "lacy", "blueface"];
 /** The stream each side's story is told with. */
 const STORY_STREAM = {
   clipper: { base: "/media/hero-n3on3", poster: "/media/hero-n3on3-poster.webp" },
-  streamer: { base: "/media/cta-kai", poster: "/media/cta-kai-poster.webp" },
+  // Kai's stream, cropped above its burned-in captions (client).
+  streamer: { base: "/media/kai-stream", poster: "/media/kai-stream-poster.webp" },
 } as const;
 
 const INTRO_MS = 2400; // how long the load animation keeps the player glued to its slot
@@ -498,6 +497,20 @@ export function ClipStory() {
       };
     };
     let lastArrived = -1;
+    let feedCount = 0;
+    let feedTimer = 0;
+    const FEED_MS = 620; // a new clip lands this often once the stream has docked
+    const showArrived = (arrived: number) => {
+      if (arrived === lastArrived) return;
+      lastArrived = arrived;
+      portalCardRefs.current.forEach((card, j) => {
+        if (!card) return;
+        card.dataset.on = String(j < arrived);
+        card.dataset.newest = String(j === arrived - 1);
+        card.style.setProperty("--slot", String(Math.max(0, arrived - 1 - j)));
+      });
+      if (portalCountRef.current) portalCountRef.current.textContent = String(arrived);
+    };
     let lastPortal = "";
     const place = (
       el: HTMLElement | null,
@@ -535,7 +548,11 @@ export function ClipStory() {
       const br = lerp(slotRect.r, mobile ? 14 : 18, g);
       // Streamer side: after growing, the stream docks into the portal's Live Streams view.
       const sm = document.documentElement.dataset.audience === "streamer";
-      const pl = sm ? portalLayout(full) : null;
+      // At the end the panel slides down to make room for the statement above it.
+      const band = mobile ? 84 : 104;
+      const ts = sm ? easeOut(seg(p, T.text)) : 0;
+      const pf = { x: full.x, y: full.y + band * ts, w: full.w, h: full.h - band * ts };
+      const pl = sm ? portalLayout(pf) : null;
       const dk = pl ? easeInOut(seg(p, T.dock)) : 0;
       const fx = pl ? lerp(bx, pl.stream.x, dk) : bx;
       const fy = pl ? lerp(by, pl.stream.y, dk) : by;
@@ -572,29 +589,33 @@ export function ClipStory() {
       if (pl && portal) {
         /* ── Streamer side: the portal fades in around the docked stream ── */
         const po = easeOut(seg(p, T.panel));
-        const pKey = `${full.x}|${full.y}|${full.w}|${full.h}|${po.toFixed(3)}`;
+        const pKey = `${pf.x}|${pf.y.toFixed(1)}|${pf.w}|${pf.h.toFixed(1)}|${po.toFixed(3)}`;
         if (pKey !== lastPortal) {
           lastPortal = pKey;
-          portal.style.transform = `translate3d(${full.x}px, ${full.y}px, 0)`;
-          portal.style.width = `${full.w}px`;
-          portal.style.height = `${full.h}px`;
+          portal.style.transform = `translate3d(${pf.x}px, ${pf.y}px, 0)`;
+          portal.style.width = `${pf.w}px`;
+          portal.style.height = `${pf.h}px`;
           portal.style.opacity = String(po);
           portal.style.visibility = po > 0 ? "visible" : "hidden";
-          place(portalListRef.current, pl.list, full);
-          place(portalInfoRef.current, pl.info, full);
+          place(portalListRef.current, pl.list, pf);
+          place(portalInfoRef.current, pl.info, pf);
         }
-        // Clips come through one after another, newest on top.
-        const arrived = Math.round(seg(p, T.feed) * PORTAL_CLIPS.length);
-        if (arrived !== lastArrived) {
-          lastArrived = arrived;
-          portalCardRefs.current.forEach((card, j) => {
-            if (!card) return;
-            const on = j < arrived;
-            card.dataset.on = String(on);
-            card.dataset.newest = String(j === arrived - 1);
-            card.style.setProperty("--slot", String(Math.max(0, arrived - 1 - j)));
-          });
-          if (portalCountRef.current) portalCountRef.current.textContent = String(arrived);
+        // Clips come through one after another, newest on top. Once the stream has docked
+        // they keep coming on their own (one scroll is enough); scrolling back resets them.
+        if (p >= T.dock[1] - 0.01) {
+          if (!feedTimer && feedCount < PORTAL_CLIPS.length) {
+            const tick = () => {
+              feedCount += 1;
+              showArrived(feedCount);
+              feedTimer = feedCount < PORTAL_CLIPS.length ? window.setTimeout(tick, FEED_MS) : 0;
+            };
+            feedTimer = window.setTimeout(tick, feedCount === 0 ? 150 : FEED_MS);
+          }
+        } else if (feedCount > 0 || feedTimer) {
+          window.clearTimeout(feedTimer);
+          feedTimer = 0;
+          feedCount = 0;
+          showArrived(0);
         }
         // Nothing of the clipper story shows here.
         for (let i = 0; i < N; i++) {
@@ -611,7 +632,16 @@ export function ClipStory() {
         }
         box.style.visibility = "visible";
         const text = textRef.current;
-        if (text) text.style.visibility = "hidden";
+        if (text) {
+          // "Your stream, clipped automatically." then "Ready to post.", in the band above.
+          const size = mobile ? 26 : 46;
+          text.style.fontSize = `${size}px`;
+          text.style.whiteSpace = mobile ? "normal" : "nowrap";
+          text.style.width = `${W - 32}px`;
+          text.style.opacity = String(ts);
+          text.style.transform = `translate3d(0, ${full.y + (band * ts) / 2 - 4 + (1 - ts) * 14}px, 0) translateY(-50%)`;
+          text.style.visibility = ts > 0 ? "visible" : "hidden";
+        }
         if (!reduced) {
           setHeroPlaying(inView);
           setTilesPlaying(false);
@@ -622,7 +652,10 @@ export function ClipStory() {
         portal.style.visibility = "hidden";
         portal.style.opacity = "0";
         lastPortal = "";
-        lastArrived = -1;
+        window.clearTimeout(feedTimer);
+        feedTimer = 0;
+        feedCount = 0;
+        showArrived(0);
       }
 
       /* ── 2 · Cut into a grid (2 rows × 4 across; 4 × 2 on phones) ─────── */
@@ -907,6 +940,7 @@ export function ClipStory() {
       if (raf) cancelAnimationFrame(raf);
       if (introRaf) cancelAnimationFrame(introRaf);
       postTimers.forEach((t) => window.clearTimeout(t));
+      window.clearTimeout(feedTimer);
     };
   }, []);
 
@@ -1307,8 +1341,14 @@ export function ClipStory() {
               data-msg="a"
               className="story-msg invisible mx-auto grid place-items-center leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
             >
-              <span className="story-msg-a">Unlimited clips.</span>
-              <span className="story-msg-b">While it&apos;s happening live.</span>
+              <span className="story-msg-a">
+                <span data-side="clipper">Unlimited clips.</span>
+                <span data-side="streamer">Your stream, clipped automatically.</span>
+              </span>
+              <span className="story-msg-b">
+                <span data-side="clipper">While it&apos;s happening live.</span>
+                <span data-side="streamer">Ready to post.</span>
+              </span>
             </p>
           </div>
 
