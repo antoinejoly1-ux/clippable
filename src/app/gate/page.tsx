@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { gateMode } from "@/lib/gate";
 import { LogoMark } from "@/components/logo";
 import { GateForm } from "./gate-form";
 
@@ -9,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function GatePage() {
+  // Once the site is public there's nothing behind this page.
+  if (gateMode() !== "on") notFound();
   return (
     <main
       id="main"

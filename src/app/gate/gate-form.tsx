@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
-type State = "idle" | "checking" | "wrong" | "open";
+type State = "idle" | "checking" | "wrong" | "open" | "locked";
 
 /** Password field. Shakes on a miss; on success the page floods white and the site opens. */
 export function GateForm() {
@@ -30,7 +30,7 @@ export function GateForm() {
         setState("open");
         window.setTimeout(() => window.location.assign(data.next ?? "/"), 650);
       } else {
-        setState("wrong");
+        setState(res.status === 429 ? "locked" : "wrong");
         inputRef.current?.select();
       }
     } catch {
@@ -76,7 +76,11 @@ export function GateForm() {
         </button>
       </form>
       <p id="gate-status" role="status" className="mt-3 h-5 text-sm text-fg-muted">
-        {state === "wrong" ? "That's not it. Try again." : ""}
+        {state === "wrong"
+          ? "That's not it. Try again."
+          : state === "locked"
+            ? "Too many tries. Wait 15 minutes, then try again."
+            : ""}
       </p>
       {/* Success: white floods up from the field, then the site loads. */}
       <div

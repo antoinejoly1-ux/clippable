@@ -70,9 +70,22 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Old links to the streamer side ("/?for=streamer") go to its own page.
+    return [
+      {
+        source: "/",
+        has: [{ type: "query", key: "for", value: "streamers?" }],
+        destination: "/streamers",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      // API answers are per request: never cached by the browser or the CDN.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       // Media filenames aren't content-hashed, so cache for a week and revalidate in the background.
       {
         source: "/media/:path*",

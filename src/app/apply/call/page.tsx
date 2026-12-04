@@ -3,13 +3,17 @@ import { AppliedAs, BookingFrame } from "@/components/apply/applicant";
 import { FunnelShell } from "@/components/apply/funnel-shell";
 import { Button } from "@/components/button";
 import { bookingUrl } from "@/lib/offer";
-import { site } from "@/lib/site";
+import { site, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Book a call",
-  description:
-    "Bigger channels work with the Clippable team directly. Pick a time to talk about clipping your streams.",
-  alternates: { canonical: "/apply/call" },
+  ...pageMeta({
+    title: "Book a call",
+    description:
+      "Bigger channels work with the Clippable team directly. Pick a time to talk about clipping your streams.",
+    path: "/apply/call",
+  }),
+  // A step after applying: reachable from the form, not a search landing page.
+  robots: { index: false, follow: true },
 };
 
 /* After applying (bigger channels): straight to the team's calendar. */

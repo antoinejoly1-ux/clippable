@@ -1,5 +1,4 @@
 import { FaqList } from "@/components/faq-list";
-import { JsonLd } from "@/components/json-ld";
 import { faq, streamerFaq } from "@/lib/faq";
 
 export function FaqSection() {
@@ -22,17 +21,7 @@ export function FaqSection() {
           </div>
         </div>
       </div>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faq.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }}
-      />
+      {/* No FAQPage markup here: /faq carries it for every question, once for the whole site. */}
     </section>
   );
 }
