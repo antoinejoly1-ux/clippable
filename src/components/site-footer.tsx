@@ -5,7 +5,7 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "Streamers", href: "#streamers" },
+      { label: "Streamers", href: "/streamers" },
       { label: "How it works", href: "#steps" },
       { label: "Events", href: "#events" },
       { label: "Pricing", href: "/pricing" },
@@ -38,7 +38,8 @@ const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6";
  * White footer panel with rounded bottom corners. Scrolling past it uncovers the
  * giant wordmark fixed behind the page, set to the same width as the content.
  */
-export function SiteFooter() {
+/** `base` points the homepage's section links back at it from other pages ("/#steps"). */
+export function SiteFooter({ base = "" }: { base?: string }) {
   return (
     <>
       <footer className="footer-tint page-lift relative isolate z-[1] mb-[32vw] overflow-hidden rounded-b-[24px] bg-bg shadow-[0_24px_48px_-32px_rgb(1_8_43/0.25)] sm:rounded-b-[40px] md:mb-[calc(min(1200px,100vw-3rem)*0.24+min(1.5vw,20px)+8px)]">
@@ -63,7 +64,7 @@ export function SiteFooter() {
                     {col.links.map((l) => (
                       <li key={l.label}>
                         <a
-                          href={l.href}
+                          href={l.href.startsWith("#") ? base + l.href : l.href}
                           className="relative inline-flex min-h-7 items-center text-[15px] text-fg underline decoration-transparent underline-offset-4 transition-[text-decoration-color] after:absolute after:-inset-x-2 after:-inset-y-[2px] after:content-[''] hover:decoration-current"
                         >
                           {l.label}

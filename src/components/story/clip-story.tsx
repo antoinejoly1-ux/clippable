@@ -282,6 +282,14 @@ export function ClipStory() {
     document.documentElement.dataset.switched = "true"; // the itch stops once they've tried it
     try {
       localStorage.setItem("audience", next);
+      // Keep the address in step with the side: "/" for clippers, "/streamers" for streamers.
+      const path = location.pathname;
+      if (path === "/" || path === "/streamers")
+        history.replaceState(
+          history.state,
+          "",
+          (next === "streamer" ? "/streamers" : "/") + location.hash,
+        );
     } catch {}
     const root = document.documentElement;
     const toRight = next === "streamer";

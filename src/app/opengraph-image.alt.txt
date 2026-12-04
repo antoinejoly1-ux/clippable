@@ -1,1 +1,1 @@
-Clippable: make clips instantly. Kick and Twitch streams, clipped into vertical videos while they're live.
+Clippable: clips in real time. Kick and Twitch streams, clipped into ready-to-post videos while they're live.
