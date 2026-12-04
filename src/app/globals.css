@@ -353,21 +353,52 @@
 .portal-card {
   --slot: 0;
   opacity: 0;
-  transform: translateY(calc(var(--slot) * (100% + 8px) - 18px)) scale(0.97);
+  transform: translateY(calc(var(--slot) * (100% + 10px) - 22px)) scale(0.96);
   transition:
     transform 520ms var(--ease-out-expo),
     opacity 320ms ease;
 }
 .portal-card[data-on="true"] {
   opacity: 1;
-  transform: translateY(calc(var(--slot) * (100% + 8px)));
+  transform: translateY(calc(var(--slot) * (100% + 10px)));
 }
+/* Each clip's "Ready to post" tag: shows a beat after the card lands. */
 .portal-new {
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 300ms ease 350ms;
 }
-.portal-card[data-newest="true"] .portal-new {
+.portal-card[data-on="true"] .portal-new {
   opacity: 1;
+}
+/* "+1 clip" pops above "Clipping live" with each new clip. */
+.portal-flash {
+  opacity: 0;
+}
+.portal-flash-on {
+  animation: portal-flash 900ms var(--ease-out-expo) both;
+}
+@keyframes portal-flash {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.8;
+  }
+  20% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+/* The streamer story is shorter: zoom in, dock, and the clips arrive on their own. */
+html[data-audience="streamer"] .story-section {
+  height: 260svh;
 }
 @media (prefers-reduced-motion: reduce) {
   .portal-card {
