@@ -35,7 +35,7 @@ export function StepsSection() {
                 step: 2,
                 visual: <ClipVisual />,
                 heading: "Get clips live",
-                body: "Cut, captioned and ready to post.",
+                body: "Cut live and ready to post.",
               },
               {
                 step: 3,
