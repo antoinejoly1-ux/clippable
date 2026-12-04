@@ -27,7 +27,7 @@ const campaigns = [
     tag: "Streamer",
     cpm: "$0.40",
     views: "2.1M",
-    image: "/media/streamers/kaicenat-campaign.webp",
+    image: "/media/streamers/kaicenat-campaign-v2.webp",
   },
   {
     id: "n3on",
