@@ -2844,7 +2844,13 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
 .event-video {
   opacity: 0;
   scale: 1.04;
-  mask-image: linear-gradient(to bottom, transparent 12%, black 30%, black 82%, transparent 97%);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--fade-top, 12%),
+    black calc(var(--fade-top, 12%) + 18%),
+    black 82%,
+    transparent 97%
+  );
   transition:
     opacity 600ms ease,
     scale 900ms var(--ease-out-expo);

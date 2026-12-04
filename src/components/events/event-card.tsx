@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 export type EventItem = {
   id: string;
@@ -9,6 +9,8 @@ export type EventItem = {
   image: string;
   /** Optional clip of the moment itself (path without extension: .av1.mp4 / .h264.mp4). */
   video?: string;
+  /** Where the clip starts fading in from the top, so a tall poster title stays clear (default 12%). */
+  fadeTop?: string;
 };
 
 /**
@@ -68,6 +70,7 @@ export function EventCard({ e }: { e: EventItem }) {
             playsInline
             preload="none"
             className="event-video absolute inset-0 size-full object-cover"
+            style={e.fadeTop ? ({ "--fade-top": e.fadeTop } as CSSProperties) : undefined}
           >
             <source src={`${e.video}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
             <source src={`${e.video}.h264.mp4`} type="video/mp4" />
