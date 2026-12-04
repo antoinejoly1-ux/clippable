@@ -74,7 +74,7 @@ export const streamers: Streamer[] = [
     name: "Clavicular",
     platform: "kick",
     avatar: m("clavicular.webp"),
-    photo: m("clavicular-photo-v3.webp"),
+    photo: m("clavicular-photo-v4.webp"),
     photo2: m("clavicular-photo-2-v2.webp"),
     banner: m("clavicular-banner.webp"),
     handle: "clavicular",
