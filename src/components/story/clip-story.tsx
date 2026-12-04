@@ -428,7 +428,7 @@ function Letters({ text, delay }: { text: string; delay: number }) {
 /** The stream and clips each side's story is told with. */
 const STORY_MEDIA = {
   clipper: { hero: "/media/hero-n3on3", poster: "/media/hero-n3on3-poster.webp", clips: "n3on" },
-  streamer: { hero: "/media/cta-kai", poster: "/media/cta-kai-poster.webp", clips: "kai" },
+  streamer: { hero: "/media/kai-stream", poster: "/media/kai-stream-poster.webp", clips: "kai" },
 } as const;
 
 export function ClipStory() {
