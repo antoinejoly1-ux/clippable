@@ -105,7 +105,7 @@ export const streamers: Streamer[] = [
     platform: "youtube",
     avatar: m("ishowspeed.webp"),
     photo: m("ishowspeed-photo-v3.webp"),
-    photo2: m("ishowspeed-photo-2-v3.webp"),
+    photo2: m("ishowspeed-photo-2-v4.webp"),
     handle: "ishowspeed",
   },
   {
