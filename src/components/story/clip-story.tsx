@@ -83,7 +83,7 @@ const HERO: Record<
     breakBeforeSlot: true,
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
     cta: "Apply as a streamer",
-    proof: ["N3on and 100+ streamers", "already getting clipped"],
+    proof: ["Kai Cenat and 100+ streamers", "already getting clipped"],
   },
 };
 
@@ -1290,16 +1290,21 @@ export function ClipStory() {
               <div className="hero-cta mt-8 inline-flex flex-col items-stretch [@media(max-height:520px)]:mt-5">
                 <div className="hero-rise flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                   <span aria-hidden="true" className="flex -space-x-2">
-                    {streamers.slice(0, 5).map((st) => (
-                      <Image
-                        key={st.id}
-                        src={st.avatar}
-                        alt=""
-                        width={32}
-                        height={32}
-                        className="size-8 rounded-full object-cover ring-2 ring-white"
-                      />
-                    ))}
+                    {[
+                      ...streamers.filter((x) => x.id === "kaicenat"),
+                      ...streamers.filter((x) => x.id !== "kaicenat"),
+                    ]
+                      .slice(0, 5)
+                      .map((st) => (
+                        <Image
+                          key={st.id}
+                          src={st.avatar}
+                          alt=""
+                          width={32}
+                          height={32}
+                          className="size-8 rounded-full object-cover ring-2 ring-white"
+                        />
+                      ))}
                   </span>
                   {SIDES.map((k) => (
                     <p

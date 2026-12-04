@@ -7,11 +7,11 @@
 export const faq: { q: string; a: string }[] = [
   {
     q: "What is Clippable?",
-    a: "Clippable watches Kick and Twitch streams in real time, turning viral moments into ready-to-post clips for TikTok, YouTube Shorts, Instagram and X.",
+    a: "Clippable watches Kick and Twitch streams in real time, turning viral moments into ready-to-post clips for TikTok, YouTube Shorts, Instagram, and X.",
   },
   {
     q: "How much can clippers earn?",
-    a: "Top streamers can pay up to $75 per 100K views through their campaigns, plus creator earnings from X, YouTube, TikTok and Facebook.",
+    a: "Top streamers can pay up to $75 per 100K views through their campaigns, plus creator earnings from X, YouTube, TikTok, and Facebook.",
   },
   {
     q: "How much does it cost for a clipper?",
@@ -19,7 +19,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: "How do I get paid?",
-    a: "Join 100+ streamer campaigns provided by Clippable, plus creator earnings from X, YouTube, TikTok and Facebook.",
+    a: "Join 100+ streamer campaigns provided by Clippable, plus creator earnings from X, YouTube, TikTok, and Facebook.",
   },
   {
     q: "Do I need followers to start?",
