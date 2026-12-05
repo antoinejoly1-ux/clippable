@@ -21,9 +21,7 @@ const EVENTS: EventItem[] = [
     id: "gta6",
     name: "GTA VI",
     image: "/media/events/poster-gta6-v3.webp",
-    // Its three-line logo runs lower than the other titles, so the clip fades in below it.
     video: "/media/events/clip-gta6-trailer",
-    videoTop: "34%",
   },
   {
     id: "streameruniversity",
