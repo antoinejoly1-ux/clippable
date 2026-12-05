@@ -72,7 +72,13 @@ export function EventCard({ e }: { e: EventItem }) {
             className="event-video absolute inset-0 size-full object-cover"
             style={
               (e.videoTop
-                ? { top: e.videoTop, height: "auto", "--fade-top": "0%" }
+                ? {
+                    top: e.videoTop,
+                    bottom: "15%",
+                    height: "auto",
+                    maskImage:
+                      "linear-gradient(to bottom, transparent, black 6%, black 94%, transparent)",
+                  }
                 : {}) as CSSProperties
             }
           >
