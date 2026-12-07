@@ -24,7 +24,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer me"
             aria-label={`Clippable on ${s.label}`}
-            className="social-badge flex size-12 items-center justify-center rounded-[14px] border border-border text-fg shadow-[0_1px_2px_rgb(1_8_43/0.06)] transition-[color,border-color,scale] duration-200 hover:border-electric active:scale-95"
+            className="social-badge flex size-12 items-center justify-center rounded-[14px] border border-border text-royal shadow-[0_1px_2px_rgb(1_8_43/0.06)] transition-[color,border-color,scale] duration-200 hover:border-electric active:scale-95"
           >
             <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden="true">
               <path d={SOCIAL_ICONS[s.id]} />

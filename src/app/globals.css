@@ -1816,9 +1816,6 @@ html:active-view-transition-type(page)::view-transition-group(legal-footer) {
   .orbit-glow {
     mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
   }
-  .orbit-you-label {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
