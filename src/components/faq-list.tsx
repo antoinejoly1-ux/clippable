@@ -59,7 +59,7 @@ export function FaqList({
                     <span
                       aria-hidden="true"
                       className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-[background-color,color,rotate,scale] duration-500 ease-out-expo group-active/q:scale-90 ${
-                        on ? "rotate-45 bg-fg text-bg" : "bg-bg-subtle text-fg"
+                        on ? "rotate-45 bg-royal text-white" : "bg-bg-subtle text-fg"
                       }`}
                     >
                       <svg viewBox="0 0 16 16" className="size-3.5">

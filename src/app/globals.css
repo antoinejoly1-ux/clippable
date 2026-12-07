@@ -2556,9 +2556,6 @@ html[data-switch="toggle"]:not([data-switched]) .sw-toggle-knob {
   .orbit-glow {
     mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
   }
-  .orbit-you-label {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
