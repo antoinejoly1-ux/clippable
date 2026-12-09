@@ -31,8 +31,11 @@ export function Button({
   variant = "primary",
   size = "md",
   className = "",
+  download,
 }: {
   href: string;
+  /** Save the linked file instead of opening it (true, or the file name to save as). */
+  download?: boolean | string;
   children: ReactNode;
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
@@ -41,6 +44,7 @@ export function Button({
   return (
     <a
       href={href}
+      download={download}
       className={`inline-flex items-center justify-center font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] select-none [-webkit-tap-highlight-color:transparent] active:scale-[0.97] active:duration-100 ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}

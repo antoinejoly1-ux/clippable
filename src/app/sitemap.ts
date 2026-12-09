@@ -11,6 +11,7 @@ const routes = [
   "/apply/call",
   "/terms",
   "/privacy",
+  "/brand",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
