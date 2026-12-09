@@ -19,7 +19,7 @@ export function SignupShell({ children }: { children: ReactNode }) {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 -z-10 h-[420px] [mask-image:linear-gradient(black_70%,transparent)]"
         >
-          <div className="hero-sky gate-sky absolute inset-0" />
+          <div className="hero-sky sky-low absolute inset-0" />
           <div className="hero-grain absolute inset-0" />
         </div>
         <div className="flex items-center justify-between">
