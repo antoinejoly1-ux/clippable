@@ -79,6 +79,13 @@ const nextConfig: NextConfig = {
         destination: "/streamers",
         permanent: true,
       },
+      // The brand kit's own address opens straight on the kit. Only this host; the site is untouched.
+      {
+        source: "/",
+        has: [{ type: "host", value: "clippable-brand.vercel.app" }],
+        destination: "/brand",
+        permanent: false,
+      },
     ];
   },
   async headers() {
