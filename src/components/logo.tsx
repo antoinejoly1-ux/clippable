@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import brand from "@/lib/brand.json";
+import { brand } from "@/lib/brand";
 
 /** Official Clippable glyph (from the brand's logo-glyph.svg). Inherits colour via currentColor. Source: src/lib/brand.json. */
 export const GLYPH = brand.glyph;
