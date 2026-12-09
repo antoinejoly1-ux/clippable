@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { PricingShell } from "@/components/apply/pricing-shell";
 import { FaqList } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
 import { faq, streamerFaq } from "@/lib/faq";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description:
-    "Every question about Clippable, answered: for clippers (clips, earnings, platforms) and for streamers (getting clipped live, pricing, getting started).",
-  alternates: { canonical: "/faq" },
+  ...pageMeta({
+    title: "FAQ",
+    description:
+      "Every question about Clippable, answered: for clippers (clips, earnings, platforms) and for streamers (getting clipped live, pricing, getting started).",
+    path: "/faq",
+  }),
 };
 
 type Item = { q: string; a: string };

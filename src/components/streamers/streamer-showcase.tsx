@@ -162,7 +162,7 @@ export function StreamerShowcase() {
         </div>
       ))}
       <ul
-        className="relative z-[1] flex flex-col items-center py-4 text-center"
+        className="relative z-[1] flex transform-gpu flex-col items-center py-4 text-center [contain:layout]"
         onPointerLeave={() => setHovering(false)}
       >
         {streamers.map((s, i) => {
@@ -183,7 +183,7 @@ export function StreamerShowcase() {
               <span className="relative inline-block">
                 <span
                   aria-hidden="true"
-                  className={`absolute top-1/2 right-full mr-[0.22em] block aspect-square w-[0.86em] -translate-y-1/2 overflow-hidden rounded-[0.2em] transition-[opacity,scale] duration-500 ease-out-expo ${
+                  className={`absolute top-1/2 right-full mr-[0.22em] block aspect-square w-[0.86em] -translate-y-1/2 overflow-hidden rounded-[0.2em] transition-[opacity,scale] duration-500 ease-out-expo will-change-[opacity] ${
                     on ? "opacity-100" : "opacity-0"
                   }`}
                 >

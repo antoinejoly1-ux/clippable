@@ -3,13 +3,17 @@ import { AppliedAs } from "@/components/apply/applicant";
 import { PlanCard } from "@/components/apply/plan-card";
 import { PricingShell } from "@/components/apply/pricing-shell";
 import { checkoutUrl } from "@/lib/offer";
-import { site } from "@/lib/site";
+import { site, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Unlimited plan",
-  description:
-    "One plan for streamers: every stream clipped in real time and posted by clippers to TikTok, Shorts, Reels and X.",
-  alternates: { canonical: "/apply/plan" },
+  ...pageMeta({
+    title: "Unlimited plan",
+    description:
+      "One plan for streamers: every stream clipped in real time and posted by clippers to TikTok, Shorts, Reels and X.",
+    path: "/apply/plan",
+  }),
+  // A step after applying: reachable from the form, not a search landing page.
+  robots: { index: false, follow: true },
 };
 
 /* After applying (smaller channels): one line, then the one plan. */

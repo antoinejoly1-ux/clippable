@@ -25,6 +25,28 @@ const T = {
   send: [0.5, 0.72],
   split: [0.74, 0.88],
   text: [0.77, 0.86],
+  // Streamer side: the full-screen stream docks into the portal's Live Streams view…
+  dock: [0.27, 0.42],
+  panel: [0.3, 0.4],
+} as const;
+
+/** Streamer side: clips that arrive in the portal's Recent clips list (newest on top). */
+const PORTAL_CLIPS = [
+  "Kai can't stop laughing",
+  "The whole room loses it",
+  "Surprise guest walks in",
+  "Calls out the entire stream",
+  "The moment everyone clipped",
+  "Chat goes crazy",
+];
+/** Streamer side: where the story can be nudged to (the stream has docked by then). */
+const STREAMER_END = 0.5;
+
+/** The stream each side's story is told with. */
+const STORY_STREAM = {
+  clipper: { base: "/media/hero-n3on3", poster: "/media/hero-n3on3-poster.webp" },
+  // Kai's stream, cropped above its burned-in captions (client).
+  streamer: { base: "/media/kai-stream", poster: "/media/kai-stream-poster.webp" },
 } as const;
 
 const INTRO_MS = 2400; // how long the load animation keeps the player glued to its slot
@@ -80,9 +102,15 @@ const HERO: Record<
     tail: ["clipping"],
     breakBeforeSlot: true,
     sub: "Go live as usual. Clippable clips every stream in real time and hands your best moments to clippers, who post them everywhere.",
-    proof: ["N3on and 100+ streamers", "already getting clipped"],
+    proof: ["Kai Cenat and 100+ streamers", "already getting clipped"],
   },
 };
+
+/** The faces beside the hero's proof line: Kai first (the streamer side names him), then the rest. */
+const PROOF_FACES = [
+  ...streamers.filter((x) => x.id === "kaicenat"),
+  ...streamers.filter((x) => x.id !== "kaicenat"),
+].slice(0, 5);
 
 /**
  * "I'm a clipper / I'm a streamer": a sliding thumb inside a pill track. Until the visitor
@@ -184,6 +212,12 @@ export function ClipStory() {
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tileVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const textRef = useRef<HTMLParagraphElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
+  const portalListRef = useRef<HTMLDivElement>(null);
+  const portalInfoRef = useRef<HTMLDivElement>(null);
+  const portalCountRef = useRef<HTMLSpanElement>(null);
+  const portalCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const portalFlashRef = useRef<HTMLSpanElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const followRef = useRef<(ms?: number) => void>(() => {});
   const seen = useRef(new Set<Audience>()); // sides whose headline has already played its intro
@@ -208,6 +242,20 @@ export function ClipStory() {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.audience = audience;
+  }, [audience]);
+  // The stream itself changes with the side (N3on for clippers, Kai for streamers).
+  const stream = STORY_STREAM[audience];
+  const firstStream = useRef(true);
+  useEffect(() => {
+    if (firstStream.current) {
+      firstStream.current = false;
+      if (audience === "clipper") return; // the HTML already holds the clipper stream
+    }
+    const v = heroVideoRef.current;
+    if (!v) return;
+    v.removeAttribute("data-ready");
+    v.load();
+    if (v.dataset.want === "1") v.play().catch(() => {});
   }, [audience]);
 
   // While the wipe plays, the browser sends every click to the page root (the snapshot is on
@@ -234,6 +282,14 @@ export function ClipStory() {
     document.documentElement.dataset.switched = "true"; // the itch stops once they've tried it
     try {
       localStorage.setItem("audience", next);
+      // Keep the address in step with the side: "/" for clippers, "/streamers" for streamers.
+      const path = location.pathname;
+      if (path === "/" || path === "/streamers")
+        history.replaceState(
+          history.state,
+          "",
+          (next === "streamer" ? "/streamers" : "/") + location.hash,
+        );
     } catch {}
     const root = document.documentElement;
     const toRight = next === "streamer";
@@ -364,6 +420,7 @@ export function ClipStory() {
     const setHeroPlaying = (on: boolean) => {
       if (on === heroPlaying) return;
       heroPlaying = on;
+      heroVideo.dataset.want = on ? "1" : "0";
       if (on) playSafe(heroVideo);
       else heroVideo.pause();
     };
@@ -423,6 +480,75 @@ export function ClipStory() {
       lastLive = "";
     };
 
+    /** Streamer side: where the panel puts the stream, the clip list and the row under the stream. */
+    const portalLayout = (f: { x: number; y: number; w: number; h: number }) => {
+      const pad = mobile ? 10 : 16;
+      const infoH = mobile ? 54 : 64;
+      const gap = mobile ? 10 : 14;
+      if (!mobile) {
+        const listW = clamp(f.w * 0.34, 260, 430);
+        const sx = f.x + listW + pad + gap;
+        const sy = f.y + pad;
+        const sw = f.w - listW - pad * 2 - gap;
+        const sh = Math.min((sw * 9) / 16, f.h - pad * 2 - infoH - gap);
+        return {
+          stream: { x: sx, y: sy, w: sw, h: sh },
+          list: { x: f.x + pad, y: sy, w: listW, h: f.h - pad * 2 },
+          info: { x: sx, y: sy + sh + gap, w: sw, h: infoH },
+        };
+      }
+      const sw = f.w - pad * 2;
+      const sh = (sw * 9) / 16;
+      const sy = f.y + pad;
+      const infoY = sy + sh + gap;
+      const listY = infoY + infoH + gap;
+      return {
+        stream: { x: f.x + pad, y: sy, w: sw, h: sh },
+        info: { x: f.x + pad, y: infoY, w: sw, h: infoH },
+        list: { x: f.x + pad, y: listY, w: sw, h: f.y + f.h - pad - listY },
+      };
+    };
+    let lastArrived = -1;
+    let feedCount = 0;
+    let feedTimer = 0;
+    const FEED_MS = 620; // a new clip lands this often once the stream has docked
+    const showArrived = (arrived: number) => {
+      if (arrived === lastArrived) return;
+      lastArrived = arrived;
+      portalCardRefs.current.forEach((card, j) => {
+        if (!card) return;
+        card.dataset.on = String(j < arrived);
+        card.dataset.newest = String(j === arrived - 1);
+        card.style.setProperty("--slot", String(Math.max(0, arrived - 1 - j)));
+      });
+      if (portalCountRef.current) portalCountRef.current.textContent = String(arrived);
+      // "+1 clip" pops on the stream row with each new clip.
+      const fl = portalFlashRef.current;
+      if (fl && arrived > 0) {
+        fl.classList.remove("portal-flash-on");
+        void fl.offsetWidth;
+        fl.classList.add("portal-flash-on");
+      }
+      // The statement: "Your stream, clipped automatically." until every clip is in, then
+      // "Ready to post." a beat later.
+      window.clearTimeout(msgTimer);
+      const t = textRef.current;
+      if (t && arrived < PORTAL_CLIPS.length) t.dataset.msg = "a";
+      else if (t) msgTimer = window.setTimeout(() => (t.dataset.msg = "b"), 700);
+    };
+    let msgTimer = 0;
+    let lastPortal = "";
+    const place = (
+      el: HTMLElement | null,
+      r: { x: number; y: number; w: number; h: number },
+      o: { x: number; y: number },
+    ) => {
+      if (!el) return;
+      el.style.transform = `translate3d(${r.x - o.x}px, ${r.y - o.y}px, 0)`;
+      el.style.width = `${r.w}px`;
+      el.style.height = `${r.h}px`;
+    };
+
     const render = (p: number) => {
       /* ── 1 · The player leaves the headline and grows, centred on white ── */
       const out = seg(p, T.copyOut);
@@ -446,28 +572,118 @@ export function ClipStory() {
       const bw = lerp(slotRect.w, full.w, g);
       const bh = lerp(slotRect.h, full.h, g);
       const br = lerp(slotRect.r, mobile ? 14 : 18, g);
+      // Streamer side: after growing, the stream docks into the portal's Live Streams view.
+      const sm = document.documentElement.dataset.audience === "streamer";
+      // At the end the panel slides down to make room for the statement above it.
+      const band = mobile ? 92 : 112;
+      const ts = sm ? easeOut(seg(p, T.panel)) : 0;
+      const pf = { x: full.x, y: full.y + band * ts, w: full.w, h: full.h - band * ts };
+      const pl = sm ? portalLayout(pf) : null;
+      const dk = pl ? easeInOut(seg(p, T.dock)) : 0;
+      const fx = pl ? lerp(bx, pl.stream.x, dk) : bx;
+      const fy = pl ? lerp(by, pl.stream.y, dk) : by;
+      const fw = pl ? lerp(bw, pl.stream.w, dk) : bw;
+      const fh = pl ? lerp(bh, pl.stream.h, dk) : bh;
+      const fr = pl ? lerp(br, 12, dk) : br;
       // Only touch the player when it actually changes (each write can cost a layout).
-      const boxKey = `${bx.toFixed(1)}|${by.toFixed(1)}|${bw.toFixed(1)}|${bh.toFixed(1)}|${br.toFixed(1)}`;
+      const boxKey = `${fx.toFixed(1)}|${fy.toFixed(1)}|${fw.toFixed(1)}|${fh.toFixed(1)}|${fr.toFixed(1)}`;
       if (boxKey !== lastBox) {
         lastBox = boxKey;
-        box.style.transform = `translate3d(${bx}px, ${by}px, 0)`;
-        box.style.width = `${bw}px`;
-        box.style.height = `${bh}px`;
-        box.style.borderRadius = `${br}px`;
+        box.style.transform = `translate3d(${fx}px, ${fy}px, 0)`;
+        box.style.width = `${fw}px`;
+        box.style.height = `${fh}px`;
+        box.style.borderRadius = `${fr}px`;
       }
       box.style.opacity = slotRect.w > 1 ? "1" : "0";
       // The live badge: a red dot on the small player, growing into "LIVE" as it opens,
       // then gone as the cut starts.
-      const liveKey = `${g.toFixed(3)}|${seg(p, T.cut).toFixed(3)}`;
+      const liveKey = `${g.toFixed(3)}|${seg(p, T.cut).toFixed(3)}|${sm}`;
       if (liveKey !== lastLive) {
         lastLive = liveKey;
         box.style.setProperty("--g", g.toFixed(3));
-        box.style.setProperty("--cut", easeOut(seg(p, [T.grow[1], T.cut[0] + 0.02])).toFixed(3));
+        // The streamer side keeps its LIVE badge: the stream stays on screen.
+        const cutV = sm ? 0 : easeOut(seg(p, [T.grow[1], T.cut[0] + 0.02]));
+        box.style.setProperty("--cut", cutV.toFixed(3));
       }
       // The slot's dark fill is only a stand-in until the player is drawn over it.
       if (slotRect.w > 1) {
         slot.style.backgroundColor = "transparent";
         slot.style.backgroundImage = "none";
+      }
+
+      const portal = portalRef.current;
+      if (pl && portal) {
+        /* ── Streamer side: the portal fades in around the docked stream ── */
+        const po = easeOut(seg(p, T.panel));
+        const pKey = `${pf.x}|${pf.y.toFixed(1)}|${pf.w}|${pf.h.toFixed(1)}|${po.toFixed(3)}`;
+        if (pKey !== lastPortal) {
+          lastPortal = pKey;
+          portal.style.transform = `translate3d(${pf.x}px, ${pf.y}px, 0)`;
+          portal.style.width = `${pf.w}px`;
+          portal.style.height = `${pf.h}px`;
+          portal.style.opacity = String(po);
+          portal.style.visibility = po > 0 ? "visible" : "hidden";
+          place(portalListRef.current, pl.list, pf);
+          place(portalInfoRef.current, pl.info, pf);
+        }
+        // Clips come through one after another, newest on top. Once the stream has docked
+        // they keep coming on their own (one scroll is enough); scrolling back resets them.
+        if (p >= T.dock[1] - 0.01) {
+          if (!feedTimer && feedCount < PORTAL_CLIPS.length) {
+            const tick = () => {
+              feedCount += 1;
+              showArrived(feedCount);
+              feedTimer = feedCount < PORTAL_CLIPS.length ? window.setTimeout(tick, FEED_MS) : 0;
+            };
+            feedTimer = window.setTimeout(tick, feedCount === 0 ? 150 : FEED_MS);
+          }
+        } else if (feedCount > 0 || feedTimer) {
+          window.clearTimeout(feedTimer);
+          feedTimer = 0;
+          feedCount = 0;
+          showArrived(0);
+        }
+        // Nothing of the clipper story shows here.
+        for (let i = 0; i < N; i++) {
+          const t = tileRefs.current[i];
+          if (t && t.style.visibility !== "hidden") {
+            t.style.visibility = "hidden";
+            t.style.opacity = "0";
+            tileVideoRefs.current[i]?.pause();
+          }
+        }
+        if (lastOverlay !== "") {
+          lastOverlay = "";
+          overlayPath.setAttribute("d", "");
+        }
+        box.style.visibility = "visible";
+        const text = textRef.current;
+        if (text) {
+          // "Your stream, clipped automatically." then "Ready to post.", in the band above.
+          const size = mobile ? 27 : 48;
+          text.style.fontSize = `${size}px`;
+          text.style.whiteSpace = mobile ? "normal" : "nowrap";
+          text.style.width = `${W - 32}px`;
+          text.style.opacity = String(ts);
+          text.style.transform = `translate3d(0, ${full.y + (band * ts) / 2 - 4 + (1 - ts) * 14}px, 0) translateY(-50%)`;
+          text.style.visibility = ts > 0 ? "visible" : "hidden";
+        }
+        if (!reduced) {
+          setHeroPlaying(inView);
+          setTilesPlaying(false);
+        }
+        return;
+      }
+      if (portal && portal.style.visibility !== "hidden") {
+        portal.style.visibility = "hidden";
+        portal.style.opacity = "0";
+        lastPortal = "";
+        window.clearTimeout(feedTimer);
+        feedTimer = 0;
+        feedCount = 0;
+        showArrived(0);
+        window.clearTimeout(msgTimer);
+        if (textRef.current) textRef.current.dataset.msg = "a";
       }
 
       /* ── 2 · Cut into a grid (2 rows × 4 across; 4 × 2 on phones) ─────── */
@@ -678,13 +894,12 @@ export function ClipStory() {
      * becomes "While it's happening live."; the page then scrolls on as normal.
      */
     type Glide = { scrollTo: (y: number, o: object) => void };
-    const glide = () => (window as unknown as { __lenis?: Glide }).__lenis;
     const html = document.documentElement;
+    const glide = () => (window as unknown as { __lenis?: Glide }).__lenis;
     const END = T.text[1]; // the statement, fully in
-    let msg: "a" | "b" = "a";
+    const msgNow = () => textRef.current?.dataset.msg ?? "a";
     const setMsg = (m: "a" | "b") => {
-      if (msg === m) return;
-      msg = m;
+      if (msgNow() === m) return;
       if (textRef.current) textRef.current.dataset.msg = m;
     };
     let nudge = 0;
@@ -702,31 +917,36 @@ export function ClipStory() {
       window.clearTimeout(hint);
       showHint(false);
       const p = progress();
+      const streamer = html.dataset.audience === "streamer";
+      const end = streamer ? STREAMER_END : END;
       // The statement: swaps a beat after the story lands, swaps back when scrolled up.
       // Scrolling on swaps it while the story is still pinned, so it's read before it leaves.
-      if (p >= SWAP_AT) {
+      // (The streamer side's statement follows its clips instead.)
+      if (streamer) {
+        // handled by the clip feed
+      } else if (p >= SWAP_AT) {
         window.clearTimeout(swap);
         setMsg("b");
       } else if (p >= END - 0.01) {
-        if (msg === "a" && !swap) swap = window.setTimeout(() => setMsg("b"), 750);
+        if (msgNow() === "a" && !swap) swap = window.setTimeout(() => setMsg("b"), 750);
       } else {
         window.clearTimeout(swap);
         swap = 0;
         if (p < END - 0.04) setMsg("a");
       }
-      if (reduced || html.dataset.audience === "streamer") return;
-      if (p <= 0.004 || p >= END - 0.004) return;
+      if (reduced) return;
+      if (p <= 0.004 || p >= end - 0.004) return;
       const midway = () => {
         const q = progress();
-        return q > 0.004 && q < END - 0.004;
+        return q > 0.004 && q < end - 0.004;
       };
       hint = window.setTimeout(() => midway() && showHint(true), HINT_MS);
       nudge = window.setTimeout(() => {
         if (!midway()) return;
         const q = progress();
         const distance = section.offsetHeight - H;
-        glide()?.scrollTo(section.offsetTop + END * distance, {
-          duration: Math.max(0.9, (END - q) * 3.6),
+        glide()?.scrollTo(section.offsetTop + end * distance, {
+          duration: Math.max(0.9, (end - q) * 3.6),
           easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2),
         });
       }, NUDGE_MS);
@@ -753,6 +973,8 @@ export function ClipStory() {
       if (raf) cancelAnimationFrame(raf);
       if (introRaf) cancelAnimationFrame(introRaf);
       postTimers.forEach((t) => window.clearTimeout(t));
+      window.clearTimeout(feedTimer);
+      window.clearTimeout(msgTimer);
     };
   }, []);
 
@@ -772,12 +994,125 @@ export function ClipStory() {
           </div>
           {/* Media layer: the player, the cuts and the clips */}
           <div className="absolute inset-0 z-20 overflow-hidden">
+            {/* Streamer side: a simple portal view the stream docks into. Clips arrive on
+                the left; the row under the stream says who's live and pops with each clip. */}
+            <div
+              ref={portalRef}
+              aria-hidden="true"
+              className="story-portal invisible absolute top-0 left-0 overflow-hidden rounded-[20px] border border-border bg-bg-subtle opacity-0 will-change-transform"
+            >
+              {/* New clips, arriving */}
+              <div
+                ref={portalListRef}
+                className="absolute top-0 left-0 flex flex-col overflow-hidden rounded-[14px] border border-border bg-bg p-3 sm:p-4"
+              >
+                <div className="flex items-center justify-between px-1 pb-3">
+                  <p className="text-[17px] font-semibold tracking-[-0.01em] text-fg sm:text-[19px]">
+                    New clips
+                  </p>
+                  <span className="rounded-full bg-white/10 px-3 py-1 text-[14px] font-semibold text-fg tabular-nums">
+                    <span ref={portalCountRef}>0</span>
+                  </span>
+                </div>
+                <div className="relative min-h-0 flex-1">
+                  {PORTAL_CLIPS.map((title, j) => (
+                    <div
+                      key={title}
+                      ref={(el) => {
+                        portalCardRefs.current[j] = el;
+                      }}
+                      data-on="false"
+                      className="portal-card absolute inset-x-0 top-0 flex items-center gap-3 rounded-[12px] border border-border bg-bg-subtle p-2 sm:gap-4"
+                    >
+                      <span className="relative aspect-video w-[44%] max-w-[10rem] shrink-0 overflow-hidden rounded-[8px] bg-midnight">
+                        <Image
+                          src={`/media/story/kai-clip-${j + 1}.webp`}
+                          alt=""
+                          fill
+                          sizes="160px"
+                          className="object-cover"
+                        />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[14px] leading-snug font-semibold text-fg sm:text-[16px]">
+                          {title}
+                        </span>
+                        <span className="portal-new mt-1.5 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[11px] font-semibold text-white sm:text-[12px]">
+                          <svg
+                            viewBox="0 0 12 12"
+                            className="size-2.5"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="m2.5 6.5 2.2 2.2L9.5 3.5"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          Ready to post
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Under the stream: who's live, and a pop with each new clip */}
+              <div
+                ref={portalInfoRef}
+                className="absolute top-0 left-0 flex items-center gap-3 rounded-[14px] border border-border bg-bg px-3 sm:px-4"
+              >
+                <Image
+                  src={streamers.find((x) => x.id === "kaicenat")!.avatar}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="size-9 rounded-full object-cover sm:size-10"
+                />
+                <span className="min-w-0 text-[15px] leading-tight font-semibold text-fg sm:text-[17px]">
+                  Kai Cenat
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[12px] font-medium text-live sm:text-[13px]">
+                    <span className="size-1.5 animate-live rounded-full bg-live" />
+                    Live now
+                  </span>
+                </span>
+                <span className="relative ml-auto flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-fg sm:text-[14px]">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="size-3.5 text-sky"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle cx="4.5" cy="4.5" r="2" stroke="currentColor" strokeWidth="1.5" />
+                    <circle cx="4.5" cy="11.5" r="2" stroke="currentColor" strokeWidth="1.5" />
+                    <path
+                      d="M6.3 5.6 14 12M6.3 10.4 14 4"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  Clipping live
+                  <span
+                    ref={portalFlashRef}
+                    className="portal-flash pointer-events-none absolute -top-3 right-2 rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white"
+                  >
+                    +1 clip
+                  </span>
+                </span>
+              </div>
+            </div>
+
             <div
               ref={boxRef}
               className="absolute top-0 left-0 overflow-hidden bg-midnight opacity-0 will-change-transform"
             >
               <Image
-                src="/media/hero-n3on3-poster.webp"
+                key={stream.poster}
+                src={stream.poster}
                 alt=""
                 fill
                 preload
@@ -799,16 +1134,16 @@ export function ClipStory() {
                     (faststart), so playback starts long before the file finishes. */}
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on3.m.av1.mp4"
+                  src={`${stream.base}.m.av1.mp4`}
                   type='video/mp4; codecs="av01.0.05M.10"'
                 />
                 <source
                   media="(max-width: 767px)"
-                  src="/media/hero-n3on3.m.h264.mp4"
+                  src={`${stream.base}.m.h264.mp4`}
                   type="video/mp4"
                 />
-                <source src="/media/hero-n3on3.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"' />
-                <source src="/media/hero-n3on3.h264.mp4" type="video/mp4" />
+                <source src={`${stream.base}.av1.mp4`} type='video/mp4; codecs="av01.0.05M.10"' />
+                <source src={`${stream.base}.h264.mp4`} type="video/mp4" />
               </video>
               <p aria-hidden="true" className="hero-live">
                 <span className="hero-live-dot" />
@@ -1001,7 +1336,7 @@ export function ClipStory() {
               />
               <div className="hero-rise mt-5 flex items-center gap-3 [animation-delay:1150ms] [@media(max-height:520px)]:hidden">
                 <span aria-hidden="true" className="flex -space-x-2">
-                  {streamers.slice(0, 5).map((st) => (
+                  {PROOF_FACES.map((st) => (
                     <Image
                       key={st.id}
                       src={st.avatar}
@@ -1033,8 +1368,14 @@ export function ClipStory() {
               data-msg="a"
               className="story-msg invisible mx-auto grid place-items-center leading-[1.02] font-medium tracking-[-0.045em] text-balance text-fg opacity-0"
             >
-              <span className="story-msg-a">Unlimited clips.</span>
-              <span className="story-msg-b">While it&apos;s happening live.</span>
+              <span className="story-msg-a">
+                <span data-side="clipper">Unlimited clips.</span>
+                <span data-side="streamer">Your stream, clipped automatically.</span>
+              </span>
+              <span className="story-msg-b">
+                <span data-side="clipper">While it&apos;s happening live.</span>
+                <span data-side="streamer">Ready to post.</span>
+              </span>
             </p>
           </div>
 

@@ -58,3 +58,61 @@ export const site = {
   // Browser chrome colour: white, matching the light-only page.
   themeColor: "#FFFFFF",
 } as const;
+
+/** The X handle, from the X profile above (for Twitter/X cards). */
+export const xHandle = `@${SOCIALS.find((x) => x.id === "x")!
+  .url.split("/")
+  .pop()}`;
+
+/**
+ * A page's metadata: its own title, description, canonical URL and share preview (Open Graph
+ * and X), so a shared link shows that page rather than the homepage. A page's own Open Graph
+ * block replaces its parent's, image included, so the share image is always named here: the
+ * site's by default, or a route's own (`image`, e.g. /streamers' opengraph-image.jpg).
+ */
+const SHARE_IMAGE = {
+  url: "/opengraph-image.jpg",
+  width: 2400,
+  height: 1260,
+  type: "image/jpeg",
+  alt: "Clippable: clips in real time. Kick and Twitch streams, clipped into ready-to-post videos while they're live.",
+};
+
+export function pageMeta({
+  title,
+  description,
+  path,
+  image,
+}: {
+  /** The page title; the layout's template adds " | Clippable". Omit for the homepage. */
+  title?: string;
+  description: string;
+  path: string;
+  /** A route's own share image: its URL and alt text (2400x1260 JPEG). */
+  image?: { url: string; alt: string };
+}) {
+  const share = image ? { ...SHARE_IMAGE, ...image } : SHARE_IMAGE;
+  const full = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+  return {
+    ...(title ? { title } : {}),
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website" as const,
+      siteName: site.name,
+      locale: site.locale,
+      url: path,
+      title: full,
+      description,
+      images: [share],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      site: xHandle,
+      creator: xHandle,
+      title: full,
+      description,
+      images: [share],
+    },
+  };
+}

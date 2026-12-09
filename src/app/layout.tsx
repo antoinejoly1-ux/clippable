@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { JsonLd } from "@/components/json-ld";
 import { BottomSpring } from "@/components/bottom-spring";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { site } from "@/lib/site";
+import { site, xHandle } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
@@ -33,20 +33,10 @@ export const metadata: Metadata = {
     "automated clipping",
   ],
   category: "technology",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    locale: site.locale,
-    url: "/",
-    title: `${site.name} | ${site.tagline}`,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} | ${site.tagline}`,
-    description: site.description,
-  },
+  // Canonical URL, og:url and share titles are set per page (pageMeta), never inherited, so no
+  // page claims to be the homepage. These defaults only cover pages without their own.
+  openGraph: { type: "website", siteName: site.name, locale: site.locale },
+  twitter: { card: "summary_large_image", site: xHandle, creator: xHandle },
   robots: site.indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
@@ -92,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Set the visitor's side before first paint, so streamers never see a white flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var a=(location.pathname.indexOf("/signup")===0||location.pathname.indexOf("/apply/")===0||location.pathname==="/pricing"||location.pathname==="/faq")?"":new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
+            __html: `try{var a=(location.pathname.indexOf("/signup")===0||location.pathname.indexOf("/apply/")===0||location.pathname==="/pricing"||location.pathname==="/faq")?"":location.pathname==="/streamers"?"streamer":location.pathname==="/"&&new URLSearchParams(location.search).get("for")||localStorage.getItem("audience");if(a==="streamer"||a==="streamers"){document.documentElement.dataset.audience="streamer"}}catch(e){}`,
           }}
         />
       </head>

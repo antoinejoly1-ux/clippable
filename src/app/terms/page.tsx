@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
-import { site } from "@/lib/site";
+import { site, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
-  description:
-    "The terms for using Clippable: accounts, clipping campaigns, payouts per 1,000 views, content rights, AI features and how disputes are handled.",
-  alternates: { canonical: "/terms" },
+  ...pageMeta({
+    title: "Terms of Service",
+    description:
+      "The terms for using Clippable: accounts, clipping campaigns, payouts per 1,000 views, content rights, AI features and how disputes are handled.",
+    path: "/terms",
+  }),
 };
 
 const L = site.legal;

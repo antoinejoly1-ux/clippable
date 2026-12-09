@@ -22,7 +22,7 @@ export function PricingShell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter base="/" />
     </>
   );
 }

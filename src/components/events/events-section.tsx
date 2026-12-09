@@ -7,7 +7,7 @@ import { EventsFan } from "@/components/events/events-fan";
  * most hyped events"). TODO(client): confirm rights to the GTA VI art used in its poster.
  */
 /*
- * Hover clips: the moment itself, 640x360, silent, a few hundred KB each, loaded on first hover.
+ * Hover clips: the moment itself, 1024x576, silent, loaded as the section nears the screen (mouse devices only).
  * Streamer Awards card: add it here once there's a poster (IShowSpeed with the award).
  */
 const EVENTS: EventItem[] = [
@@ -21,7 +21,7 @@ const EVENTS: EventItem[] = [
     id: "gta6",
     name: "GTA VI",
     image: "/media/events/poster-gta6-v3.webp",
-    video: "/media/events/clip-gta6",
+    video: "/media/events/clip-gta6-trailer",
   },
   {
     id: "streameruniversity",

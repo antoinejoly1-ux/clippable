@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Button } from "@/components/button";
 import { LogoMark } from "@/components/logo";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

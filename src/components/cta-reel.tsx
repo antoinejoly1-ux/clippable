@@ -5,11 +5,15 @@ import { useEffect, useRef, useState } from "react";
 /** The clips the final banner cycles through, in this order. Add a line to add a clip. */
 const REEL: { base: string; poster?: string }[] = [
   { base: "/media/signup/lacy", poster: "/media/signup/lacy.webp" },
-  { base: "/media/signup/pbm", poster: "/media/signup/pbm.webp" },
+  // Cropped above its burned-in captions, so the banner stays clean (client).
+  { base: "/media/signup/pbm-clean", poster: "/media/signup/pbm-clean.webp" },
   { base: "/media/hero-n3on3.m", poster: "/media/hero-n3on3-poster.webp" },
-  { base: "/media/events/clip-gta6" },
-  { base: "/media/events/clip-streamer-university" },
-  { base: "/media/events/clip-brandrisk" },
+  { base: "/media/events/clip-gta6", poster: "/media/events/clip-gta6-poster.webp" },
+  {
+    base: "/media/events/clip-streamer-university",
+    poster: "/media/events/clip-streamer-university-poster.webp",
+  },
+  { base: "/media/events/clip-brandrisk", poster: "/media/events/clip-brandrisk-poster.webp" },
 ];
 const SHOW_MS = 2600; // each clip stays this long, then the next fades in
 
@@ -32,7 +36,7 @@ export function CtaReel({ className = "" }: { className?: string }) {
   // Start (and pause) with visibility.
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), {
-      rootMargin: "50% 0px",
+      rootMargin: "150% 0px",
     });
     io.observe(rootRef.current!);
     return () => io.disconnect();
@@ -76,7 +80,7 @@ export function CtaReel({ className = "" }: { className?: string }) {
           loop
           playsInline
           preload={near(k) && on ? "auto" : "none"}
-          poster={near(k) ? c.poster : undefined}
+          poster={c.poster}
           className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ease-in-out ${
             k === cur ? "opacity-100" : "opacity-0"
           }`}
