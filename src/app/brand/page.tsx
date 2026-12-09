@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     path: "/brand",
     image: {
       url: "/brand/opengraph-image.jpg",
-      alt: "Clippable brand kit: the logo, colours and type, ready to download.",
+      alt: "The Clippable brand kit page: a Download brand kit button above the colour, white and black logo lockups.",
     },
   }),
   // A page for the team, shared by link: never listed in search engines, on any deployment.
