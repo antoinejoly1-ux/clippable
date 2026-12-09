@@ -7,13 +7,22 @@ import { ClearSpace, Lockup, Mark, Misuse } from "@/components/brand/logo-art";
 import { Swatch } from "@/components/brand/swatch";
 import { Button } from "@/components/button";
 import { brand, coloursIn, hex, rgb, type ColourGroup } from "@/lib/brand";
+import { pageMeta } from "@/lib/site";
 import { KIT_FOLDERS, KIT_ZIP, kitPath, kitUrl } from "@/lib/brand-kit.mjs";
 
 export const metadata: Metadata = {
-  title: "Brand kit",
-  description:
-    "The Clippable logo, profile pictures, app icon, colours and type, ready to download. Every file comes straight from clippable.net, so it is always current.",
-  alternates: { canonical: "/brand" },
+  ...pageMeta({
+    title: "Brand kit",
+    description:
+      "The Clippable logo, profile pictures, app icon, colours and type, ready to download in one ZIP. Built from the website itself, so it is always current.",
+    path: "/brand",
+    image: {
+      url: "/brand/opengraph-image.jpg",
+      alt: "Clippable brand kit: the logo, colours and type, ready to download.",
+    },
+  }),
+  // A page for the team, shared by link: never listed in search engines, on any deployment.
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 /*

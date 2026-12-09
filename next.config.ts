@@ -93,6 +93,12 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: securityHeaders },
       // API answers are per request: never cached by the browser or the CDN.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      // The brand kit is for the team, shared by link: kept out of search on every deployment,
+      // the page (which also sets meta robots) and every downloadable file alike.
+      ...["/brand", "/brand/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
       // Media filenames aren't content-hashed, so cache for a week and revalidate in the background.
       {
         source: "/media/:path*",
