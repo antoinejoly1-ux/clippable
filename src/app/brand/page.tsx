@@ -110,20 +110,15 @@ const WEIGHTS = [
 export default function BrandPage() {
   return (
     <PricingShell>
-      <header className="mx-auto flex max-w-[44rem] flex-col items-center text-center">
-        <h1 className="text-[clamp(2.9rem,5.5vw,4.5rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-fg">
+      <header className="mx-auto flex max-w-[60rem] flex-col items-center text-center">
+        {/* The same size as the home page's hero title. */}
+        <h1 className="text-[clamp(2.5rem,min(8.4vw,15svh),9.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-fg max-md:text-[min(calc((100vw_-_2rem)/5.4),6rem)]">
           Brand kit
         </h1>
-        <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-pretty text-fg-muted sm:text-lg">
-          The logo, profile pictures, app icon, colours and type for Clippable. Every file is built
-          from the website itself, so what you download is always current.
-        </p>
-        <Button href={KIT_ZIP} download size="lg" className="mt-8">
+        <Button href={KIT_ZIP} download size="lg" className="mt-10">
           Download brand kit
         </Button>
-        <p className="mt-4 text-sm text-fg-muted">
-          ZIP · logos in SVG and PNG, profile pictures, app icons, colours, backgrounds
-        </p>
+        <p className="mt-3 text-sm text-fg-muted">ZIP file, including everything</p>
       </header>
 
       <div className="mt-20 lg:mt-28 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-16">
