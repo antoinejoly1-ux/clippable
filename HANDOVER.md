@@ -75,8 +75,7 @@ browser will block it.
 ## 6. Branches
 
 - `main`: the site. This is what to deploy.
-- `staging`: same as main without the password gate (preview only).
-- `hero-variations`, `layouts-v2`, `archive/*`: design explorations, safe to ignore or delete.
+- `handover`: this clean package (same site as `main`, minus internal design notes).
 
 ## 7. Open items (need answers from the Clippable team)
 
