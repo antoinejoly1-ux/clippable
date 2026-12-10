@@ -65,7 +65,7 @@ publish a public production site that isn't indexable, so a half-done launch fai
 | Security headers / CSP, redirects                             | `next.config.ts`                                                      |
 | Pages and metadata                                            | `src/app/**/page.tsx` (shared helper `pageMeta` in `src/lib/site.ts`) |
 
-Brand and direction notes: `docs/BRAND.md`, `docs/DIRECTION.md`.
+Brand notes and palette: `docs/BRAND.md`, `docs/brand-palette.png`.
 
 **Adding a video:** put the source in, run `scripts/encode-clips.sh` (needs `ffmpeg`), which
 writes the `.av1.mp4` + `.h264.mp4` pair; reference it without the extension.
