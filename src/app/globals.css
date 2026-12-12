@@ -1061,6 +1061,11 @@ html:not([data-switched]) .audience-switch:hover :is(.switch-thumb, .switch-labe
   --hdr: 0;
   --hdr-ink: 0;
 }
+/* Pages without the dark sky (pricing): the header starts in its "on the page" look. */
+body:has(.page-plain) .site-header {
+  --hdr: 1 !important;
+  --hdr-ink: 1 !important;
+}
 .site-header::before {
   /* The frost never changes radius (expensive); only its opacity follows the scroll. */
   content: "";

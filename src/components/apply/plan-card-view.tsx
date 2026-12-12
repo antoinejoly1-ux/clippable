@@ -165,7 +165,7 @@ export function PlanCardView({
 
           {/* Right: what it does, for each side */}
           <div className="border-white/10 lg:border-l lg:pl-10">
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:h-full lg:gap-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:h-full lg:grid-cols-2 lg:gap-4">
               {audiences.map((a) => (
                 <AudienceColumn
                   key={a.title}
@@ -200,9 +200,7 @@ function AudienceColumn({
   const clipper = a.title.toLowerCase().includes("clipper");
   return (
     <div
-      className={`rounded-[14px] bg-white/[0.045] p-2.5 ring-1 ring-white/10 sm:p-5 lg:order-none lg:col-span-1 lg:rounded-[16px] lg:p-4 ${
-        anyOpen ? `col-span-2 ${open ? "order-last" : ""}` : ""
-      }`}
+      className={`rounded-[14px] bg-white/[0.045] p-2.5 ring-1 ring-white/10 sm:p-5 lg:order-none lg:col-span-1 lg:rounded-[16px] lg:p-4 ${""}`}
     >
       {/* Phones and tablets: badge, title and a chevron; tap to unfold the list */}
       <button
@@ -213,8 +211,7 @@ function AudienceColumn({
       >
         <AudienceBadge clipper={clipper} compact />
         <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] min-[380px]:text-[15px] sm:text-[16px]">
-          <span className="hidden sm:inline">For </span>
-          {a.title.replace(/^For /, "").replace(/^./, (c) => c.toUpperCase())}
+          Included for {a.title.replace(/^For /, "").toLowerCase()}
         </span>
         <svg
           viewBox="0 0 16 16"
