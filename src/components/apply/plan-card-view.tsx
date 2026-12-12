@@ -36,6 +36,7 @@ export function PlanCardView({
   ctaHref: string;
 }) {
   const [billing, setBilling] = useState(defaultId);
+  const [listOpen, setListOpen] = useState(false); // phones: what's included, folded
   const deal = options.find((o) => o.id === billing) ?? options[0];
   const struck = deal.pctOff > 0 && deal.was != null;
 
@@ -71,10 +72,10 @@ export function PlanCardView({
 
       <section
         aria-labelledby="plan-name"
-        className="plan-frame mt-6 rounded-[28px] p-[5px] text-white"
+        className="plan-frame mt-4 rounded-[28px] p-[5px] text-white"
       >
         {/* The tab */}
-        <p className="flex items-center justify-center gap-2 px-4 py-2.5 text-center text-[15px] font-semibold">
+        <p className="flex items-center justify-center gap-2 px-4 py-2 text-center text-[15px] font-semibold">
           <svg
             viewBox="0 0 20 20"
             className="size-[18px] shrink-0"
@@ -86,7 +87,7 @@ export function PlanCardView({
           {tab}
         </p>
 
-        <div className="plan-inner grid gap-10 rounded-[23px] p-6 sm:p-9 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-10 lg:p-10">
+        <div className="plan-inner grid gap-4 rounded-[23px] p-4 sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-10 lg:p-8 [@media(max-height:820px)]:lg:py-6">
           {/* Left: the plan and the price */}
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">
@@ -103,18 +104,18 @@ export function PlanCardView({
                 </span>
               )}
             </div>
-            <p className="mt-2 text-[15px] text-white/60">
+            <p className="mt-2 hidden text-[15px] text-white/60 sm:block [@media(max-height:820px)]:sm:hidden">
               Everything, for clippers and streamers. Nothing counted.
             </p>
 
-            <div className="mt-8">
+            <div className="mt-3 sm:mt-6">
               <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
                 {struck && (
                   <s className="text-[1.75rem] leading-none font-semibold text-white/50 decoration-live decoration-[3px]">
                     <span className="sr-only">Regular price </span>${deal.was}
                   </s>
                 )}
-                <span className="text-[3.5rem] leading-[0.85] font-semibold tracking-[-0.04em] text-sky">
+                <span className="text-[2.9rem] leading-[0.85] font-semibold tracking-[-0.04em] text-sky sm:text-[3.5rem]">
                   $<RollingNumber value={deal.price} />
                 </span>
                 <span className="pb-1 text-[16px] text-white/55">/ month</span>
@@ -135,11 +136,11 @@ export function PlanCardView({
               {endsAt && <Countdown until={endsAt} />}
 
               {/* The button on its tray: what annual saves, like Higgsfield */}
-              <div className="mt-6 rounded-[18px] bg-white/[0.06] ring-1 ring-white/10">
+              <div className="mt-4 rounded-[18px] sm:mt-5 sm:bg-white/[0.06] sm:ring-1 sm:ring-white/10">
                 <Button href={ctaHref} size="lg" className="w-full justify-center">
                   {ctaLabel}
                 </Button>
-                <p className="px-4 py-3.5 text-center text-[15px] text-white/50">
+                <p className="hidden px-4 py-3.5 text-center text-[15px] text-white/50 sm:block">
                   {deal.save ? (
                     <>
                       <span className="font-semibold text-white">{deal.save[0]}</span>{" "}
@@ -162,7 +163,32 @@ export function PlanCardView({
 
           {/* Right: what it does, for each side */}
           <div className="border-white/10 lg:border-l lg:pl-10">
-            <div className="grid h-full gap-4 sm:grid-cols-2">
+            {/* Phones and tablets: folded behind one button, so the price and the free plan fit one screen */}
+            <button
+              type="button"
+              aria-expanded={listOpen}
+              onClick={() => setListOpen((o) => !o)}
+              className="flex w-full items-center justify-between rounded-[14px] bg-white/[0.06] px-4 py-3.5 text-[15px] font-semibold ring-1 ring-white/10 lg:hidden"
+            >
+              What&apos;s included
+              <svg
+                viewBox="0 0 16 16"
+                className={`size-4 transition-transform duration-300 ${listOpen ? "rotate-180" : ""}`}
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 6l4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <div
+              className={`h-full gap-4 sm:grid-cols-2 lg:grid ${listOpen ? "mt-4 grid" : "hidden"}`}
+            >
               {audiences.map((a) => (
                 <AudienceColumn key={a.title} a={a} />
               ))}
@@ -178,7 +204,7 @@ export function PlanCardView({
 function AudienceColumn({ a }: { a: Audience }) {
   const clipper = a.title.toLowerCase().includes("clipper");
   return (
-    <div className="rounded-[16px] bg-white/[0.045] p-5 ring-1 ring-white/10">
+    <div className="rounded-[16px] bg-white/[0.045] p-5 ring-1 ring-white/10 lg:p-4">
       {clipper ? (
         <span className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-royal px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
           {/* Scissors: blades up, handles down */}
@@ -204,8 +230,10 @@ function AudienceColumn({ a }: { a: Audience }) {
         </span>
       )}
       <h3 className="mt-3.5 text-[18px] font-semibold tracking-[-0.01em]">{a.title}</h3>
-      <p className="mt-1 text-[14px] leading-snug text-white/60">{a.intro}</p>
-      <ul className="mt-5 flex flex-col gap-3.5 border-t border-white/10 pt-5">
+      <p className="mt-1 text-[14px] leading-snug text-white/60 [@media(max-height:820px)]:hidden">
+        {a.intro}
+      </p>
+      <ul className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:pt-3">
         {a.features.map((f) => (
           <FeatureRow key={f.label} f={f} />
         ))}
