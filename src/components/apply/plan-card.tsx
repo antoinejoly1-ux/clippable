@@ -29,7 +29,7 @@ export function PlanCard({
     return (
       <PlanCardView
         name={PLAN.name}
-        tab="Beta pricing · Founding clippers"
+        tab="Early access pricing"
         options={clipperOptions()}
         defaultId="yearly"
         audiences={[FOR_CLIPPERS, FOR_STREAMERS]}
