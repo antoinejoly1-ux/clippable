@@ -11,7 +11,7 @@ export function PricingShell({
   compact = false,
 }: {
   children: ReactNode;
-  /** Less space above the content, so a pricing page fits one screen. */
+  /** One screen tall, content sitting at the bottom (pricing). */
   compact?: boolean;
 }) {
   return (
@@ -20,16 +20,21 @@ export function PricingShell({
       <main id="main" className="page-lift relative isolate z-[1] overflow-hidden bg-bg">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-[34rem] [mask-image:linear-gradient(black_65%,transparent)] sm:h-[38rem]"
+          className={`absolute inset-x-0 top-0 -z-10 overflow-hidden ${
+            compact
+              ? "h-[5.5rem] [mask-image:linear-gradient(black_85%,transparent)] sm:h-[6rem]"
+              : "h-[34rem] [mask-image:linear-gradient(black_65%,transparent)] sm:h-[38rem]"
+          }`}
         >
-          <div className="hero-sky absolute inset-0" />
-          <div className="hero-grain absolute inset-0" />
+          {/* Compact: only the dark top of the sky, behind the header; the headline sits on white */}
+          <div className="hero-sky absolute inset-x-0 top-0 h-[34rem] sm:h-[38rem]" />
+          <div className="hero-grain absolute inset-x-0 top-0 h-[34rem] sm:h-[38rem]" />
         </div>
         <div
-          className={`mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 sm:pb-32 ${
+          className={`mx-auto max-w-[1200px] px-4 sm:px-6 ${
             compact
-              ? "pt-[5.75rem] sm:pt-[clamp(6rem,13vh,8rem)] [@media(max-height:820px)]:pt-[5.75rem]"
-              : "pt-[calc(clamp(10rem,22vh,13rem)-1.25rem)]"
+              ? "flex min-h-svh flex-col justify-end pt-[5.25rem] pb-4 sm:pt-[5.75rem] sm:pb-6"
+              : "pt-[calc(clamp(10rem,22vh,13rem)-1.25rem)] pb-24 sm:pb-32"
           }`}
         >
           {children}
