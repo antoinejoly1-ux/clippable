@@ -99,9 +99,8 @@ export function clipperOptions(): PlanOption[] {
       price: p.firstMonth,
       was: p.monthly,
       pctOff: off(p.firstMonth),
-      pctNote: "1st month",
       billed: `$${p.firstMonth} your first month, then $${p.monthly}/month. Cancel anytime.`,
-      upsell: { to: "yearly", text: [`Save $${yearSaves}`, "a year with yearly billing"] },
+      upsell: { to: "yearly", text: [`Save $${yearSaves}`, "with yearly"] },
     },
     {
       id: "quarterly",
@@ -111,7 +110,7 @@ export function clipperOptions(): PlanOption[] {
       was: p.monthly,
       pctOff: p.quarterlyOff,
       billed: `Billed $${p.quarterly} every 3 months.`,
-      save: [`Save $${quarterSaves}`, "every 3 months compared to monthly"],
+      save: [`Save $${quarterSaves}`, "every quarter"],
     },
     {
       id: "yearly",
@@ -121,7 +120,7 @@ export function clipperOptions(): PlanOption[] {
       was: p.monthly,
       pctOff: p.yearlyOff,
       billed: `Billed $${p.yearly} yearly.`,
-      save: [`Save $${yearSaves}`, "a year compared to monthly"],
+      save: [`Save $${yearSaves}`, "a year"],
     },
   ];
 }
