@@ -3,13 +3,11 @@
 import { useId, useState } from "react";
 import { Countdown } from "@/components/apply/applicant";
 import { Button } from "@/components/button";
-import type { Audience, BillingOption, Feature } from "@/lib/offer";
-
-type Billing = "monthly" | "yearly";
+import type { Audience, Feature, PlanOption } from "@/lib/offer";
 
 /**
- * The plan card (see plan-card.tsx). Above it, a Monthly / Annual switch with the annual
- * discount. Inside a blue frame with a tab on top: on the left the plan name with its % off,
+ * The plan card (see plan-card.tsx). Above it, a switch between the billing options (e.g.
+ * Monthly / Quarterly / Yearly), each with its discount. Inside a blue frame with a tab on top: on the left the plan name with its % off,
  * the price (regular struck through, beta price in blue) and the button sitting on a tray that
  * says what annual saves; on the right what the plan does, side by side for clippers and for
  * streamers, each opened by one plain line. Stacks on phones.
@@ -19,8 +17,8 @@ export function PlanCardView({
   tab,
   terms,
   endsAt,
-  monthly,
-  yearly,
+  options,
+  defaultId,
   audiences,
   ctaLabel,
   ctaHref,
@@ -29,16 +27,17 @@ export function PlanCardView({
   tab: string;
   terms?: string;
   endsAt?: string;
-  monthly: BillingOption;
-  yearly: BillingOption;
+  /** The billing choices (tabs above the card). */
+  options: PlanOption[];
+  /** The tab selected at first. */
+  defaultId: string;
   audiences: Audience[];
   ctaLabel: string;
   ctaHref: string;
 }) {
-  const [billing, setBilling] = useState<Billing>("yearly");
-  const deal = billing === "yearly" ? yearly : monthly;
-  const struck = deal.pctOff > 0;
-  const annualSaves = yearly.saveVsMonthly ?? 0;
+  const [billing, setBilling] = useState(defaultId);
+  const deal = options.find((o) => o.id === billing) ?? options[0];
+  const struck = deal.pctOff > 0 && deal.was != null;
 
   return (
     <div className="mx-auto w-full max-w-[72rem]">
@@ -49,20 +48,20 @@ export function PlanCardView({
           aria-label="Billing"
           className="inline-flex rounded-[12px] bg-white p-1 shadow-[0_1px_2px_rgb(1_8_43/0.08),0_8px_24px_-12px_rgb(1_8_43/0.25)] ring-1 ring-border"
         >
-          {(["monthly", "yearly"] as const).map((b) => (
+          {options.map((o) => (
             <button
-              key={b}
+              key={o.id}
               type="button"
-              aria-pressed={billing === b}
-              onClick={() => setBilling(b)}
-              className={`flex h-10 items-center gap-2 rounded-[9px] px-5 text-[15px] font-semibold transition-colors ${
-                billing === b ? "bg-midnight text-white" : "text-fg-muted hover:text-fg"
+              aria-pressed={billing === o.id}
+              onClick={() => setBilling(o.id)}
+              className={`flex h-10 items-center gap-2 rounded-[9px] px-4 text-[15px] font-semibold transition-colors sm:px-5 ${
+                billing === o.id ? "bg-midnight text-white" : "text-fg-muted hover:text-fg"
               }`}
             >
-              {b === "monthly" ? "Monthly" : "Annual"}
-              {b === "yearly" && yearly.pctOff > monthly.pctOff && (
+              {o.label}
+              {o.chip && (
                 <span className="rounded-[6px] bg-sky px-1.5 py-0.5 text-[12px] leading-none font-bold text-midnight">
-                  -{yearly.pctOff}%
+                  {o.chip}
                 </span>
               )}
             </button>
@@ -100,6 +99,7 @@ export function PlanCardView({
               {struck && (
                 <span className="rounded-[6px] bg-sky px-2 py-1 text-[13px] leading-none font-extrabold text-midnight uppercase italic">
                   <RollingNumber value={deal.pctOff} />% off
+                  {deal.pctNote && <span className="normal-case"> {deal.pctNote}</span>}
                 </span>
               )}
             </div>
@@ -120,18 +120,15 @@ export function PlanCardView({
                 <span className="pb-1 text-[16px] text-white/55">/ month</span>
               </p>
               <p className="mt-3 grid text-[14px] text-white/60">
-                {(["yearly", "monthly"] as const).map((b) => (
+                {options.map((o) => (
                   <span
-                    key={b}
-                    aria-hidden={billing !== b}
+                    key={o.id}
+                    aria-hidden={billing !== o.id}
                     className={`col-start-1 row-start-1 transition duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${
-                      billing === b ? "opacity-100" : "translate-y-1 opacity-0"
+                      billing === o.id ? "opacity-100" : "translate-y-1 opacity-0"
                     }`}
                   >
-                    {b === "yearly"
-                      ? `Billed $${(yearly.total ?? 0).toLocaleString("en-US")} yearly.`
-                      : "Billed monthly. Cancel anytime."}{" "}
-                    {terms}
+                    {o.billed} {terms}
                   </span>
                 ))}
               </p>
@@ -143,21 +140,21 @@ export function PlanCardView({
                   {ctaLabel}
                 </Button>
                 <p className="px-4 py-3.5 text-center text-[15px] text-white/50">
-                  {billing === "yearly" ? (
+                  {deal.save ? (
                     <>
-                      <span className="font-semibold text-white">Save ${annualSaves}</span> compared
-                      to monthly
+                      <span className="font-semibold text-white">{deal.save[0]}</span>{" "}
+                      {deal.save[1]}
                     </>
-                  ) : (
+                  ) : deal.upsell ? (
                     <button
                       type="button"
-                      onClick={() => setBilling("yearly")}
+                      onClick={() => setBilling(deal.upsell!.to)}
                       className="hover:text-white"
                     >
-                      <span className="font-semibold text-white">Save ${annualSaves}</span> with
-                      annual billing
+                      <span className="font-semibold text-white">{deal.upsell.text[0]}</span>{" "}
+                      {deal.upsell.text[1]}
                     </button>
-                  )}
+                  ) : null}
                 </p>
               </div>
             </div>
