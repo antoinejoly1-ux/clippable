@@ -45,6 +45,87 @@ export const PROMO: Promo = {
   yearlyPrice: 79, // TODO(client): confirm the annual price
 };
 
+/**
+ * Clipper pricing (/pricing), from the Clippable team's plan sheet. Whole dollars.
+ * Monthly has an intro price for the first month; quarterly and yearly are billed up front.
+ */
+export const CLIPPER_PRICING = {
+  monthly: 68,
+  /** First month on the monthly plan (50% off). */
+  firstMonth: 34,
+  /** Billed every 3 months, and the discount the team advertises for it. */
+  quarterly: 170,
+  quarterlyOff: 15,
+  /** Billed every year, and its advertised discount. */
+  yearly: 570,
+  yearlyOff: 30,
+  /** The free tier. */
+  free: { streamers: 2, clips: 10 },
+};
+
+/** A billing choice on the plan card: its tab, the per-month price and the lines under it. */
+export type PlanOption = {
+  id: string;
+  /** Tab label, e.g. "Quarterly". */
+  label: string;
+  /** Small chip on the tab, e.g. "-30%". */
+  chip?: string;
+  /** Per month, as shown big. */
+  price: number;
+  /** Struck-through price, if any. */
+  was?: number;
+  /** % off, shown next to the plan name (0 hides it). */
+  pctOff: number;
+  /** What the % off applies to, e.g. "first month". */
+  pctNote?: string;
+  /** How it's billed, under the price. */
+  billed: string;
+  /** Under the button: what this option saves (bold part, then the rest). */
+  save?: [string, string];
+  /** Under the button when this option saves nothing: points at the best option. */
+  upsell?: { to: string; text: [string, string] };
+};
+
+/** The three clipper billing options, as the plan card shows them. */
+export function clipperOptions(): PlanOption[] {
+  const p = CLIPPER_PRICING;
+  const yearSaves = p.monthly * 12 - p.yearly;
+  const quarterSaves = p.monthly * 3 - p.quarterly;
+  const off = (perMonth: number) => Math.round((1 - perMonth / p.monthly) * 100);
+  return [
+    {
+      id: "monthly",
+      label: "Monthly",
+      price: p.firstMonth,
+      was: p.monthly,
+      pctOff: off(p.firstMonth),
+      pctNote: "1st month",
+      billed: `$${p.firstMonth} your first month, then $${p.monthly}/month. Cancel anytime.`,
+      upsell: { to: "yearly", text: [`Save $${yearSaves}`, "a year with yearly billing"] },
+    },
+    {
+      id: "quarterly",
+      label: "Quarterly",
+      chip: `-${p.quarterlyOff}%`,
+      price: Math.round(p.quarterly / 3),
+      was: p.monthly,
+      pctOff: p.quarterlyOff,
+      billed: `Billed $${p.quarterly} every 3 months.`,
+      save: [`Save $${quarterSaves}`, "every 3 months compared to monthly"],
+    },
+    {
+      id: "yearly",
+      label: "Yearly",
+      chip: `-${p.yearlyOff}%`,
+      price: Math.floor(p.yearly / 12),
+      was: p.monthly,
+      pctOff: p.yearlyOff,
+      billed: `Billed $${p.yearly} yearly.`,
+      save: [`Save $${yearSaves}`, "a year compared to monthly"],
+    },
+  ];
+}
+
 /** One billing option as the plan card shows it. */
 export type BillingOption = {
   /** Per month. */
