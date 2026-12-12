@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 export default function PricingPage() {
   return (
     <PricingShell compact>
-      <h1 className="hidden text-center text-[clamp(1.9rem,4vw,3.25rem)] leading-[1] font-medium tracking-[-0.045em] text-balance text-fg sm:block [@media(max-height:740px)]:sm:hidden [@media(max-height:820px)]:text-[2.4rem]">
+      <h1 className="text-center text-[clamp(1.75rem,4vw,3.25rem)] leading-[1] font-medium tracking-[-0.045em] text-balance text-fg">
         One plan, <span className="text-fg-muted">unlimited clips.</span>
       </h1>
-      <div className="sm:mt-6 [@media(max-height:820px)]:mt-4">
+      <div className="mt-4 sm:mt-6 [@media(max-height:820px)]:mt-4">
         <PlanCard
           lead="clipper"
           ctaHref={clipperCheckoutUrl || site.signupUrl}
@@ -38,7 +38,7 @@ export default function PricingPage() {
           <div className="flex flex-wrap items-center gap-3">
             <h2
               id="free-plan"
-              className="text-[clamp(1.5rem,3vw,2.25rem)] leading-none font-extrabold tracking-[-0.02em] text-fg uppercase"
+              className="text-[clamp(1.2rem,2vw,1.5rem)] leading-none font-extrabold tracking-[-0.02em] text-fg uppercase"
             >
               Free
             </h2>
