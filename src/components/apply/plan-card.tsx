@@ -29,7 +29,7 @@ export function PlanCard({
     return (
       <PlanCardView
         name={PLAN.name}
-        tab={`${Math.round((1 - CLIPPER_PRICING.firstMonth / CLIPPER_PRICING.monthly) * 100)}% off your first month`}
+        tab="Beta pricing · Founding clippers"
         options={clipperOptions()}
         defaultId="yearly"
         audiences={[FOR_CLIPPERS, FOR_STREAMERS]}

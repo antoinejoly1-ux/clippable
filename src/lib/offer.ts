@@ -78,6 +78,8 @@ export type PlanOption = {
   pctOff: number;
   /** What the % off applies to, e.g. "first month". */
   pctNote?: string;
+  /** Overrides the tab above the card while this option is picked. */
+  tab?: string;
   /** How it's billed, under the price. */
   billed: string;
   /** Under the button: what this option saves (bold part, then the rest). */
@@ -95,6 +97,7 @@ export function clipperOptions(): PlanOption[] {
   return [
     {
       id: "monthly",
+      tab: "50% off your first month",
       label: "Monthly",
       price: p.firstMonth,
       was: p.monthly,

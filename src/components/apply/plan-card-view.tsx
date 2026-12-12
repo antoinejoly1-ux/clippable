@@ -86,7 +86,7 @@ export function PlanCardView({
           >
             <path d="M5.2 3h9.6l3.7 4.6L10 17.5 1.5 7.6zm1 1.6L3.9 7.3h3.2zm7.6 0-.9 2.7h3.2zM8.4 4.6 7.6 7.3h4.8l-.8-2.7zm-1 4.3 2.6 6 2.6-6z" />
           </svg>
-          {tab}
+          {deal.tab ?? tab}
         </p>
 
         <div className="plan-inner grid gap-4 rounded-[23px] p-4 sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-10 lg:p-8 [@media(max-height:820px)]:lg:py-6">
