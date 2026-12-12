@@ -36,7 +36,7 @@ export function PlanCardView({
   ctaHref: string;
 }) {
   const [billing, setBilling] = useState(defaultId);
-  const [listOpen, setListOpen] = useState(false); // phones: what's included, folded
+  const [openList, setOpenList] = useState<string | null>(null); // phones: unfolded audience
   const deal = options.find((o) => o.id === billing) ?? options[0];
   const struck = deal.pctOff > 0 && deal.was != null;
 
@@ -61,7 +61,9 @@ export function PlanCardView({
             >
               {o.label}
               {o.chip && (
-                <span className="rounded-[6px] bg-sky px-1.5 py-0.5 text-[12px] leading-none font-bold text-midnight">
+                <span
+                  className={`${billing === o.id ? "" : "hidden sm:inline"} rounded-[6px] bg-sky px-1.5 py-0.5 text-[12px] leading-none font-bold text-midnight`}
+                >
                   {o.chip}
                 </span>
               )}
@@ -163,34 +165,15 @@ export function PlanCardView({
 
           {/* Right: what it does, for each side */}
           <div className="border-white/10 lg:border-l lg:pl-10">
-            {/* Phones and tablets: folded behind one button, so the price and the free plan fit one screen */}
-            <button
-              type="button"
-              aria-expanded={listOpen}
-              onClick={() => setListOpen((o) => !o)}
-              className="flex w-full items-center justify-between rounded-[14px] bg-white/[0.06] px-4 py-3.5 text-[15px] font-semibold ring-1 ring-white/10 lg:hidden"
-            >
-              What&apos;s included
-              <svg
-                viewBox="0 0 16 16"
-                className={`size-4 transition-transform duration-300 ${listOpen ? "rotate-180" : ""}`}
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 6l4 4 4-4"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <div
-              className={`h-full gap-4 sm:grid-cols-2 lg:grid ${listOpen ? "mt-4 grid" : "hidden"}`}
-            >
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:h-full lg:gap-4">
               {audiences.map((a) => (
-                <AudienceColumn key={a.title} a={a} />
+                <AudienceColumn
+                  key={a.title}
+                  a={a}
+                  open={openList === a.title}
+                  anyOpen={openList !== null}
+                  onToggle={() => setOpenList((o) => (o === a.title ? null : a.title))}
+                />
               ))}
             </div>
           </div>
@@ -201,44 +184,101 @@ export function PlanCardView({
 }
 
 /** One side of the plan, in its own box: a badge, its name and one line, then the list. */
-function AudienceColumn({ a }: { a: Audience }) {
+function AudienceColumn({
+  a,
+  open,
+  anyOpen,
+  onToggle,
+}: {
+  a: Audience;
+  /** Phones and tablets: this list is unfolded. */
+  open: boolean;
+  /** One of the lists is unfolded: both go full width, the open one last. */
+  anyOpen: boolean;
+  onToggle: () => void;
+}) {
   const clipper = a.title.toLowerCase().includes("clipper");
   return (
-    <div className="rounded-[16px] bg-white/[0.045] p-5 ring-1 ring-white/10 lg:p-4">
-      {clipper ? (
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-royal px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
-          {/* Scissors: blades up, handles down */}
-          <svg viewBox="0 0 16 16" className="size-[14px]" fill="none" aria-hidden="true">
-            <path
-              d="M5.6 10.3 11.6 1.8M10.4 10.3 4.4 1.8"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-            <circle cx="4.6" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="11.4" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-          CLIP
+    <div
+      className={`rounded-[14px] bg-white/[0.045] p-2.5 ring-1 ring-white/10 sm:p-5 lg:order-none lg:col-span-1 lg:rounded-[16px] lg:p-4 ${
+        anyOpen ? `col-span-2 ${open ? "order-last" : ""}` : ""
+      }`}
+    >
+      {/* Phones and tablets: badge, title and a chevron; tap to unfold the list */}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex w-full items-center gap-1.5 text-left min-[380px]:gap-2 sm:gap-3 lg:hidden"
+      >
+        <AudienceBadge clipper={clipper} compact />
+        <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] min-[380px]:text-[15px] sm:text-[16px]">
+          <span className="hidden sm:inline">For </span>
+          {a.title.replace(/^For /, "").replace(/^./, (c) => c.toUpperCase())}
         </span>
-      ) : (
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-[color-mix(in_oklab,var(--color-live)_82%,black)] px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
-          <span className="relative flex size-2" aria-hidden="true">
-            <span className="absolute inset-0 animate-ping rounded-full bg-white/70 motion-reduce:animate-none" />
-            <span className="relative size-2 rounded-full bg-white" />
-          </span>
-          LIVE
-        </span>
-      )}
-      <h3 className="mt-3.5 text-[18px] font-semibold tracking-[-0.01em]">{a.title}</h3>
-      <p className="mt-1 text-[14px] leading-snug text-white/60 [@media(max-height:820px)]:hidden">
-        {a.intro}
-      </p>
-      <ul className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:pt-3">
+        <svg
+          viewBox="0 0 16 16"
+          className={`ml-auto size-4 shrink-0 text-white/60 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 6l4 4 4-4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      {/* Desktop: always open */}
+      <div className="hidden lg:block">
+        <AudienceBadge clipper={clipper} />
+        <h3 className="mt-3.5 text-[18px] font-semibold tracking-[-0.01em]">{a.title}</h3>
+        <p className="mt-1 text-[14px] leading-snug text-white/60 [@media(max-height:820px)]:hidden">
+          {a.intro}
+        </p>
+      </div>
+      <ul
+        className={`mt-3 flex-col gap-3 border-t border-white/10 pt-4 sm:mt-4 lg:flex [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:pt-3 ${
+          open ? "flex" : "hidden"
+        }`}
+      >
         {a.features.map((f) => (
           <FeatureRow key={f.label} f={f} />
         ))}
       </ul>
     </div>
+  );
+}
+
+/** CLIP (scissors, blue) for clippers, LIVE (pulsing dot, red) for streamers. */
+function AudienceBadge({ clipper, compact = false }: { clipper: boolean; compact?: boolean }) {
+  // compact: phones show just the icon, so the label and chevron fit half a card
+  const word = compact ? "hidden sm:inline" : "";
+  return clipper ? (
+    <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] bg-royal px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
+      {/* Scissors: blades up, handles down */}
+      <svg viewBox="0 0 16 16" className="size-[14px]" fill="none" aria-hidden="true">
+        <path
+          d="M5.6 10.3 11.6 1.8M10.4 10.3 4.4 1.8"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <circle cx="4.6" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="11.4" cy="12.3" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      <span className={word}>CLIP</span>
+    </span>
+  ) : (
+    <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] bg-[color-mix(in_oklab,var(--color-live)_82%,black)] px-2.5 text-[12px] font-extrabold tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]">
+      <span className="relative flex size-2" aria-hidden="true">
+        <span className="absolute inset-0 animate-ping rounded-full bg-white/70 motion-reduce:animate-none" />
+        <span className="relative size-2 rounded-full bg-white" />
+      </span>
+      <span className={word}>LIVE</span>
+    </span>
   );
 }
 
